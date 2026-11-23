@@ -11,6 +11,15 @@ Versions follow [README.md § Releases and versions](README.md#releases-and-vers
 - Both answer on the viewer's device with the answer in the file: their READMEs say they are for checking understanding, not for exams. `tools/test-numeric.mjs` and `tools/test-order.mjs` test them.
 - **`m-construct` 2.0.0** (not released until GA): constructions and figures for school mathematics. `mode="steps"` draws a compass-and-straightedge construction one op per step (points, segments, lines, rays, circles, compass arcs, angle marks and values, equal ticks, polygons), with the meeting points computed by the part (`meet`) and a numbered notes panel; `mode="invariant"` moves one point (on a circle by degrees, or by coordinates) while a measure is computed as it moves (an inscribed angle, the sum of a triangle's angles) and lists the value at each position. Reports arcs that do not meet with the radius they need, unknown names with the near one, and overlapping text. Specialized (mathematics); purposes process, model. `tools/test-construct.mjs` tests it.
 
+### Changed
+
+- **`m-flow` 2.2.0 (handoff #103)**: with no `x`, `y`, `w`, `h` on any node, the part lays the flow chart out itself: ranks by the longest path along the edges in the direction of the new attribute `dir` (`right`, default, or `down`), barycentre order within a rank, box sizes from the text, the room shared out evenly with at least 40 px between boxes. Edges that go back in rank are drawn as loops without `loop`. If the boxes do not fit, the text is not shrunk and `layout` is reported. Diagrams with coordinates on every node draw exactly as in 2.1.2 (`tools/test-same-paint.mjs`); a mix of nodes with and without coordinates is reported (`data`) and not drawn. The README's first example and the data-shape example have no coordinates, so that AI authors stop choosing them; coordinates stay for fine placement. The demo has a slide without coordinates.
+
+### For Studio
+
+- `m-flow`'s data shape no longer requires `x`, `y`, `w`, `h`; Studio's checker sees the part's own `data` report for a mix. The new attribute is `dir` (it shares its name with the HTML global attribute; the values `right` and `down` are not valid HTML directions, so browsers ignore them for text direction).
+- The free-plan AI pack carries m-flow's README: pack-visible bytes grow by 215 in Japanese (`node tools/pack-bytes.mjs --base v2.22.0 flow`: README +153, prop docs +58, shape +4) and by 91 in English (README.en.md outside `llm: omit`).
+
 ### Later (candidates, not in this release)
 
 - `m-compare` `by="row"`; an "outside every set" region for `m-venn`; planned-vs-actual bars for `m-timeline`
