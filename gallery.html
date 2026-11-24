@@ -61,144 +61,100 @@ document.addEventListener("DOMContentLoaded", function(){
 <div id="stage">
 
 <section class="slide">
-  <h2>パーツの一覧（60 個、252 枚）</h2>
+  <h2>パーツの一覧（59 個、251 枚）</h2>
   <div class="body">
     <p>パーツごとに、説明の 1 枚とサンプルのスライドが続く。→ でステップを進める。</p>
-    <p>m-numeric（新しい）　m-order（新しい）　m-callout（変わった）　m-curves（変わった）　m-flow（変わった）　m-predict（変わった）　m-balance　m-bars　m-boxplot　m-cards　m-checklist　m-ci　m-classify2d　m-code　m-codetree　m-collect　m-compare　m-contour　m-contrast　m-ctable　m-cycle　m-diverge　m-fishbone　m-folds　m-gendai　m-heatmap　m-hissan　m-hist　m-kakijun　m-kanbun　m-keyboard　m-kobun　m-kpi　m-map-japan　m-map-world　m-mapping　m-market　m-matrix　m-menu　m-network　m-nnet　m-numberline　m-orbit　m-particles　m-pie　m-quad　m-sampling　m-scatter　m-score　m-scroll　m-seq　m-sweep　m-syntax　m-tape　m-timeline　m-timer　m-trace　m-tree　m-vector　m-venn</p>
+    <p>m-construct（新しい）　m-callout（変わった）　m-flow（変わった）　m-balance　m-bars　m-boxplot　m-cards　m-checklist　m-ci　m-classify2d　m-code　m-codetree　m-collect　m-compare　m-contour　m-contrast　m-ctable　m-curves　m-cycle　m-diverge　m-fishbone　m-folds　m-gendai　m-heatmap　m-hissan　m-hist　m-kakijun　m-kanbun　m-keyboard　m-kobun　m-kpi　m-map-japan　m-map-world　m-mapping　m-market　m-matrix　m-menu　m-network　m-nnet　m-numberline　m-orbit　m-particles　m-pie　m-predict　m-quad　m-sampling　m-scatter　m-score　m-scroll　m-seq　m-sweep　m-syntax　m-tape　m-timeline　m-timer　m-trace　m-tree　m-vector　m-venn</p>
   </div>
 </section>
 
 <section class="slide">
-  <h2>m-numeric（新しい、v2.20.0）</h2>
+  <h2>m-construct（新しい、v2.22.0）</h2>
   <div class="body">
-    <p style="margin:0 0 10px;line-height:1.3"><span style="display:inline-block;font-size:27px;font-weight:700;color:var(--fg);border:2px dashed var(--accent2);border-radius:8px;padding:0 12px">操作できる / Interactive</span></p>
-    <p style="border:3px dashed var(--accent2);border-radius:10px;padding:10px 16px">問いに数で答える。学習者が数を打ち込み、答えのステップで正しい答え・正誤の印・注を出す（学習者が押して操作できる）</p>
+    <p>コンパスと定規の作図を 1 手ずつ描き、交点はパーツが計算する。点を動かしても変わらない量（円周角、三角形の内角の和）も見せる</p>
     <ul>
-      <li>伝えたいこと：予想してから確かめる</li>
+      <li>伝えたいこと：手順・工程・仕組みをモデルで見る</li>
       <li>見せ方：1 種類</li>
-      <li>内容の分野：標準パーツ　サンプルのスライド：2 枚</li>
+      <li>内容の分野：数理・統計　サンプルのスライド：4 枚</li>
     </ul>
   </div>
 </section>
 
-<section id="g-numeric-1" class="slide">
-  <h2>数で答えよう：立方体の体積</h2>
+<section id="g-construct-1" class="slide">
+  <h2>線分の垂直二等分線の作図</h2>
   <div class="body">
-    <p class="ia-badge" style="margin:0 0 10px;line-height:1.3"><span style="display:inline-block;font-size:27px;font-weight:700;color:var(--fg);border:2px dashed var(--accent2);border-radius:8px;padding:0 12px">操作できる</span></p>
-    <div style="display:grid;grid-template-columns:390px 1fr;gap:32px;align-items:start">
-      <svg viewBox="0 0 390 360" width="390" height="360" role="img" aria-label="1 辺が 3 cm の立方体">
-        <path d="M90 120 L150 60 L340 60 L280 120 Z" style="fill:var(--term-tint);stroke:var(--term)" stroke-width="3" stroke-linejoin="round"/>
-        <path d="M280 120 L340 60 L340 250 L280 310 Z" style="fill:var(--term-tint);stroke:var(--term)" stroke-width="3" stroke-linejoin="round"/>
-        <rect x="90" y="120" width="190" height="190" style="fill:var(--bg);stroke:var(--term)" stroke-width="3"/>
-        <text x="185" y="345" font-size="28" text-anchor="middle" style="fill:var(--fg)">3 cm</text>
-        <text x="80" y="225" font-size="28" text-anchor="end" style="fill:var(--fg)">3 cm</text>
-        <text x="310" y="305" font-size="28" style="fill:var(--fg)">3 cm</text>
-      </svg>
-      <m-numeric size="36" style="height:380px">
-        <script type="application/json">{
-          "question": "1 辺が 3 cm の立方体の体積は何 cm³？",
-          "answer": 27,
-          "unit": "cm³",
-          "note": "体積は 縦 × 横 × 高さ。3 × 3 × 3 = 27"
-        }</script>
-      </m-numeric>
-    </div>
+    <m-construct style="height:440px">
+      <script type="application/json">{"points": {"A": [-3, 0], "B": [3, 0]}, "ops": [
+        {"seg": ["A", "B"]},
+        {"arc": {"c": "A", "r": 4}, "note": "A を中心に、AB の半分より大きい半径で弧をかく"},
+        {"arc": {"c": "B", "r": 4}, "note": "同じ半径で、B を中心に弧をかく"},
+        {"meet": ["arc1", "arc2"], "name": ["P", "Q"], "note": "2 つの弧の交点を P、Q とする"},
+        {"line": ["P", "Q"], "tone": "emph", "note": "直線 PQ をひく"},
+        {"meet": ["line1", "seg1"], "name": "M"},
+        {"equal": [["A", "M"], ["M", "B"]], "ticks": 2},
+        {"angle": ["B", "M", "P"], "show": "mark", "note": "PQ は AB の中点 M を通り、AB に垂直"}
+      ]}</script>
+    </m-construct>
   </div>
-  <div class="concl"><span>→ 1 辺が 2 倍になると、体積は 8 倍になる</span></div>
+  <div class="concl"><span>→ A と B から同じ距離にある点を 2 つ見つけて結ぶ</span></div>
 </section>
 
-<section id="g-numeric-2" class="slide">
-  <h2>数で答えよう：落ちる速さ</h2>
+<section id="g-construct-2" class="slide">
+  <h2>角の二等分線の作図</h2>
   <div class="body">
-    <p style="margin:0 0 12px">空気の抵抗は考えない。小数第 1 位まで答える</p>
-    <div style="display:grid;grid-template-columns:1fr 380px;gap:40px;align-items:start">
-      <m-numeric size="36" style="height:380px">
-        <script type="application/json">{
-          "question": "落ちる物の速さは、1 秒ごとに約何 m/s 速くなる？",
-          "answer": 9.8,
-          "tolerance": 0.1,
-          "unit": "m/s",
-          "note": "重力加速度 g は約 9.8 m/s²。9.7〜9.9 を正解にした"
-        }</script>
-      </m-numeric>
-      <div>
-      <table style="font-size:28px;border-collapse:collapse">
-        <thead><tr><th style="padding:8px 16px;border-bottom:2px solid var(--line)">落ちてからの時間</th><th style="padding:8px 16px;border-bottom:2px solid var(--line)">速さ</th></tr></thead>
-        <tbody>
-          <tr><td style="padding:8px 16px;text-align:right">0 秒</td><td style="padding:8px 16px;text-align:right">0 m/s</td></tr>
-          <tr><td style="padding:8px 16px;text-align:right">1 秒</td><td style="padding:8px 16px;text-align:right">？</td></tr>
-          <tr><td style="padding:8px 16px;text-align:right">2 秒</td><td style="padding:8px 16px;text-align:right">？</td></tr>
-          <tr><td style="padding:8px 16px;text-align:right">3 秒</td><td style="padding:8px 16px;text-align:right">？</td></tr>
-        </tbody>
-      </table>
-      </div>
-    </div>
+    <m-construct style="height:440px">
+      <script type="application/json">{"points": {"O": [0, 0], "X": [7, 0], "Y": [4.2, 5.6]}, "ops": [
+        {"ray": ["O", "X"]},
+        {"ray": ["O", "Y"]},
+        {"arc": {"c": "O", "r": 3}, "note": "O を中心に弧をかき、2 辺との交点を A、B とする"},
+        {"meet": ["ray1", "arc1"], "name": "A"},
+        {"meet": ["ray2", "arc1"], "name": "B"},
+        {"arc": {"c": "A", "r": 2.6}, "note": "A、B を中心に、同じ半径で弧をかく"},
+        {"arc": {"c": "B", "r": 2.6}},
+        {"meet": ["arc2", "arc3"], "name": "C", "note": "2 つの弧の交点を C とする"},
+        {"ray": ["O", "C"], "tone": "emph", "note": "半直線 OC が ∠XOY の二等分線"},
+        {"equal": [["A", "O", "C"], ["C", "O", "B"]]}
+      ]}</script>
+    </m-construct>
   </div>
-  <div class="concl"><span>→ 重さによらず、毎秒およそ 9.8 m/s ずつ速くなる</span></div>
+  <div class="concl"><span>→ OA = OB、AC = BC なので、2 つの三角形は合同になる</span></div>
 </section>
 
-<section class="slide">
-  <h2>m-order（新しい、v2.20.0）</h2>
+<section id="g-construct-3" class="slide">
+  <h2>円周角は、点 P がどこにあっても同じ</h2>
   <div class="body">
-    <p style="margin:0 0 10px;line-height:1.3"><span style="display:inline-block;font-size:27px;font-weight:700;color:var(--fg);border:2px dashed var(--accent2);border-radius:8px;padding:0 12px">操作できる / Interactive</span></p>
-    <p style="border:3px dashed var(--accent2);border-radius:10px;padding:10px 16px">札を正しい順に並べる問い。学習者が札を動かし、答えのステップで札が正しい順に動き、合っていた札に ✓（学習者が押して操作できる）</p>
-    <ul>
-      <li>伝えたいこと：予想してから確かめる・手順・工程</li>
-      <li>見せ方：1 種類</li>
-      <li>内容の分野：標準パーツ　サンプルのスライド：2 枚</li>
-    </ul>
+    <m-construct mode="invariant" style="height:440px">
+      <script type="application/json">{"points": {"O": [0, 0]}, "ops": [
+        {"circle": {"c": "O", "r": 4}},
+        {"point": "A", "on": "circle1", "deg": 210},
+        {"point": "B", "on": "circle1", "deg": 330},
+        {"point": "P", "on": "circle1", "deg": 90},
+        {"seg": ["A", "B"], "tone": "muted"},
+        {"seg": ["P", "A"]},
+        {"seg": ["P", "B"]},
+        {"angle": ["A", "P", "B"]}
+      ], "move": "P", "visit": [140, 40, 160], "measure": {"angle": ["A", "P", "B"]}}</script>
+    </m-construct>
   </div>
+  <div class="concl"><span>→ 同じ弧 AB に対する円周角は等しい</span></div>
 </section>
 
-<section id="g-order-1" class="slide">
-  <h2>並べてみよう：時代の順</h2>
+<section id="g-construct-4" class="slide">
+  <h2>三角形の内角の和</h2>
   <div class="body">
-    <p class="ia-badge" style="margin:0 0 10px;line-height:1.3"><span style="display:inline-block;font-size:27px;font-weight:700;color:var(--fg);border:2px dashed var(--accent2);border-radius:8px;padding:0 12px">操作できる</span></p>
-    <div style="display:grid;grid-template-columns:1fr 400px;gap:32px;align-items:start">
-      <m-order size="36" style="height:390px">
-        <script type="application/json">{
-          "question": "古い順に並べよう（上がいちばん古い）",
-          "items": ["縄文時代", "弥生時代", "古墳時代", "飛鳥時代"],
-          "note": "米づくり → 大きな古墳 → 飛鳥の都"
-        }</script>
-      </m-order>
-      <div style="border:2px solid var(--line);border-radius:10px;padding:12px 20px;font-size:28px;line-height:1.5">
-        <p style="margin:0 0 8px;font-weight:700">手がかり</p>
-        <ul style="margin:0;padding-left:1.2em">
-          <li>前方後円墳</li>
-          <li>縄目の模様の土器</li>
-          <li>飛鳥寺と聖徳太子</li>
-          <li>米づくりと青銅器</li>
-        </ul>
-      </div>
-    </div>
+    <m-construct mode="invariant" style="height:440px">
+      <script type="application/json">{"points": {"A": [-4, 0], "B": [4, 0], "C": [-1, 4]}, "ops": [
+        {"polygon": ["A", "B", "C"]},
+        {"seg": ["A", "B"]}, {"seg": ["B", "C"]}, {"seg": ["C", "A"]},
+        {"angle": ["B", "A", "C"]}, {"angle": ["C", "B", "A"]}, {"angle": ["A", "C", "B"]}
+      ], "move": "C", "visit": [[2.5, 3], [0.5, 6], [-0.5, 3.5]], "measure": {"sum": [["B", "A", "C"], ["C", "B", "A"], ["A", "C", "B"]]}}</script>
+    </m-construct>
   </div>
-  <div class="concl"><span>→ 道具と暮らしの変わり方で時代を分ける</span></div>
-</section>
-
-<section id="g-order-2" class="slide layout-tate">
-  <h2>走れメロス：出来事の順</h2>
-  <div class="body">
-    <m-order size="40" style="height:560px">
-      <script type="application/json">{
-        "question": "『走れメロス』の出来事を、起きた順に並べよう",
-        "items": [
-          "王の話を聞いて激怒する",
-          "友を人質にして村へ帰る",
-          "妹の結婚式を挙げる",
-          "濁流を泳ぎ、山賊を退ける",
-          "日没までに刑場へ着く"
-        ],
-        "start": [2, 4, 0, 3, 1],
-        "note": "メロスは友との約束を守るため、日没までに走り抜く"
-      }</script>
-    </m-order>
-  </div>
-  <div class="concl"><span>→ 約束を守るために走る</span></div>
+  <div class="concl"><span>→ 形が変わっても、3 つの角の和は 180°</span></div>
 </section>
 
 <section class="slide">
-  <h2>m-callout（変わった、v2.20.0）</h2>
+  <h2>m-callout（変わった、v2.22.0）</h2>
   <div class="body">
     <p>画面の画像に番号の丸を置き、引き出し線で横の説明につなぐ。ステップごとに 1 つずつ（研修・手引き・操作の説明）</p>
     <ul>
@@ -246,84 +202,7 @@ document.addEventListener("DOMContentLoaded", function(){
 </section>
 
 <section class="slide">
-  <h2>m-curves（変わった、v2.20.0）</h2>
-  <div class="body">
-    <p>同じ座標軸に線を 1 本ずつ引く（線の名前は凡例でなく線の端に直接書く）</p>
-    <ul>
-      <li>伝えたいこと：時間での変化</li>
-      <li>見せ方：1 種類</li>
-      <li>内容の分野：標準パーツ　サンプルのスライド：5 枚</li>
-    </ul>
-  </div>
-</section>
-
-<section id="g-curves-1" class="slide">
-  <h2>予測分布と代表値</h2>
-  <div class="body">
-    <m-curves xr="[0,4]" yr="[0,0.8]" xt="[0,1,2,3,4]" yt="[0,0.2,0.4,0.6,0.8]" yf="1" xl="需要 *y*" yl="密度" style="height:420px">
-      <script type="application/json" id="pred-data">[]</script>
-    </m-curves>
-  </div>
-  <div class="concl"><span>→ 右に裾が長いと，平均は中央値より右に来る</span></div>
-</section>
-
-<section id="g-curves-2" class="slide">
-  <h2>損失関数の形</h2>
-  <div class="body">
-    <m-curves xr="[-2,2]" yr="[0,4]" xt="[-2,-1,0,1,2]" yt="[0,1,2,3,4]" xl="誤差 *u* = *y* − *a*" yl="損失" style="height:420px">
-      <script type="application/json">[
-        {"label": "二乗 *u*^2", "f": "x*x", "labelAt": 1.6, "anchor": "left", "dx": -14},
-        {"label": "絶対値 |*u*|", "f": "abs(x)", "labelAt": -2, "anchor": "right", "ly": 1.1},
-        {"label": "分位点（*τ* = 0.9）", "f": "x >= 0 ? 0.9*x : -0.1*x", "labelAt": -2, "anchor": "right", "dy": -6}
-      ]</script>
-    </m-curves>
-  </div>
-  <div class="concl"><span>→ どの損失を使うかで，最適な決定 <i>a</i> が変わる</span></div>
-</section>
-
-<section id="g-curves-3" class="slide">
-  <h2>需要が増えると（架空の例）</h2>
-  <div class="body">
-    <m-curves xr="[0,10]" yr="[0,12]" xt="[0,2,4,6,8,10]" yt="[0,3,6,9,12]" xl="数量 *Q*" yl="価格 *P*" style="height:420px">
-      <script type="application/json">[
-        {"label": "需要 D", "f": "10 - x", "tone": "term", "step": 1, "labelAt": 1.5, "anchor": "below"},
-        {"label": "供給 S", "f": "2 + x", "tone": "accent2", "step": 1, "labelAt": 8.5, "anchor": "left"},
-        {"label": "増えた需要 D′", "f": "13 - x", "tone": "emph", "step": 2, "labelAt": 2, "anchor": "right"},
-        {"label": "均衡", "pts": [[4, 0], [4, 6]], "tone": "muted", "dash": true, "step": 3, "anchor": "left", "ly": 1},
-        {"label": "新しい均衡", "pts": [[5.5, 0], [5.5, 7.5]], "tone": "emph", "dash": true, "step": 3, "anchor": "right", "ly": 1}
-      ]</script>
-    </m-curves>
-  </div>
-  <div class="concl"><span>→ 需要が増えると，価格も取引量も上がる</span></div>
-</section>
-
-<section id="g-curves-4" class="slide">
-  <h2>両側検定の棄却域</h2>
-  <div class="body">
-    <m-curves xr="[-4,4]" yr="[0,0.45]" xt="[-1.96,0,1.96]" xf="2" yt="[0,0.2,0.4]" xl="検定統計量 *z*" style="height:400px">
-      <script type="application/json">[
-        {"label": "標準正規分布", "f": "N(x, 0, 1)", "labelAt": 1, "anchor": "right", "area": [[null, -1.96], [1.96, null]], "areaLabel": "2.5 %", "tone": "term"}
-      ]</script>
-    </m-curves>
-  </div>
-  <div class="concl"><span>→ 両端の 5 % に入れば帰無仮説を棄却する</span></div>
-</section>
-
-<section id="g-curves-5" class="slide">
-  <h2>月ごとの来店者数（人、架空）</h2>
-  <div class="body">
-    <m-curves xr="[0.5,6.5]" yr="[0,400]" xt='["4月","5月","6月","7月","8月","9月"]' yt="[0,100,200,300,400]" style="height:400px">
-      <script type="application/json">[
-        {"label": "昨年", "pts": [[1, 220], [2, 260], [3, 180], [4, 240], [5, 300], [6, 210]], "tone": "muted", "anchor": "right"},
-        {"label": "今年", "pts": [[1, 250], [2, 290], [3, 230], [4, 310], [5, 360], [6, 280]], "tone": "emph", "anchor": "right"}
-      ]</script>
-    </m-curves>
-  </div>
-  <div class="concl"><span>→ 横軸に月の名前を目盛りとして書ける（xt に字の並び）</span></div>
-</section>
-
-<section class="slide">
-  <h2>m-flow（変わった、v2.20.0）</h2>
+  <h2>m-flow（変わった、v2.22.0）</h2>
   <div class="body">
     <p>流れ図の箱と矢印をステップごとに出して、図を組み立てる</p>
     <ul>
@@ -405,69 +284,6 @@ document.addEventListener("DOMContentLoaded", function(){
     </m-flow>
   </div>
   <div class="concl"><span>→ <i>i</i> が <i>n</i> をこえるまで足してから，<i>S</i> を出力する</span></div>
-</section>
-
-<section class="slide">
-  <h2>m-predict（変わった、v2.20.0）</h2>
-  <div class="body">
-    <p style="margin:0 0 10px;line-height:1.3"><span style="display:inline-block;font-size:27px;font-weight:700;color:var(--fg);border:2px dashed var(--accent2);border-radius:8px;padding:0 12px">操作できる / Interactive</span></p>
-    <p style="border:3px dashed var(--accent2);border-radius:10px;padding:10px 16px">予想してから答えを開く。選択肢ごとの人数を棒で見せ、答えのステップで正解に枠（学習者が押して操作できる）</p>
-    <ul>
-      <li>伝えたいこと：予想してから確かめる</li>
-      <li>見せ方：fade・draw</li>
-      <li>内容の分野：標準パーツ　サンプルのスライド：3 枚</li>
-    </ul>
-  </div>
-</section>
-
-<section id="g-predict-1" class="slide">
-  <h2>予想してみよう：落ちる速さ</h2>
-  <div class="body">
-    <p class="ia-badge" style="margin:0 0 10px;line-height:1.3"><span style="display:inline-block;font-size:27px;font-weight:700;color:var(--fg);border:2px dashed var(--accent2);border-radius:8px;padding:0 12px">操作できる</span></p>
-    <m-predict unit="人" style="height:390px">
-      <script type="application/json">{
-        "question": "同じ高さから落とすと、重い球と軽い球のどちらが先に着く？",
-        "choices": [{"label": "重い球"}, {"label": "軽い球"}, {"label": "同時"}],
-        "answer": 2,
-        "counts": [17, 2, 11],
-        "note": "空気の抵抗が小さければ、重さによらず同時に着く（ガリレオ）"
-      }</script>
-    </m-predict>
-  </div>
-  <div class="concl"><span>→ 落ちる速さは重さで決まらない（人数は架空の例）</span></div>
-</section>
-
-<section id="g-predict-2" class="slide">
-  <h2>予想してみよう：小数のかけ算</h2>
-  <div class="body">
-    <m-predict unit="人" poll="p1" style="height:440px">
-      <script type="application/json">{
-        "question": "0.1 × 0.1 はいくつ？",
-        "choices": [{"label": "0.1"}, {"label": "0.01"}, {"label": "0.2"}, {"label": "1"}],
-        "answer": 1,
-        "counts": [12, 10, 6, 2],
-        "note": "0.1 は 10 分の 1。10 分の 1 の 10 分の 1 は 100 分の 1"
-      }</script>
-    </m-predict>
-  </div>
-  <div class="concl"><span>→ 1 より小さい数をかけると、もとの数より小さくなる（人数は架空の例）</span></div>
-</section>
-
-<section id="g-predict-3" class="slide">
-  <h2>見せ方の種類（variant）</h2>
-  <div class="body">
-    <div style="display:grid;grid-template-columns:190px 1fr;gap:20px 16px;align-items:center;font-size:27px">
-      <div>フェード<br>（fade）</div>
-      <m-predict variant="fade" unit="人" style="height:210px">
-        <script type="application/json">{"choices": [{"label": "A"}, {"label": "B"}], "answer": 0, "counts": [8, 5]}</script>
-      </m-predict>
-      <div>線を引く<br>（draw）</div>
-      <m-predict variant="draw" unit="人" style="height:210px">
-        <script type="application/json">{"choices": [{"label": "A"}, {"label": "B"}], "answer": 0, "counts": [8, 5]}</script>
-      </m-predict>
-    </div>
-  </div>
-  <div class="concl"><span>→ 書かなければ最初の見せ方（fade）になる。人数は架空</span></div>
 </section>
 
 <section class="slide">
@@ -1397,6 +1213,83 @@ document.addEventListener("DOMContentLoaded", function(){
       <script type="application/json">{"kind": "po", "units": [{"id": "1", "t": 1, "y0": 60, "y1": 72}, {"id": "2", "t": 1, "y0": 70, "y1": 75}, {"id": "3", "t": 1, "y0": 65, "y1": 74}, {"id": "4", "t": 0, "y0": 55, "y1": 63}, {"id": "5", "t": 0, "y0": 58, "y1": 62}, {"id": "6", "t": 0, "y0": 50, "y1": 61}], "ate": 8.17, "naive": 19.33}</script>
     </m-ctable>
   </div>
+</section>
+
+<section class="slide">
+  <h2>m-curves</h2>
+  <div class="body">
+    <p>同じ座標軸に線を 1 本ずつ引く（線の名前は凡例でなく線の端に直接書く）</p>
+    <ul>
+      <li>伝えたいこと：時間での変化</li>
+      <li>見せ方：1 種類</li>
+      <li>内容の分野：標準パーツ　サンプルのスライド：5 枚</li>
+    </ul>
+  </div>
+</section>
+
+<section id="g-curves-1" class="slide">
+  <h2>予測分布と代表値</h2>
+  <div class="body">
+    <m-curves xr="[0,4]" yr="[0,0.8]" xt="[0,1,2,3,4]" yt="[0,0.2,0.4,0.6,0.8]" yf="1" xl="需要 *y*" yl="密度" style="height:420px">
+      <script type="application/json" id="pred-data">[]</script>
+    </m-curves>
+  </div>
+  <div class="concl"><span>→ 右に裾が長いと，平均は中央値より右に来る</span></div>
+</section>
+
+<section id="g-curves-2" class="slide">
+  <h2>損失関数の形</h2>
+  <div class="body">
+    <m-curves xr="[-2,2]" yr="[0,4]" xt="[-2,-1,0,1,2]" yt="[0,1,2,3,4]" xl="誤差 *u* = *y* − *a*" yl="損失" style="height:420px">
+      <script type="application/json">[
+        {"label": "二乗 *u*^2", "f": "x*x", "labelAt": 1.6, "anchor": "left", "dx": -14},
+        {"label": "絶対値 |*u*|", "f": "abs(x)", "labelAt": -2, "anchor": "right", "ly": 1.1},
+        {"label": "分位点（*τ* = 0.9）", "f": "x >= 0 ? 0.9*x : -0.1*x", "labelAt": -2, "anchor": "right", "dy": -6}
+      ]</script>
+    </m-curves>
+  </div>
+  <div class="concl"><span>→ どの損失を使うかで，最適な決定 <i>a</i> が変わる</span></div>
+</section>
+
+<section id="g-curves-3" class="slide">
+  <h2>需要が増えると（架空の例）</h2>
+  <div class="body">
+    <m-curves xr="[0,10]" yr="[0,12]" xt="[0,2,4,6,8,10]" yt="[0,3,6,9,12]" xl="数量 *Q*" yl="価格 *P*" style="height:420px">
+      <script type="application/json">[
+        {"label": "需要 D", "f": "10 - x", "tone": "term", "step": 1, "labelAt": 1.5, "anchor": "below"},
+        {"label": "供給 S", "f": "2 + x", "tone": "accent2", "step": 1, "labelAt": 8.5, "anchor": "left"},
+        {"label": "増えた需要 D′", "f": "13 - x", "tone": "emph", "step": 2, "labelAt": 2, "anchor": "right"},
+        {"label": "均衡", "pts": [[4, 0], [4, 6]], "tone": "muted", "dash": true, "step": 3, "anchor": "left", "ly": 1},
+        {"label": "新しい均衡", "pts": [[5.5, 0], [5.5, 7.5]], "tone": "emph", "dash": true, "step": 3, "anchor": "right", "ly": 1}
+      ]</script>
+    </m-curves>
+  </div>
+  <div class="concl"><span>→ 需要が増えると，価格も取引量も上がる</span></div>
+</section>
+
+<section id="g-curves-4" class="slide">
+  <h2>両側検定の棄却域</h2>
+  <div class="body">
+    <m-curves xr="[-4,4]" yr="[0,0.45]" xt="[-1.96,0,1.96]" xf="2" yt="[0,0.2,0.4]" xl="検定統計量 *z*" style="height:400px">
+      <script type="application/json">[
+        {"label": "標準正規分布", "f": "N(x, 0, 1)", "labelAt": 1, "anchor": "right", "area": [[null, -1.96], [1.96, null]], "areaLabel": "2.5 %", "tone": "term"}
+      ]</script>
+    </m-curves>
+  </div>
+  <div class="concl"><span>→ 両端の 5 % に入れば帰無仮説を棄却する</span></div>
+</section>
+
+<section id="g-curves-5" class="slide">
+  <h2>月ごとの来店者数（人、架空）</h2>
+  <div class="body">
+    <m-curves xr="[0.5,6.5]" yr="[0,400]" xt='["4月","5月","6月","7月","8月","9月"]' yt="[0,100,200,300,400]" style="height:400px">
+      <script type="application/json">[
+        {"label": "昨年", "pts": [[1, 220], [2, 260], [3, 180], [4, 240], [5, 300], [6, 210]], "tone": "muted", "anchor": "right"},
+        {"label": "今年", "pts": [[1, 250], [2, 290], [3, 230], [4, 310], [5, 360], [6, 280]], "tone": "emph", "anchor": "right"}
+      ]</script>
+    </m-curves>
+  </div>
+  <div class="concl"><span>→ 横軸に月の名前を目盛りとして書ける（xt に字の並び）</span></div>
 </section>
 
 <section class="slide">
@@ -2937,6 +2830,69 @@ document.addEventListener("DOMContentLoaded", function(){
     </div>
   </div>
   <div class="concl"><span>→ 書かなければ最初の見せ方（fade）になる。数字は架空</span></div>
+</section>
+
+<section class="slide">
+  <h2>m-predict</h2>
+  <div class="body">
+    <p style="margin:0 0 10px;line-height:1.3"><span style="display:inline-block;font-size:27px;font-weight:700;color:var(--fg);border:2px dashed var(--accent2);border-radius:8px;padding:0 12px">操作できる / Interactive</span></p>
+    <p style="border:3px dashed var(--accent2);border-radius:10px;padding:10px 16px">予想してから答えを開く。選択肢ごとの人数を棒で見せ、答えのステップで正解に枠（学習者が押して操作できる）</p>
+    <ul>
+      <li>伝えたいこと：予想してから確かめる</li>
+      <li>見せ方：fade・draw</li>
+      <li>内容の分野：標準パーツ　サンプルのスライド：3 枚</li>
+    </ul>
+  </div>
+</section>
+
+<section id="g-predict-1" class="slide">
+  <h2>予想してみよう：落ちる速さ</h2>
+  <div class="body">
+    <p class="ia-badge" style="margin:0 0 10px;line-height:1.3"><span style="display:inline-block;font-size:27px;font-weight:700;color:var(--fg);border:2px dashed var(--accent2);border-radius:8px;padding:0 12px">操作できる</span></p>
+    <m-predict unit="人" style="height:390px">
+      <script type="application/json">{
+        "question": "同じ高さから落とすと、重い球と軽い球のどちらが先に着く？",
+        "choices": [{"label": "重い球"}, {"label": "軽い球"}, {"label": "同時"}],
+        "answer": 2,
+        "counts": [17, 2, 11],
+        "note": "空気の抵抗が小さければ、重さによらず同時に着く（ガリレオ）"
+      }</script>
+    </m-predict>
+  </div>
+  <div class="concl"><span>→ 落ちる速さは重さで決まらない（人数は架空の例）</span></div>
+</section>
+
+<section id="g-predict-2" class="slide">
+  <h2>予想してみよう：小数のかけ算</h2>
+  <div class="body">
+    <m-predict unit="人" poll="p1" style="height:440px">
+      <script type="application/json">{
+        "question": "0.1 × 0.1 はいくつ？",
+        "choices": [{"label": "0.1"}, {"label": "0.01"}, {"label": "0.2"}, {"label": "1"}],
+        "answer": 1,
+        "counts": [12, 10, 6, 2],
+        "note": "0.1 は 10 分の 1。10 分の 1 の 10 分の 1 は 100 分の 1"
+      }</script>
+    </m-predict>
+  </div>
+  <div class="concl"><span>→ 1 より小さい数をかけると、もとの数より小さくなる（人数は架空の例）</span></div>
+</section>
+
+<section id="g-predict-3" class="slide">
+  <h2>見せ方の種類（variant）</h2>
+  <div class="body">
+    <div style="display:grid;grid-template-columns:190px 1fr;gap:20px 16px;align-items:center;font-size:27px">
+      <div>フェード<br>（fade）</div>
+      <m-predict variant="fade" unit="人" style="height:210px">
+        <script type="application/json">{"choices": [{"label": "A"}, {"label": "B"}], "answer": 0, "counts": [8, 5]}</script>
+      </m-predict>
+      <div>線を引く<br>（draw）</div>
+      <m-predict variant="draw" unit="人" style="height:210px">
+        <script type="application/json">{"choices": [{"label": "A"}, {"label": "B"}], "answer": 0, "counts": [8, 5]}</script>
+      </m-predict>
+    </div>
+  </div>
+  <div class="concl"><span>→ 書かなければ最初の見せ方（fade）になる。人数は架空</span></div>
 </section>
 
 <section class="slide">
