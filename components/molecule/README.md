@@ -28,9 +28,9 @@ props: renderer, symbols, spin, dur
 <!-- llm: omit -->
 作る人向けの注（試作で確かめたこと）
 
-- 描き方は 2 つ。WebGL：ページに 1 つの WebGL の文脈（context）をすべての m-molecule で共有し、描いた絵を要素ごとの 2D の canvas に写す（ブラウザは文脈を 16 ほどしか持たず、古いものから捨てる。要素ごとに文脈を作ると 24 枚の教材で 8 枚が失われた）。頂点は mount で 1 度だけ作り、1 コマは 1 回の drawArrays。SVG：球を円、棒を線にして奥から順に重ねる。WebGL がないとき・文脈が失われているあいだ・印刷（beforeprint〜afterprint）・`renderer="svg"` で使う
+- 描き方は 2 つ。WebGL：ページに 1 つの WebGL の文脈（context）をすべての m-molecule で共有し、描いた絵を要素ごとの 2D の canvas に写す（ブラウザは文脈を 16 ほどしか持たず、古いものから捨てる。要素ごとに文脈を作ると 24 枚の教材で 8 枚が失われた）。頂点は mount で 1 度だけ作り、1 コマは 1 回の drawArrays。SVG：球を円、棒を線にして奥から順に重ねる。WebGL がないとき・GPU がなくソフトウェアで描くとき（SwiftShader・llvmpipe など。1 コマ約 8 ms で SVG の 0.5 ms より遅く、絵を写すたびに画素を読み戻す）・文脈が失われているあいだ・印刷（beforeprint〜afterprint）・`renderer="svg"` で使う
 - 絵は (k, t) だけで決まる：カメラは views[k−1] から views[k] へ `base.prog` で補間し、自動で回り続けない。同じ GPU なら同じ (k, t) で同じ画素（Chromium の Metal と SwiftShader で確かめた）。GPU が違えば画素は少し違う（試験は画素ではなく SVG の道で比べる）
 - 文脈が失われたら SVG で描き、戻ったら頂点を作り直して WebGL に戻る（WEBGL_lose_context で確かめた）
 - 色はテーマの変数を 1×1 の canvas で RGB にして WebGL に渡す（m-heatmap と同じやり方。oklch も読める）
-- 字（分子の名前・原子の記号・view の note）は SVG で canvas の上に重ねる。24px 以上
+- 字（分子の名前・原子の記号・view の note）は SVG で canvas の上に重ねる。24px 以上。原子の記号には球の色の縁取りを付ける（どちらの描き方でも読め、コントラストの試験にも見える）。薄くした分子には記号を書かず、名前は --muted にする
 <!-- llm: end -->
