@@ -51,6 +51,8 @@
 //                     Z-order arrows, numbers kept with their counters (tools/test-cards.mjs)
 //      orbit          m-orbit: the person on Earth stays still between positions with the same angle and adds a full turn
 //                     only on a step that passes new moon (tools/test-orbit.mjs)
+//      molecule       m-molecule (prototype, handoff #117): bonds from distances, multiple bonds, reports, each molecule turning in
+//                     place, the focus fading the others, SVG renderer seeking; the demo in a browser (tools/test-molecule.mjs)
 //   9. kanbun-num      m-kanbun's two-digit reading-order numbers stay inside their box and off the character boxes; one-digit numbers unchanged (tools/test-kanbun-num.mjs)
 //      kanbun-fit     m-kanbun fits its columns to the element's height and width (size down to 42, kana ≥ 24 px, no overlap) and warns when it cannot (tools/test-kanbun-fit.mjs)
 //  10. kobun-reset     m-kobun's open conjugation card closes on ctx.reset (tools/test-kobun-reset.mjs)
@@ -166,6 +168,7 @@ const TESTS = [
   ['test-contour', ['tools/test-contour.mjs', path.join(tmp, 'contour')]],
   ['test-mapping', ['tools/test-mapping.mjs', path.join(tmp, 'mapping')]],
   ['test-orbit', ['tools/test-orbit.mjs', path.join(tmp, 'orbit')]],
+  ['test-molecule', ['tools/test-molecule.mjs', path.join(tmp, 'molecule')]],
   ['test-kanbun-num', ['tools/test-kanbun-num.mjs', path.join(tmp, 'kanbun-num')]],
   ['test-kanbun-fit', ['tools/test-kanbun-fit.mjs', path.join(tmp, 'kanbun-fit')]],
   ['test-kobun-reset', ['tools/test-kobun-reset.mjs', path.join(tmp, 'kobun-reset')]],

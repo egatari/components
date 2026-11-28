@@ -61,11 +61,53 @@ document.addEventListener("DOMContentLoaded", function(){
 <div id="stage">
 
 <section class="slide">
-  <h2>パーツの一覧（63 個、269 枚）</h2>
+  <h2>パーツの一覧（64 個、273 枚）</h2>
   <div class="body">
     <p>パーツごとに、説明の 1 枚とサンプルのスライドが続く。→ でステップを進める。</p>
-    <p>m-balance　m-bars　m-boxplot　m-callout　m-cards　m-checklist　m-ci　m-classify2d　m-code　m-codetree　m-collect　m-compare　m-construct　m-contour　m-contrast　m-ctable　m-curves　m-cycle　m-diverge　m-fieldmap　m-fishbone　m-flow　m-focus　m-folds　m-gendai　m-heatmap　m-hissan　m-hist　m-kakijun　m-kanbun　m-keyboard　m-kobun　m-kpi　m-map-japan　m-map-world　m-mapping　m-market　m-matrix　m-menu　m-network　m-nnet　m-numberline　m-numeric　m-orbit　m-order　m-particles　m-pie　m-predict　m-quad　m-sampling　m-scatter　m-score　m-scroll　m-seq　m-sweep　m-syntax　m-tape　m-timeline　m-timer　m-trace　m-tree　m-vector　m-venn</p>
+    <p>m-molecule（新しい）　m-balance　m-bars　m-boxplot　m-callout　m-cards　m-checklist　m-ci　m-classify2d　m-code　m-codetree　m-collect　m-compare　m-construct　m-contour　m-contrast　m-ctable　m-curves　m-cycle　m-diverge　m-fieldmap　m-fishbone　m-flow　m-focus　m-folds　m-gendai　m-heatmap　m-hissan　m-hist　m-kakijun　m-kanbun　m-keyboard　m-kobun　m-kpi　m-map-japan　m-map-world　m-mapping　m-market　m-matrix　m-menu　m-network　m-nnet　m-numberline　m-numeric　m-orbit　m-order　m-particles　m-pie　m-predict　m-quad　m-sampling　m-scatter　m-score　m-scroll　m-seq　m-sweep　m-syntax　m-tape　m-timeline　m-timer　m-trace　m-tree　m-vector　m-venn</p>
   </div>
+</section>
+
+<section class="slide">
+  <h2>m-molecule（新しい、v2.26.1）</h2>
+  <div class="body">
+    <p>分子の立体の模型（球と棒）。ステップごとにカメラの向きを変え、1 つの分子を目立たせる（試作）</p>
+    <ul>
+      <li>伝えたいこと：仕組みをモデルで見る</li>
+      <li>見せ方：1 種類</li>
+      <li>内容の分野：数理・統計　サンプルのスライド：3 枚</li>
+    </ul>
+  </div>
+</section>
+
+<section id="g-molecule-1" class="slide">
+  <h2>3 つの分子の形をくらべる</h2>
+  <div class="body">
+    <m-molecule style="height:440px">
+      <script type="application/json">{"molecules": [{"name": "水", "atoms": [["O", 0, 0, 0], ["H", 0.757, 0.586, 0], ["H", -0.757, 0.586, 0]]}, {"name": "エタノール", "atoms": [["C", -1.2229, -0.2153, 0], ["C", 0.0071, 0.6745, 0], ["O", 1.1712, -0.1374, 0], ["H", -2.122, 0.4104, 0], ["H", -1.226, -0.8554, 0.887], ["H", -1.226, -0.8554, -0.887], ["H", 0.0229, 1.3194, 0.8854], ["H", 0.0229, 1.3194, -0.8854], ["H", 1.9373, 0.4413, 0]]}, {"name": "ベンゼン", "atoms": [["C", 1.39, 0.0, 0], ["C", 0.695, 1.204, 0], ["C", -0.695, 1.204, 0], ["C", -1.39, 0.0, 0], ["C", -0.695, -1.204, 0], ["C", 0.695, -1.204, 0], ["H", 2.48, 0.0, 0], ["H", 1.24, 2.148, 0], ["H", -1.24, 2.148, 0], ["H", -2.48, 0.0, 0], ["H", -1.24, -2.148, 0], ["H", 1.24, -2.148, 0]], "bonds": [[0, 1, 2], [1, 2, 1], [2, 3, 2], [3, 4, 1], [4, 5, 2], [5, 0, 1], [0, 6], [1, 7], [2, 8], [3, 9], [4, 10], [5, 11]]}], "views": [{"yaw": -20, "pitch": 15}, {"yaw": 40, "pitch": 25, "focus": "水", "note": "水は折れ曲がった形（104.5°）"}, {"yaw": 100, "pitch": 10, "focus": "エタノール", "note": "エタノールは C–C–O の骨格に H がつく"}, {"yaw": 20, "pitch": 70, "focus": "ベンゼン", "note": "ベンゼンは 6 個の C が平らな環をつくる"}]}</script>
+    </m-molecule>
+  </div>
+  <div class="concl"><span>→ 原子のつながり方で、分子の形が決まる</span></div>
+</section>
+
+<section id="g-molecule-2" class="slide">
+  <h2>ベンゼンは平らな分子</h2>
+  <div class="body">
+    <m-molecule style="height:440px">
+      <script type="application/json">{"molecules": [{"name": "", "atoms": [["C", 1.39, 0.0, 0], ["C", 0.695, 1.204, 0], ["C", -0.695, 1.204, 0], ["C", -1.39, 0.0, 0], ["C", -0.695, -1.204, 0], ["C", 0.695, -1.204, 0], ["H", 2.48, 0.0, 0], ["H", 1.24, 2.148, 0], ["H", -1.24, 2.148, 0], ["H", -2.48, 0.0, 0], ["H", -1.24, -2.148, 0], ["H", 1.24, -2.148, 0]], "bonds": [[0, 1, 2], [1, 2, 1], [2, 3, 2], [3, 4, 1], [4, 5, 2], [5, 0, 1], [0, 6], [1, 7], [2, 8], [3, 9], [4, 10], [5, 11]]}], "views": [{"yaw": 0, "pitch": 0}, {"yaw": 0, "pitch": 80, "zoom": 1.1, "note": "横から見ると、原子がすべて 1 つの平面にある"}]}</script>
+    </m-molecule>
+  </div>
+  <div class="concl"><span>→ 環の上下には原子がない</span></div>
+</section>
+
+<section id="g-molecule-3" class="slide">
+  <h2>同じ模型を SVG で描く（比べるための試作）</h2>
+  <div class="body">
+    <m-molecule renderer="svg" style="height:440px">
+      <script type="application/json">{"molecules": [{"name": "水", "atoms": [["O", 0, 0, 0], ["H", 0.757, 0.586, 0], ["H", -0.757, 0.586, 0]]}, {"name": "エタノール", "atoms": [["C", -1.2229, -0.2153, 0], ["C", 0.0071, 0.6745, 0], ["O", 1.1712, -0.1374, 0], ["H", -2.122, 0.4104, 0], ["H", -1.226, -0.8554, 0.887], ["H", -1.226, -0.8554, -0.887], ["H", 0.0229, 1.3194, 0.8854], ["H", 0.0229, 1.3194, -0.8854], ["H", 1.9373, 0.4413, 0]]}, {"name": "ベンゼン", "atoms": [["C", 1.39, 0.0, 0], ["C", 0.695, 1.204, 0], ["C", -0.695, 1.204, 0], ["C", -1.39, 0.0, 0], ["C", -0.695, -1.204, 0], ["C", 0.695, -1.204, 0], ["H", 2.48, 0.0, 0], ["H", 1.24, 2.148, 0], ["H", -1.24, 2.148, 0], ["H", -2.48, 0.0, 0], ["H", -1.24, -2.148, 0], ["H", 1.24, -2.148, 0]], "bonds": [[0, 1, 2], [1, 2, 1], [2, 3, 2], [3, 4, 1], [4, 5, 2], [5, 0, 1], [0, 6], [1, 7], [2, 8], [3, 9], [4, 10], [5, 11]]}], "views": [{"yaw": -20, "pitch": 15}, {"yaw": 40, "pitch": 25, "focus": "水", "note": "水は折れ曲がった形（104.5°）"}, {"yaw": 100, "pitch": 10, "focus": "エタノール", "note": "エタノールは C–C–O の骨格に H がつく"}, {"yaw": 20, "pitch": 70, "focus": "ベンゼン", "note": "ベンゼンは 6 個の C が平らな環をつくる"}]}</script>
+    </m-molecule>
+  </div>
+  <div class="concl"><span>→ WebGL がないときと印刷はこの描き方</span></div>
 </section>
 
 <section class="slide">
