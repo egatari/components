@@ -148,9 +148,15 @@ function cylinder(out, p0, p1, r, role, mol){
 var SHARED = null;
 function shared(){
   if (SHARED) return SHARED.failed ? null : SHARED;
-  var cv = document.createElement("canvas"), opts = {preserveDrawingBuffer: true, antialias: true, alpha: true, premultipliedAlpha: false};
+  // a GPU only (failIfMajorPerformanceCaveat): software GL (SwiftShader, llvmpipe) draws a frame in about 8 ms against 0.5 ms
+  // for SVG, and copying its picture reads the pixels back ("GPU stall due to ReadPixels"); there the SVG renderer is better.
+  // (An OffscreenCanvas with transferToImageBitmap was tried: losing its context crashed the page on SwiftShader.)
+  var cv = document.createElement("canvas"), opts = {preserveDrawingBuffer: true, antialias: true, alpha: true, premultipliedAlpha: false, failIfMajorPerformanceCaveat: true};
   var gl = cv.getContext ? cv.getContext("webgl", opts) : null;
-  SHARED = {canvas: cv, gl: gl, users: [], gen: 0, lost: false, restored: 0, failed: !gl};
+  // the caveat flag does not catch every software renderer (Chrome with --enable-unsafe-swiftshader): check its name too
+  var ri = gl && gl.getExtension("WEBGL_debug_renderer_info"), rn = ri ? String(gl.getParameter(ri.UNMASKED_RENDERER_WEBGL)) : "";
+  if (/swiftshader|llvmpipe|softpipe|software|basic render/i.test(rn)){ var lc = gl.getExtension("WEBGL_lose_context"); if (lc) lc.loseContext(); gl = null; }
+  SHARED = {canvas: cv, gl: gl, users: [], gen: 0, lost: false, restored: 0, failed: !gl, software: !!rn && !gl};
   if (!gl) return null;
   function setup(){
     var g = SHARED.gl;
@@ -233,7 +239,7 @@ return class extends base.MotionElement {
   }
   get gl(){ return this.canvas && SHARED && !SHARED.lost && !this._forceSvg ? SHARED.gl : null; }
   // for tests and measurements: the shared context's state
-  get glInfo(){ return SHARED ? {lost: SHARED.lost, restored: SHARED.restored, users: SHARED.users.length, failed: SHARED.failed} : null; }
+  get glInfo(){ return SHARED ? {lost: SHARED.lost, restored: SHARED.restored, users: SHARED.users.length, failed: SHARED.failed, software: SHARED.software} : null; }
   // this element's vertices in the shared context (built again after the context comes back)
   buffer(){
     var GL = SHARED, gl = GL.gl;
@@ -368,10 +374,14 @@ return class extends base.MotionElement {
         var A = q[i]; if (A.r < 15) return;
         if (q.some(function(B){ return B !== A && B.z > A.z && Math.hypot(B.x - A.x, B.y - A.y) < B.r + 14; })) return;
         if (placed.some(function(p){ return Math.hypot(p.x - A.x, p.y - A.y) < 40; })) return;
+        // faded molecules (half way or more) carry no symbols: a symbol is either readable or not drawn
+        var dm = c.dims[A.a.mol]; if (dm >= 0.5) return;
         placed.push(A);
-        var dm = c.dims[A.a.mol], col = ON_DARK[A.a.role] ? "var(--bg)" : "var(--fg)";
+        var col = ON_DARK[A.a.role] ? "var(--bg)" : "var(--fg)";
         var e = self.key("ts" + i, "text", g);
-        self.setA(e, {x: A.x.toFixed(1), y: (A.y + 8.5).toFixed(1), "font-size": 24, "font-weight": 700, "text-anchor": "middle", fill: col, opacity: (1 - dm * 0.75).toFixed(2)});
+        // a halo in the sphere's colour: the symbol reads against it whatever renderer drew the sphere (and the contrast test sees it)
+        self.setA(e, {x: A.x.toFixed(1), y: (A.y + 8.5).toFixed(1), "font-size": 24, "font-weight": 700, "text-anchor": "middle", fill: col,
+          stroke: "var(--" + A.a.role + ")", "stroke-width": 3, "stroke-linejoin": "round", "paint-order": "stroke", opacity: (1 - 2 * dm).toFixed(2)});
         e.textContent = A.a.el;
         tx.push({x: A.x, y: A.y, w: 16 * A.a.el.length, h: 24, s: A.a.el});
       });
@@ -381,7 +391,7 @@ return class extends base.MotionElement {
       if (!n.name) return;
       var p = self.proj(c, n.c, n.mol), y = Math.min(L.fh - 12, L.each ? L.cy + L.nameY * c.zoom + 32 : p.y + n.R * p.s + 32), dm = c.dims[n.mol];
       var e = self.key("tn" + n.mol, "text", g);
-      self.setA(e, {x: p.x.toFixed(1), y: y.toFixed(1), "font-size": 26, "font-weight": 700, "text-anchor": "middle", fill: "var(--fg)", opacity: (1 - dm * 0.65).toFixed(2)});
+      self.setA(e, {x: p.x.toFixed(1), y: y.toFixed(1), "font-size": 26, "font-weight": 700, "text-anchor": "middle", fill: dm >= 0.5 ? "var(--muted)" : "var(--fg)"});   // faded: muted, still readable
       e.textContent = n.name;
       tx.push({x: p.x, y: y - 9, w: D.textWidth(n.name, 26, {font: self}), h: 26, s: n.name});
     });
