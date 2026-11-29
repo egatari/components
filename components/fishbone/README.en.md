@@ -1,5 +1,5 @@
 ---
-summary: Fishbone (cause-and-effect) diagram, one main bone at a time, head last; auto layout
+summary: Fishbone (cause-effect) diagram, one bone at a time, head last; auto layout
 steps: bones + 1 (head), or the largest step
 props:
   order: causes-first (default) or effect-first

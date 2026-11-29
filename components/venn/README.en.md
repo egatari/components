@@ -1,6 +1,6 @@
 ---
 summary: Venn of 2–3 sets, one by one; then overlaps with items
-steps: sets + 1 (overlaps="each": sets + overlaps with items, or all overlaps if none)
+steps: sets + 1 (overlaps="each": sets + overlaps with items, else all)
 props:
   size: item text px (shrinks to 24)
   dur: set appear (s)

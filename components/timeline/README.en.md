@@ -1,6 +1,6 @@
 ---
-summary: Timeline; events one by one; periods drawn along the axis, overlaps stacked; end exclusive ("1912" = start of 1912)
-steps: event count (default 1 per step in time order; per-step n each; node step wins)
+summary: Timeline; events one by one; periods along the axis, overlaps stacked; end exclusive
+steps: events (default 1 per step; per-step n; node step wins)
 props:
   orient: h or v
   scale: time or even

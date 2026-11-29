@@ -1,6 +1,6 @@
 ---
-summary: Scatter plot; point series by step, then a trend line (least squares or 2 points)
-steps: series + trend (default 1 series = 1 step, lines 1 step)
+summary: Scatter; point series by step, then a trend line (least squares or 2 points)
+steps: series + trend (default 1 step each)
 props:
   xr: x range
   yr: y range

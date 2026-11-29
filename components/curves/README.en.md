@@ -1,5 +1,5 @@
 ---
-summary: Lines drawn one at a time on shared axes, each named at its end (no legend)
+summary: Lines drawn one by one on shared axes, named at their ends (no legend)
 steps: largest step (default: number of series)
 props:
   xr: x range

@@ -1,6 +1,6 @@
 ---
-summary: Bars grow from 0 by step (vertical, horizontal, grouped, stacked); the axis max can widen by step
-steps: max group/scale step (default 1 group = 1 step)
+summary: Bars grow from 0 by step (vertical, horizontal, grouped, stacked); axis max can widen
+steps: max group/scale step (default 1 group per step)
 props:
   orient: v or h
   max: axis max (0 = auto)

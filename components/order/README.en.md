@@ -1,5 +1,5 @@
 ---
-summary: Put cards in order; then they move into the right order, ✓ where right
+summary: Order the cards; then they move into the right order, ✓ where right
 steps: 0 question, 1 answer
 props:
   size: px (≥ 24)
@@ -8,9 +8,9 @@ example: {"question": "Oldest first", "items": ["Jomon", "Yayoi", "Kofun", "Asuk
 
 Child JSON: `{"question"?, "items": [text or {"label", "tone"?}] (right order, 2–8), "start"?: [indices], "note"?, "labels"?: {"correct"?}}`
 
-- Cards start in `start` or shifted by one
+- Start: `start`, else shifted by one
 - Drag, or Tab, Space, ↑ ↓, Space
-- Answer in the file, judged on the device: for checks, not exams
+- Judged on the device, answer in the file: checks, not exams
 
 <!-- llm: omit -->
 Notes for authors of parts (check with dev)

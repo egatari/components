@@ -1,6 +1,6 @@
 ---
-summary: Cycle diagram: stage boxes on a circle clockwise from 12, joined by arc arrows (last back to first too)
-steps: number of stages (default 1 per step; per-step n each; node step wins)
+summary: Cycle: stage boxes clockwise from 12, arc arrows between (last back to first)
+steps: stages (default 1 per step; per-step n; node step wins)
 props:
   per-step: stages per step (0 = all)
   size: box text px (shrinks to 24)

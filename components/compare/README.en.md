@@ -1,6 +1,6 @@
 ---
 summary: Table comparing 2–3 things: one column, the other, then row differences
-steps: columns + 1 (diff step; none if no diff/better)
+steps: columns + 1 (diff step, if any diff/better)
 props:
   size: value text px (shrinks to 24)
   dur: column appear (s)

@@ -12,14 +12,15 @@ props:
 example: {"nodes": [{"id": "a", "label": "Observe", "step": 1}, {"id": "b", "label": "Update", "step": 2}], "edges": [{"from": "a", "to": "b", "step": 2}]}
 ---
 
-Child JSON: `{"nodes": [...], "edges": [...]}`. Without coordinates the part places the boxes (direction: `orient`); back edges and box-crossing edges run outside.
+Child JSON: `{"nodes": [...], "edges": [...]}`. The part places the boxes (`orient`).
 
-For fine placement give every node `x` `y` `w` `h` (px; `x`, `y` = top-left); boxes 40+ px apart.
-
-- node: `id`, `label` (`\n`) or `tex` (KaTeX), `step`, `tone` (`term`/`emph`/`muted`), `at` (start s), `shape:"diamond"` (decision, ~2× text width)
-- edge: `from` `to` `step` (default: later end), `label`, `tone`, `dash`, `offset` (label gap), `at`, `loop` (back edge: `"left"` `"right"` `"top"` `"bottom"` or `true` = auto)
+- node: `id`, `label` (`\n`) or `tex` (KaTeX), `step`, `tone` (`term`/`emph`/`muted`), `shape:"diamond"` (decision)
+- edge: `from` `to` `step` (default: later end), `label`, `tone`, `dash`, `offset` (label gap)
 
 <!-- llm: omit -->
+- Fine placement (no automatic layout): every node gets `x` `y` `w` `h` (element px; `x`, `y` = top-left), boxes 40+ px apart; a mix of nodes with and without them reports `data`
+- node `at` / edge `at`: start within the step (s). Edge `loop`: a back edge run outside, on `"left"` `"right"` `"top"` `"bottom"` or `true` (auto); automatic layout routes back edges without it
+- `shape:"diamond"` boxes are about twice the text width
 - Edge ends (2.0.4): boxes apart along one axis: the edge ends mid facing side of the target, starts on the source's facing side near the target's centre line; `shift` runs along those sides (reported if it leaves them). Before, centre-to-centre lines could end between stacked wide boxes
 - Lines, labels `--fg` (or `tone`); arrows draw after their step's boxes
 - `kind` colours: `money` `--emph`, `service` `--term`, `data` `--muted`

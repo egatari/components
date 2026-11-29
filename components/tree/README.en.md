@@ -1,6 +1,6 @@
 ---
-summary: Hierarchy tree (org chart, taxonomy), built level by level from the root; auto layout
-steps: depth (by="level") or node count (by="node"); or the largest step
+summary: Hierarchy tree (org chart, taxonomy) built level by level; auto layout
+steps: depth (by="level"), node count (by="node"), or largest step
 props:
   orient: down (default) or right
   by: level (default) or node (depth-first)
