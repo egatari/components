@@ -53,6 +53,8 @@
 //   9. kanbun-num      m-kanbun's two-digit reading-order numbers stay inside their box and off the character boxes; one-digit numbers unchanged (tools/test-kanbun-num.mjs)
 //      kanbun-fit     m-kanbun fits its columns to the element's height and width (size down to 42, kana ≥ 24 px, no overlap) and warns when it cannot (tools/test-kanbun-fit.mjs)
 //  10. kobun-reset     m-kobun's open conjugation card closes on ctx.reset (tools/test-kobun-reset.mjs)
+//      step-reset     every part's demo: state changed by a click (or m-kobun's keys) is gone after entering the step again, three ways;
+//                     m-kobun while playing, printing and in the presenter view (Studio's tools/test-step-reset.mjs, handoff #123)
 //      predict        m-predict's viewer input: ±1, typed counts, input(), reset on step entry, video, print, live, keys (tools/test-predict.mjs)
 //      numeric        m-numeric: parsing, tolerance, ctx.answer on arrival, keyboard, persistence, video, print, en, vertical slides (tools/test-numeric.mjs)
 //      order          m-order: start orders, keyboard and pointer moves, ctx.answer on arrival, answer marks, video, print, en, vertical slides (tools/test-order.mjs)
@@ -159,6 +161,7 @@ const TESTS = [
   ['test-kanbun-num', ['tools/test-kanbun-num.mjs', path.join(tmp, 'kanbun-num')]],
   ['test-kanbun-fit', ['tools/test-kanbun-fit.mjs', path.join(tmp, 'kanbun-fit')]],
   ['test-kobun-reset', ['tools/test-kobun-reset.mjs', path.join(tmp, 'kobun-reset')]],
+  ['test-step-reset', ['tools/test-step-reset.mjs', path.join(tmp, 'step-reset')]],
   ['test-predict', ['tools/test-predict.mjs', path.join(tmp, 'predict')]],
   ['test-numeric', ['tools/test-numeric.mjs', path.join(tmp, 'numeric')]],
   ['test-order', ['tools/test-order.mjs', path.join(tmp, 'order')]],
