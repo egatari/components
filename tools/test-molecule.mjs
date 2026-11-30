@@ -44,6 +44,9 @@ for (const lang of ['ja', 'en']) {
   el.render(el.steps, Infinity, {});
   common(el, `three molecules ${lang}`);
   ok(el.getAttribute('aria-label').includes('水') && el.getAttribute('aria-label').includes('ベンゼンは平ら'), `${lang}: the name says the molecules and the current note`);
+  const lab = el.getAttribute('aria-label');
+  ok(lang === 'ja' ? lab.includes('原子の色：H 白、C 黒、O 赤') : lab.includes('atom colours: H white, C black, O red'), `${lang}: the name says the key (element and colour): ${lab}`);
+  ok(!/webgl|svg/i.test(lab), `${lang}: the name does not mention the renderer`);
 }
 // 4. each molecule turns in place: centres and names do not move between views; the focus fades the others
 {
@@ -63,10 +66,20 @@ for (const lang of ['ja', 'en']) {
   const {el} = make({molecules: [BENZ], views: [{yaw: 0, pitch: 0}, {pitch: 80}]}, {}, dims);
   for (const k of [0, 1]) {
     el.render(k, Infinity, {});
-    const sy = walk(el.svg).filter((e) => e.localName === 'text' && /^[A-Z][a-z]?$/.test(e.textContent));
+    const sy = walk(el.svg).filter((e) => e.localName === 'text' && /^[A-Z][a-z]?$/.test(e.textContent) && e.getAttribute('text-anchor') === 'middle');   // the key's labels are start-anchored
     const far = sy.every((a, i) => sy.slice(i + 1).every((b) => Math.hypot(a.getAttribute('x') - b.getAttribute('x'), a.getAttribute('y') - b.getAttribute('y')) >= 40));
     ok(sy.length > 0 && far && sy.every((e) => +e.getAttribute('font-size') >= 24), `benzene k=${k}: ${sy.length} symbols, 40 px apart, ≥ 24 px`);
   }
+}
+// 6. the key: one swatch (outlined) and one symbol per element, in a column at the left; key="false" leaves it out
+{
+  const {el} = make(THREE, {}, dims);
+  el.render(0, Infinity, {});
+  const keyT = walk(el.svg).filter((e) => e.localName === 'text' && e.getAttribute('text-anchor') === 'start').map((e) => e.textContent);
+  const sw = walk(el.svg).filter((e) => e.localName === 'circle' && e.getAttribute('r') === '12');
+  ok(keyT.join() === 'H,C,O' && sw.length === 3 && sw.every((c) => /var\(--obj-/.test(c.style.fill || c.getAttribute('fill')) && /--fg/.test(c.style.stroke || c.getAttribute('stroke'))), `key: H, C, O with object-colour swatches outlined in --fg (${keyT.join()})`);
+  const nk = make(THREE, {key: 'false'}, dims).el; nk.render(0, Infinity, {});
+  ok(!walk(nk.svg).some((e) => e.localName === 'text' && e.getAttribute('text-anchor') === 'start'), 'key="false": no key');
 }
 // the browser check builds the demo in the work dir: put the part there (a new part is not in the pinned Studio's library)
 if (!process.argv.includes('--node')) {
