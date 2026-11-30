@@ -2,7 +2,7 @@
 name: view3d
 version: 1.0.0
 kind: library
-summary: 3D のパーツが共有する土台（WebGL の文脈の共有・失ったとき・GPU のない端末・印刷・見る人が回す操作）。作成者が直接は書かない
+summary: 3D のパーツが共有する土台（WebGL の文脈の共有・失ったとき・GPU のない端末・印刷・学習者が回す操作）。作成者が直接は書かない
 ---
 
 A library part (Egatari spec §6.1): it defines no element. 3D parts (today `m-molecule`) require it as
