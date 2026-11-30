@@ -8,6 +8,9 @@
 //   import                        import(…) and import declarations (components are classic scripts)
 //   document.write / writeln, innerHTML, outerHTML, insertAdjacentHTML, srcdoc, createContextualFragment, DOMParser,
 //   javascript: in a string      unless listed in ALLOW below with the reason (constant markup only)
+// and, in each part's code (components/<name>/index.js, written whole into its own script element, spec §6.1 Placement):
+//   <\/script  <\!--  (ASCII case-insensitive) and a carriage return: the producer escapes </script and <!-- as these, so a
+//   part that already holds them could not be read back; registry publishing tools MUST reject such a part (egatari-spec 8f4e357)
 // Comments are skipped; strings and template literals are read as strings (their text is not scanned for names).
 //   node tools/scan-code.mjs
 import fs from 'node:fs';
@@ -113,6 +116,17 @@ export function scanText(src, rel) {
   return found;
 }
 
+// spec §6.1 Placement: what a part's code must not contain (the text is scanned as is, comments and strings included)
+export function placementProblems(src, rel) {
+  const found = [];
+  const lines = (i) => src.slice(0, i).split('\n').length;
+  for (const [re, what] of [[/<\\\/script/i, '<\\/script'], [/<\\!--/, '<\\!--'], [/\r/, 'a carriage return']]) {
+    const m = re.exec(src);
+    if (m) found.push(`${rel}:${lines(m.index)}: ${what} (spec §6.1 Placement: the producer's escape of </script and <!--, or a CR; a registry refuses the part)`);
+  }
+  return found;
+}
+
 export function files(root = ROOT) {
   const out = ['tools/expr.js'];
   const walk = (rel) => {
@@ -129,11 +143,18 @@ export function files(root = ROOT) {
 
 export function scan(root = ROOT) {
   const found = [];
-  for (const rel of files(root)) found.push(...scanText(fs.readFileSync(path.join(root, rel), 'utf8'), rel));
+  for (const rel of files(root)) {
+    const src = fs.readFileSync(path.join(root, rel), 'utf8');
+    found.push(...scanText(src, rel));
+    if (/^components\/[^/]+\/index\.js$/.test(rel)) found.push(...placementProblems(src, rel));
+  }
   return found;
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  // the placement rule on its own examples (it must find each, and nothing in plain code)
+  const probe = { '"<\\/script>"': 1, "'<\\/SCRIPT'": 1, '"<\\!-- x"': 1, 'a\r\nb': 1, '"</script>"; x = 1': 0, 'var lt = "<"; // <!-- not escaped': 0 };
+  for (const [src, n] of Object.entries(probe)) if (placementProblems(src, 'probe').length !== n) { console.log(`FAIL scan-code self-check: ${JSON.stringify(src)} gave ${placementProblems(src, 'probe').length}, expected ${n}`); process.exit(1); }
   const found = scan();
   for (const f of found) console.log('FAIL ' + f);
   console.log(found.length ? `\n${found.length} problem(s): component code must not run text as code (Egatari spec §6)` : `scan-code: ok (${files().length} files)`);

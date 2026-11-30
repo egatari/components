@@ -21,6 +21,7 @@ Versions follow [README.md § Releases and versions](README.md#releases-and-vers
 - The free-plan AI pack carries m-flow's README: pack-visible bytes grow by 245 in Japanese (`node tools/pack-bytes.mjs --base v2.22.0 flow`: README +183, prop docs +58, shape +4) and by 119 in English (README.en.md outside `llm: omit`, frontmatter included).
 - Tests: `tools/test-step-reset.mjs` runs Studio's step-reset checks on every part's demo with the pinned Studio (state changed by a click is gone after entering the step again; m-kobun's card while playing, when printing and in the presenter view). Studio may keep a few representative parts in its own run (handoff #123).
 - Tests: `tools/test-components.mjs` judges determinism as Studio does (the pinned Studio's `kit/render-compare.mjs` and `stableCapture`): with the part's DOM byte-identical (shadow DOM and attributes included), only edge anti-aliasing within `NOISE_BOUNDS` is allowed; the old 40-pixel allowance and the second try are gone (handoff #123).
+- Tests: `tools/scan-code.mjs` refuses a part whose code (`components/<name>/index.js`) contains `<\/script`, `<\!--` (ASCII case-insensitive) or a carriage return: the producer escapes `</script` and `<!--` to these when it writes each part into its own script element, so such a part could not be read back (egatari-spec 8f4e357, §6.1 Placement). No part has them today.
 
 ### Later (candidates, not in this release)
 
