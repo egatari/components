@@ -20,7 +20,8 @@
 //             is called from render and drops it when the step changes or ctx.reset is set (the runtime enters a step again);
 //             it never changes the step, the duration or a colour. Off in video (ctx.mode "video"), in print and with o.off.
 //             Returns {yaw, pitch} (degrees, added to the author's view), at(k, ctx), reset(), active().
-//             Pointer and key events it handles do not reach the player (no step keys, no link clicks)
+//             A drag and the keys it handles do not reach the player (no step keys, no link clicks); a tap (moving less
+//             than 6 px) does, so a tap on a touch screen still shows the player's toolbar
 egatariParts.define({name: "view3d", version: "1.0.0", requires: {}}, function(){
 "use strict";
 
@@ -110,7 +111,7 @@ function rgb(el, colours){
 }
 
 // the viewer's rotation: degrees per pixel dragged and per arrow key
-var DRAG = 0.5, KEY = 15, PITCH = 89;
+var DRAG = 0.5, KEY = 15, PITCH = 89, TAP = 6;   // TAP: px a pointer moves before a press is a drag
 function orbit(el, o){
   o = o || {};
   var st = {yaw: 0, pitch: 0, k: null, video: false, drag: null};
@@ -136,18 +137,24 @@ function orbit(el, o){
     var stop = function(ev){ ev.stopPropagation(); };
     el.addEventListener("pointerdown", function(ev){
       if (off() || (ev.button !== undefined && ev.button !== 0)) return;
-      st.drag = {id: ev.pointerId, x: ev.clientX, y: ev.clientY, yaw: st.yaw, pitch: st.pitch};
+      st.drag = {id: ev.pointerId, x: ev.clientX, y: ev.clientY, yaw: st.yaw, pitch: st.pitch, moved: false};
       if (el.setPointerCapture && ev.pointerId !== undefined){ try { el.setPointerCapture(ev.pointerId); } catch (e){ /* not capturable */ } }
       ev.preventDefault(); stop(ev);
     });
     el.addEventListener("pointermove", function(ev){
       var d = st.drag; if (!d || off() || (d.id !== undefined && ev.pointerId !== d.id)) return;
-      set(d.yaw + (ev.clientX - d.x) * DRAG, d.pitch + (ev.clientY - d.y) * DRAG);
+      var dx = ev.clientX - d.x, dy = ev.clientY - d.y;
+      if (!d.moved && dx * dx + dy * dy < TAP * TAP) return;   // not a drag yet: a tap stays a tap
+      d.moved = true; tapped = 0;
+      set(d.yaw + dx * DRAG, d.pitch + dy * DRAG);
       stop(ev);
     });
-    var end = function(ev){ if (st.drag){ st.drag = null; stop(ev); } };
+    // a tap (no drag) goes on to the player: a tap on a touch screen shows the player's toolbar. The end of a drag does not
+    var tapped = 0;
+    var end = function(ev){ var d = st.drag; st.drag = null; if (d && d.moved){ tapped = 0; stop(ev); } else tapped = 1; };
     el.addEventListener("pointerup", end); el.addEventListener("pointercancel", end);
-    ["mousedown", "mouseup", "click", "dblclick", "touchstart", "touchend"].forEach(function(n){ el.addEventListener(n, stop); });
+    el.addEventListener("mousedown", stop); el.addEventListener("touchstart", stop);
+    ["mouseup", "click", "dblclick", "touchend"].forEach(function(n){ el.addEventListener(n, function(ev){ if (!tapped) stop(ev); }); });
     // arrow keys only while the element itself has focus: the player's step keys are untouched elsewhere
     el.addEventListener("keydown", function(ev){
       if (off() || ev.target !== el || ev.metaKey || ev.ctrlKey || ev.altKey) return;
