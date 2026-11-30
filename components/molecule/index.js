@@ -122,8 +122,11 @@ var FS = [
   "vec3 role(float r){ vec3 c = uC[0]; for (int i = 1; i < " + ROLES.length + "; i++) if (abs(r - float(i)) < 0.5) c = uC[i]; return c; }",
   "float dim(float m){ float d = 0.0; for (int i = 0; i < " + MAXMOL + "; i++) if (abs(m - float(i)) < 0.5) d = uDim[i]; return d; }",
   "void main(){ vec3 n = normalize(vN); vec3 L = normalize(vec3(-0.45, 0.6, 0.66));",
-  "  float df = max(dot(n, L), 0.0); float sp = pow(max(dot(n, normalize(L + vec3(0.0, 0.0, 1.0))), 0.0), 40.0);",
-  "  vec3 c = role(vRole) * (0.42 + 0.62 * df) + vec3(0.22 * sp);",
+  // shading that shows on black and white too (owner, Android 11/30: "no shade"): white is not clipped flat (at most 1.0 before
+  // the highlight), black gets a broad grey sheen and a clear highlight
+  "  float df = max(dot(n, L), 0.0); float sp = pow(max(dot(n, normalize(L + vec3(0.0, 0.0, 1.0))), 0.0), 24.0);",
+  "  vec3 b = role(vRole); float lum = dot(b, vec3(0.299, 0.587, 0.114));",
+  "  vec3 c = b * (0.38 + 0.62 * df) + vec3(0.16 * (1.0 - lum) * df * df) + vec3(0.5 * sp);",
   // the outline (spec §8.4: white and black objects carry one in --fg): the rim, where the surface turns away from the viewer
   "  c = mix(c, uC[" + FG + "], 1.0 - smoothstep(0.2, 0.42, abs(n.z)));",
   "  gl_FragColor = vec4(mix(c, uC[" + BG + "], " + DIM.toFixed(2) + " * dim(vMol)), 1.0); }"
