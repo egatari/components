@@ -39,11 +39,22 @@ try {
   await p.mouse.move(box.x, box.y); await p.mouse.down(); await p.mouse.move(box.x + 100, box.y + 30, { steps: 5 }); await p.mouse.up();
   const s1 = await st();
   ok(s1.yaw === 50 && s1.pitch === 15 && s1.slide === 1 && s1.step === 3, `a drag turns the model (yaw ${s1.yaw}, pitch ${s1.pitch}) and the step stays (${s1.slide}:${s1.step})`);
+  // a tap (no drag) on the model reaches the player's window listeners (a tap on a touch screen shows the toolbar); a drag does not
+  await p.evaluate(() => { window.__ups = 0; window.addEventListener('pointerup', () => { window.__ups++; }); });
+  const yawBeforeTap = (await st()).yaw;
+  await p.mouse.move(box.x, box.y); await p.mouse.down(); await p.mouse.move(box.x + 3, box.y + 2); await p.mouse.up();
+  const tap = await p.evaluate(() => window.__ups), sT = await st();
+  await p.mouse.move(box.x, box.y); await p.mouse.down(); await p.mouse.move(box.x + 40, box.y, { steps: 4 }); await p.mouse.up();
+  const drag = await p.evaluate(() => window.__ups) - tap;
+  ok(tap === 1 && sT.yaw === yawBeforeTap && drag === 0, `a tap reaches the player (${tap} pointerup) and does not turn the model; a drag does not reach it (${drag})`);
+  await p.evaluate(() => { const e = DECK.slides[0]._comps[0]; DECK.go(0, 3, false); });
+  const sR = await st();
+  ok(sR.yaw === 0, 'back to the author\'s view before the key tests');
   // arrow keys while focused turn it; Home returns
   await p.evaluate(() => DECK.slides[0]._comps[0].focus());
   await p.keyboard.press('ArrowRight'); await p.keyboard.press('ArrowUp');
   const s2 = await st();
-  ok(s2.yaw === 65 && s2.pitch === 0 && s2.step === 3, `arrow keys on the focused model turn it (yaw ${s2.yaw}, pitch ${s2.pitch}), step stays`);
+  ok(s2.yaw === 15 && s2.pitch === -15 && s2.step === 3, `arrow keys on the focused model turn it (yaw ${s2.yaw}, pitch ${s2.pitch}), step stays`);
   await p.keyboard.press('Home');
   const s3 = await st();
   ok(s3.yaw === 0 && s3.pitch === 0, 'Home returns to the author\'s view');
