@@ -16,7 +16,7 @@ const BENZ = {name: 'ベンゼン', atoms: [...ring(1.39).map((p) => ['C', ...p]
   bonds: [...Array.from({length: 6}, (_, i) => [i, (i + 1) % 6, i % 2 ? 1 : 2]), ...Array.from({length: 6}, (_, i) => [i, i + 6])]};
 const THREE = {molecules: [WATER, ETH, BENZ], views: [{yaw: -20, pitch: 15}, {yaw: 40, pitch: 25, focus: '水', note: '水は折れ曲がった形'},
   {yaw: 100, pitch: 10, focus: 'エタノール', note: 'C–C–O の骨格'}, {yaw: 20, pitch: 70, focus: 'ベンゼン', note: 'ベンゼンは平ら'}]};
-const {ok, make, common, finish} = harness('molecule', THREE);
+const {ok, make, common, finish} = harness('molecule', THREE, {libs: ['view3d']});
 const dims = {clientWidth: 1184, clientHeight: 440};
 
 // 1. the scene: bonds from distances, double bonds as two sticks, each bond split in two halves

@@ -52,6 +52,8 @@
 //                     only on a step that passes new moon (tools/test-orbit.mjs)
 //      molecule       m-molecule (prototype, handoff #117): bonds from distances, multiple bonds, reports, each molecule turning in
 //                     place, the focus fading the others, SVG renderer seeking; the demo in a browser (tools/test-molecule.mjs)
+//      view3d         the shared 3D base through m-molecule: drag and arrow keys turn the model without moving a step, entering the step
+//                     returns to the author's view, print and video draw SVG, a lost context and its return (tools/test-view3d.mjs)
 //   9. kanbun-num      m-kanbun's two-digit reading-order numbers stay inside their box and off the character boxes; one-digit numbers unchanged (tools/test-kanbun-num.mjs)
 //      kanbun-fit     m-kanbun fits its columns to the element's height and width (size down to 42, kana ≥ 24 px, no overlap) and warns when it cannot (tools/test-kanbun-fit.mjs)
 //  10. kobun-reset     m-kobun's open conjugation card closes on ctx.reset (tools/test-kobun-reset.mjs)
@@ -162,6 +164,7 @@ const TESTS = [
   ['test-mapping', ['tools/test-mapping.mjs', path.join(tmp, 'mapping')]],
   ['test-orbit', ['tools/test-orbit.mjs', path.join(tmp, 'orbit')]],
   ['test-molecule', ['tools/test-molecule.mjs', path.join(tmp, 'molecule')]],
+  ['test-view3d', ['tools/test-view3d.mjs', path.join(tmp, 'view3d')]],
   ['test-kanbun-num', ['tools/test-kanbun-num.mjs', path.join(tmp, 'kanbun-num')]],
   ['test-kanbun-fit', ['tools/test-kanbun-fit.mjs', path.join(tmp, 'kanbun-fit')]],
   ['test-kobun-reset', ['tools/test-kobun-reset.mjs', path.join(tmp, 'kobun-reset')]],
