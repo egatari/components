@@ -1,13 +1,16 @@
 // 部品の見本（components/<名前>/demo.html）を、固定した版の Egatari Studio（tools/studio.json）で組んで、ブラウザで動かして確かめる
 //   node tools/test-components.mjs [名前 …] [--shots 画像の出力先]
 // 確かめること：コンソールのエラーがない／段階ごとの途中と最終状態の画像／決定性（同じ (i, k, t) を、
-// 直後に描いたときと、ほかの位置へ飛んで戻ってから描いたときで、画素が一致する）／図の字が 24px 以上／字の重なり・はみ出し／部品が印を付けた軸の線（line.axis）を横切る字と、箱（rect.box）に 4px より近い字／m-kanbun の振り仮名・送り仮名の重なりと、長い送り仮名で次の字が下がること／m-gendai の線（つなぐ線・指示語の矢印・傍線）が自分の端のほかで札に入らず、段落の枠の辺を横切らないこと
+// 直後に描いたときと、ほかの位置へ飛んで戻ってから描いたときで、画素が一致する。部品の DOM がバイトまで同じなら、縁のアンチエイリアスの少しの揺れは許して記録する：固定した Studio の kit/render-compare.mjs）／図の字が 24px 以上／字の重なり・はみ出し／部品が印を付けた軸の線（line.axis）を横切る字と、箱（rect.box）に 4px より近い字／m-kanbun の振り仮名・送り仮名の重なりと、長い送り仮名で次の字が下がること／m-gendai の線（つなぐ線・指示語の矢印・傍線）が自分の端のほかで札に入らず、段落の枠の辺を横切らないこと
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { ROOT, studio } from './studio.mjs';
 
 // The demos are built with the pinned Egatari Studio (tools/studio.json, tools/studio.mjs), which carries a copy of components/ here
 const S = await studio();
+const { compareRenders, domSnapshot, noiseLog } = await import(pathToFileURL(path.join(S.dir, 'kit', 'render-compare.mjs')).href);
+const { stableCapture } = S.browser;
 const args = process.argv.slice(2);
 const si = args.indexOf('--shots');
 const shotsRoot = si >= 0 ? path.resolve(args.splice(si, 2)[1]) : null;
@@ -17,7 +20,7 @@ const names = args.length ? args : fs.readdirSync(path.join(ROOT, 'components'))
 const b = await S.browser.launch();
 let fail = 0;
 const failed = [];
-const rendererNotes = [];   // 部品の DOM は同じで、画素だけが違った所（描画系の揺れとして通したもの）   // [名前, 理由]
+const noise = noiseLog();   // 描き方の揺れとして通した比べ（部品・スライド・段階）。終わりにまとめて出す
 for (const name of names) {
   const dir = path.join(ROOT, 'components', name);
   const out = path.join(S.compDir(name), 'out', 'demo.html');
@@ -41,20 +44,6 @@ for (const name of names) {
   };
   // 撮る前に字と描画が落ち着くのを待つ（docs/contract.md §1：seek の後に requestAnimationFrame を 2 回）
   const settle = () => p.evaluate(() => document.fonts.ready.then(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))));
-  // はっきり違う画素（RGB の差の和が 48 を超える）の数
-  const pixelDiff = (a, b) => p.evaluate(async ([a, b]) => {
-    const ld = (s) => new Promise((r) => { const im = new Image(); im.onload = () => r(im); im.src = 'data:image/png;base64,' + s; });
-    const [ia, ib] = await Promise.all([ld(a), ld(b)]);
-    const c = document.createElement('canvas'); c.width = ia.width; c.height = ia.height;
-    const g = c.getContext('2d', { willReadFrequently: true });
-    g.drawImage(ia, 0, 0); const da = g.getImageData(0, 0, c.width, c.height).data;
-    g.clearRect(0, 0, c.width, c.height); g.drawImage(ib, 0, 0); const db = g.getImageData(0, 0, c.width, c.height).data;
-    let n = 0;
-    for (let i = 0; i < da.length; i += 4) if (Math.abs(da[i] - db[i]) + Math.abs(da[i + 1] - db[i + 1]) + Math.abs(da[i + 2] - db[i + 2]) > 48) n++;
-    return n;
-  }, [a.toString('base64'), b.toString('base64')]);
-  // 部品の DOM（属性まで）。決定性の違いが部品のものか描画系のものかを分ける
-  const compDom = (i) => p.evaluate((i) => DECK.slides[i]._comps.map((c) => c.innerHTML).join('\n'), i);
   const seek = (i, k, t) => p.evaluate(([i, k, t]) => DECK.seek(i, k, t === null ? Infinity : t), [i, k, t]);
   await load();
   // 部品のあるスライドと、各段階の動きの長さ
@@ -72,7 +61,7 @@ for (const name of names) {
       const ts = a > 0 ? [a * 0.35, a * 0.7, null] : [null];
       for (const t of ts) {
         await seek(s.i, k, t);
-        await p.screenshot({ path: path.join(shots, `s${s.i}_k${k}_${t === null ? 'end' : t.toFixed(2)}.png`) });
+        await stableCapture(p, { path: path.join(shots, `s${s.i}_k${k}_${t === null ? "end" : t.toFixed(2)}.png`) });
       }
       // 最終状態の字：大きさ・重なり・スライドからのはみ出し
       const bad = await p.evaluate((i) => {
@@ -155,39 +144,26 @@ for (const name of names) {
       bad.forEach((x) => issues.push(`s${s.i} k${k}: ${x}`));
     }
   }
-  // 決定性：読み込み直後の (i, k, 0.5) と、ほかの位置を経てからの (i, k, 0.5) を比べる
+  // 決定性：読み込み直後の (i, k, 0.5) と、ほかの位置を経てからの (i, k, 0.5) を比べる。Studio の tools/test-components.mjs と同じ基準（handoff #123：
+  // Studio はふだんの実行で代表のパーツだけを回し、全部のパーツはこの試験に任せるので、ここは Studio より甘くしない）：
+  // 部品の DOM（shadow DOM・属性まで。kit/render-compare.mjs の domSnapshot）がバイトまで同じで、画素の違いが縁の少しだけ（NOISE_BOUNDS）なら
+  // 描き方の揺れとして許して記録する。DOM が違えば、画素の違いはそのまま失敗
   const det = [];
   for (const s of plan) {
     for (let k = 1; k <= s.max; k++) {
-      const pair = async () => {
-        await load();
-        await seek(s.i, k, 0.5);
-        await settle();
-        const A = await p.screenshot(), domA = await compDom(s.i);
-        await seek(s.i, s.max, null); await seek(s.i, 0, null); await seek(s.i, k, 1.7); await seek(s.i, Math.min(s.max, k + 1), 0.3);
-        await seek(s.i, k, 0.5);
-        await settle();
-        let B = await p.screenshot();
-        if (!A.equals(B)) { await settle(); B = await p.screenshot(); }   // 描画の遅れによる誤検出を避ける
-        return [A, B, domA, await compDom(s.i)];
-      };
-      let [A, B, domA, domB] = await pair();
-      // アンチエイリアスの揺らぎ（数画素・数階調）は許す（kit/check.mjs の D と同じ基準）
-      let nd = A.equals(B) ? 0 : await pixelDiff(A, B);
-      // 多くの要素を持つ図では、Linux の Chrome の揺らぎが 40 画素をわずかに超えることがある（CI で m-tree が 45 画素、図の全体に散らばる）。
-      // 読み込みからやり直して 1 回だけ測り直し、小さいほうを採る（描画が (i, k, t) で決まらないなら、やり直しても差は残る）
-      if (nd > 40) { const [A2, B2, dA2, dB2] = await pair(); const n2 = A2.equals(B2) ? 0 : await pixelDiff(A2, B2); if (n2 < nd) { nd = n2; A = A2; B = B2; domA = dA2; domB = dB2; } }
-      // それでも違うとき、部品の DOM（属性まで）が同じなら、違いは部品でなく Chrome の描き方（前に変換を受けた要素の角の
-      // アンチエイリアスなど。CI の Linux・Windows で m-tree・m-venn に出た）。部品が (i, k, t) で決まることは DOM で確かめられるので通す
-      const sameDom = nd > 40 && domA === domB;
-      if (sameDom) {
-        // 通したことが見えるように、部品・位置・画素数を書き、2 枚を残す（CI では失敗のときだけ上げるので、ここでは手元と記録用）
-        fs.writeFileSync(path.join(shots, `renderer_s${s.i}_k${k}_A.png`), A); fs.writeFileSync(path.join(shots, `renderer_s${s.i}_k${k}_B.png`), B);
-        console.log(`   note ${name} s${s.i}k${k}: ${nd} pixel(s) differ but the component DOM is identical (renderer, ok; renderer_s${s.i}_k${k}_A/B.png)`);
-        rendererNotes.push(`${name} s${s.i}k${k} ${nd}px`);
-      }
-      const ok = nd <= 40 || sameDom;
-      if (nd && ok) console.log(`   note s${s.i}k${k}: ${nd} pixel(s) differ beyond tolerance 0 (within 40, ok)`);
+      await load();
+      await seek(s.i, k, 0.5);
+      await settle();
+      const A = await stableCapture(p), DA = await domSnapshot(p, s.i);
+      await seek(s.i, s.max, null); await seek(s.i, 0, null); await seek(s.i, k, 1.7); await seek(s.i, Math.min(s.max, k + 1), 0.3);
+      await seek(s.i, k, 0.5);
+      await settle();
+      let B = await stableCapture(p);
+      if (!A.equals(B)) { await settle(); B = await stableCapture(p); }   // 描画の遅れによる誤検出を避ける
+      const cmp = await compareRenders(p, A, B, DA, await domSnapshot(p, s.i));
+      const ok = cmp.same;
+      if (!cmp.exact) console.log(`   ${ok ? 'note' : 'diff'} [${process.platform}] ${name} slide ${s.i + 1} (s${s.i}) step ${k}: ${cmp.note}`);
+      noise.add(`${name} slide ${s.i + 1} step ${k}`, cmp);
       det.push(`s${s.i}k${k}:${ok ? 'ok' : 'DIFF'}`);
       if (!ok) { fs.writeFileSync(path.join(shots, `det_fail_s${s.i}_k${k}_A.png`), A); fs.writeFileSync(path.join(shots, `det_fail_s${s.i}_k${k}_B.png`), B); }
     }
@@ -212,5 +188,5 @@ if (fail) {
   console.log(`FAIL: ${fail} of ${names.length} component(s)`);
   for (const [n, w] of failed) console.log(`  - ${n}: ${w}`);
 } else console.log(`OK: ${names.length} component(s)`);
-if (rendererNotes.length) console.log(`renderer differences passed (identical component DOM): ${rendererNotes.join(', ')}`);
+console.log(noise.summary('determinism: renderer-noise acceptances (DOM byte-identical, NOISE_BOUNDS of kit/render-compare.mjs)'));
 process.exit(fail ? 1 : 0);
