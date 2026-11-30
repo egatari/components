@@ -32,8 +32,10 @@ var css = function(r){ return r === "unknown" ? "var(--obj-gray, " + OBJ.gray + 
 var LIGHT = {white: 1, yellow: 1, orange: 1, green: 1, gray: 1, unknown: 1};
 var BOND_R = 0.075, BOND_GAP = 0.1, FOV = 30, DIM = 0.72, MAXMOL = 8;
 var TEXT = {
-  ja: {model: "分子の模型", sep: "、", step: function(k, n){ return "（" + k + "/" + n + "）"; }},
-  en: {model: "Molecular model", sep: ", ", step: function(k, n){ return " (" + k + "/" + n + ")"; }}
+  ja: {model: "分子の模型", sep: "、", step: function(k, n){ return "（" + k + "/" + n + "）"; }, atoms: "原子の色",
+    col: {white: "白", black: "黒", red: "赤", blue: "青", green: "緑", yellow: "黄", orange: "橙", brown: "茶", purple: "紫", gray: "灰", unknown: "灰"}},
+  en: {model: "Molecular model", sep: ", ", step: function(k, n){ return " (" + k + "/" + n + ")"; }, atoms: "atom colours",
+    col: {white: "white", black: "black", red: "red", blue: "blue", green: "green", yellow: "yellow", orange: "orange", brown: "brown", purple: "purple", gray: "grey", unknown: "grey"}}
 };
 
 // --- vector and matrix helpers from view3d (row-major arrays of 9) ---
@@ -372,7 +374,12 @@ return class extends base.MotionElement {
     // accessible name: the author's, else the molecules and the current note
     if (this._authorLabel === null){
       var mol = S.names.map(function(n){ return n.name; }).filter(Boolean).join(T.sep);
-      this.setAttribute("aria-label", T.model + (mol ? (T.sep === "、" ? "：" : ": ") + mol : "") + (c.note ? (T.sep === "、" ? "。" : ". ") + c.note : ""));
+      // the key in words (element and colour), so the label says what the colours mean; the renderer is not mentioned
+      var ja = T.sep === "、", seenE = {}, key = [];
+      // the same order as the key on screen: the fixed element order, then unknown elements as they come
+      S.atoms.forEach(function(a){ seenE[a.el] = 1; });
+      Object.keys(ELEM).concat(Object.keys(seenE).filter(function(x){ return !ELEM[x]; })).forEach(function(x){ if (seenE[x]) key.push(x + " " + T.col[ELEM[x] ? ELEM[x][1] : "unknown"]); });
+      this.setAttribute("aria-label", T.model + (mol ? (ja ? "：" : ": ") + mol : "") + (key.length ? (ja ? "（" + T.atoms + "：" + key.join("、") + "）" : " (" + T.atoms + ": " + key.join(", ") + ")") : "") + (c.note ? (ja ? "。" : ". ") + c.note : ""));
     }
     this.textBoxes = tx;
   }
