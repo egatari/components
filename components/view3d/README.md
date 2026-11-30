@@ -22,8 +22,9 @@ A library part (Egatari spec §6.1): it defines no element. 3D parts (today `m-m
 - `orbit(el, o)`: **the viewer's rotation** (spec §8.4 interaction state). A drag, or the arrow keys while the element itself
   has focus (Home: back to the author's view), adds yaw and pitch to the author's view. It is outside (i, k, t): the part calls
   `at(k, ctx)` from `render`, which drops it when the step changes or the runtime enters the step again (`ctx.reset`). It never
-  changes a step, a duration or a colour; the events it handles do not reach the player, and without focus the arrow keys are
-  the player's step keys. Off in video (`ctx.mode` "video"), in print and with `o.off`
+  changes a step, a duration or a colour; a drag and the keys it handles do not reach the player, and without focus the arrow
+  keys are the player's step keys. A tap (the pointer moves less than 6 px) does reach the player: on a touch screen a tap on
+  the model shows the player's toolbar, as a tap anywhere else does. Off in video (`ctx.mode` "video"), in print and with `o.off`
 
 Rules for the parts that use it (handoff #117, standards 2026-11-30):
 
