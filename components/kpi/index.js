@@ -4,11 +4,12 @@
 // （JSON の終わり）</m-kpi>
 // 段階：既定は札 1 枚 = 1 段階（per-step で n 枚ずつ、札の step で直接、at で段階の中の開始秒）
 // 数え上げは (k, t) だけで決まる（初めに速く、終わりにゆっくり。t = Infinity なら最後の値）。count="false" で数えずに出す
-// 札の幅は cols（既定は札の数、4 まで）で決める。数字と単位の幅は字数から見積もって中央にそろえる（字の読み込みを待たない）
+// 札の幅は cols（既定は札の数、4 まで）で決める。数字と単位の幅はテーマの字の幅の表で測って中央にそろえ（字の読み込みを待たない）、
+// 札の幅に入らなければ全部の札の数字を同じ比で縮める（40 px まで。それでも入らない札は単位を下の行に。2.0.7、handoff #137）
 // 見せ方（docs/conventions.md §1）：count（数え上げ、既定）・rise（最後の値のまま少し小さい大きさから戻る）・flip（右の桁から 1 桁ずつ
 // めくれて止まる）・underline（出たあと数字の下に線を引く）。段階の数・長さ・合図・最後の中身はどれも同じ
 // 2.0（Egatari spec §6.1 の部品）：base の MotionElement・el・mtext・prog・lerp・clamp・variant・previewOpacity を使い、プレイヤーのグローバルは使わない
-egatariParts.define({name: "kpi", version: "2.0.6", requires: {base: "1.3.0"}, element: "m-kpi"}, function(deps){
+egatariParts.define({name: "kpi", version: "2.0.7", requires: {base: "1.3.0"}, element: "m-kpi"}, function(deps){
 "use strict";
 var base = deps.base;
 return class extends base.MotionElement {
@@ -73,6 +74,20 @@ return class extends base.MotionElement {
     var size = P.size || Math.max(48, Math.min(84, ch * 0.3, cw * 0.24));
     // 字の幅（base の textWidth：テーマの字で測った幅。mk：mtext で書く字で、*_^ は数えない）
     var est = function(s, sz, mk){ return D.textWidth(s, sz, {font: self, mark: !!mk}); };
+    // 数字と単位をカードの幅に収める（handoff #137：「852.1 M トークン」がカードの外に出た）。幅は大きさに比例するので 1 px あたりで測り、
+    // 一番長いカードに合わせて全部のカードを同じ大きさで縮める（並んだ数字の大きさをそろえる）。MIN より小さくしないと収まらないカードだけ、
+    // 単位を数字の下の行に回し、それでも数字が入らなければそのカードの数字だけを縮める。数え上げの途中の値（from）の幅も見る
+    var PAD = 20, MIN = 40, UR = 0.46, avail = Math.max(1, cw - 2 * PAD);
+    var dgOf = function(c){ return c.digits !== undefined ? c.digits : P.digits; };
+    var numW1 = function(c){ var dg = dgOf(c); return Math.max(est((c.prefix || "") + self.fmt(c.value, dg), 1), est((c.prefix || "") + self.fmt(c.from || 0, dg), 1)); };
+    var fitOf = function(c){ return (avail - (c.unit ? 6 : 0)) / (numW1(c) + (c.unit ? UR * est(c.unit, 1) : 0)); };
+    // 共通の大きさは、MIN 以上で 1 行に収まるカードだけで決める（1 枚だけ長いカードが全部を小さくしない。そのカードは単位を下の行に）
+    var fit = size, lo = Math.min(MIN, size);
+    pl.forEach(function(o){ var f = fitOf(o.c); if (f >= lo) fit = Math.min(fit, f); });
+    if (fit < size) size = Math.max(lo, Math.floor(fit));   // 収まるなら今までどおりの大きさ
+    // 行ごとに、1 枚でも増減か一言があれば、その行の数字は全部同じ高さ（handoff #137 の 3）
+    var rowLow = {};
+    pl.forEach(function(o, i){ var r = Math.floor(i / cols); if (o.c.delta || o.c.note) rowLow[r] = true; });
     this.cards = pl.map(function(o, i){
       var c = o.c, x = (i % cols) * (cw + gap), y = Math.floor(i / cols) * (ch + gap), cx = x + cw / 2;
       var col = "var(--" + (/^(term|emph|accent2|series-[1-4])$/.test(c.tone || "") ? c.tone : "term") + ")";
@@ -81,14 +96,24 @@ return class extends base.MotionElement {
       D.el("rect", {x: x, y: y, width: cw, height: 7, rx: 3, fill: col}, g);
       // 行の位置：名前・数字・増減・一言を札の高さに配る
       var hasD = !!c.delta, hasN = !!c.note;
-      var yl = y + 26 + 26, yn = y + ch * (hasD || hasN ? 0.5 : 0.6) + size * 0.36;
+      // このカードの数字の大きさ：収まらなければ単位を下の行に（stack）、それでも数字が入らなければ数字だけを縮める
+      var nW1 = numW1(c), stack = !!c.unit && size * (nW1 + UR * est(c.unit, 1)) + 6 > avail + 0.5;
+      var sz = stack ? Math.min(size, Math.floor(avail / nW1)) : size;
+      var yl = y + 26 + 26, yn = y + ch * (rowLow[Math.floor(i / cols)] ? 0.5 : 0.6) + sz * 0.36;
       D.mtext(g, cx, yl, c.label || "", {"text-anchor": "middle", "font-size": 26, "font-weight": 700});
-      var dg = c.digits !== undefined ? c.digits : P.digits, usz = Math.round(size * 0.46);
+      var dg = dgOf(c), usz = Math.round(sz * UR);
       var finalS = (c.prefix || "") + self.fmt(c.value, dg);
-      var nw = est(finalS, size), uw = c.unit ? est(c.unit, usz) + 6 : 0, xr = cx - (nw + uw) / 2 + nw;
+      var nw = est(finalS, sz), uw = c.unit && !stack ? est(c.unit, usz) + 6 : 0, xr = stack ? cx + nw / 2 : cx - (nw + uw) / 2 + nw;
+      var ys = 0;   // 単位を下の行に回したときの、その下の行の高さ（増減を下げる）
       var gn = D.el("g", {}, g);   // 数字と単位（rise はこれを拡大する）
-      var num = D.el("text", {x: xr.toFixed(1), y: yn.toFixed(1), "text-anchor": "end", "font-size": size, "font-weight": 700, fill: col, style: "font-variant-numeric:tabular-nums"}, gn);
-      if (c.unit){ var u = D.el("text", {x: (xr + 6).toFixed(1), y: yn.toFixed(1), "font-size": usz, "font-weight": 700, fill: col}, gn); u.textContent = c.unit; }
+      var num = D.el("text", {x: xr.toFixed(1), y: yn.toFixed(1), "text-anchor": "end", "font-size": sz, "font-weight": 700, fill: col, style: "font-variant-numeric:tabular-nums"}, gn);
+      if (c.unit && !stack){ var u = D.el("text", {x: (xr + 6).toFixed(1), y: yn.toFixed(1), "font-size": usz, "font-weight": 700, fill: col}, gn); u.textContent = c.unit; }
+      else if (c.unit){
+        // 下の行の単位：長すぎればそれも幅に収める
+        usz = Math.min(Math.max(24, usz), Math.floor(avail / Math.max(0.01, est(c.unit, 1))));
+        ys = Math.round(usz * 1.2 + sz * 0.12);
+        var u2 = D.el("text", {x: cx.toFixed(1), y: (yn + ys).toFixed(1), "text-anchor": "middle", "font-size": usz, "font-weight": 700, fill: col}, gn); u2.textContent = c.unit;
+      }
       // flip：字ごとの tspan（桁だけがめくれる。y でなく dy で前の字との差を書く：y を書くと字の塊が分かれて右寄せが崩れる）
       var digits = null;
       if (vr === "flip"){
@@ -99,19 +124,19 @@ return class extends base.MotionElement {
         var nd = digits.filter(function(o){ return o.d !== null; }).length, j = 0;
         for (var q = digits.length - 1; q >= 0; q--) if (digits[q].d !== null) digits[q].j = j++, digits[q].n = nd;
       }
-      var line = vr === "underline" ? D.el("line", {x1: (xr - nw).toFixed(1), x2: (xr - nw).toFixed(1), y1: (yn + size * 0.14).toFixed(1), y2: (yn + size * 0.14).toFixed(1), stroke: "var(--term)", "stroke-width": 5, "stroke-linecap": "round"}, g) : null;
+      var line = vr === "underline" ? D.el("line", {x1: (xr - nw).toFixed(1), x2: (xr - nw).toFixed(1), y1: (yn + ys + sz * 0.14).toFixed(1), y2: (yn + ys + sz * 0.14).toFixed(1), stroke: "var(--term)", "stroke-width": 5, "stroke-linecap": "round"}, g) : null;
       var gd = null;
       if (hasD){
         // 増減：▲ / ▼ と一言。良い向き（good、既定は up）なら --term、悪い向きなら --emph
         var up = c.delta.dir !== "down", good = c.delta.good !== undefined ? !!c.delta.good : up;
-        var dc = good ? "var(--term)" : "var(--emph)", yd = yn + Math.max(44, size * 0.62), tw = est(c.delta.text || "", 24, true) + 30;
+        var dc = good ? "var(--term)" : "var(--emph)", yd = yn + ys + Math.max(44, sz * 0.62), tw = est(c.delta.text || "", 24, true) + 30;
         gd = D.el("g", {opacity: 0}, g);
         var tx = cx - tw / 2;
         D.el("path", {d: up ? "M0,-9L9,7L-9,7Z" : "M0,9L9,-7L-9,-7Z", fill: dc, transform: "translate(" + (tx + 9).toFixed(1) + " " + (yd - 8).toFixed(1) + ")"}, gd);
         D.mtext(gd, tx + 30, yd, c.delta.text || "", {"font-size": 24, fill: dc, "font-weight": 700});
       }
       var note = hasN ? D.mtext(g, cx, y + ch - 22, c.note, {"text-anchor": "middle", "font-size": 24, fill: "var(--muted)"}) : null;
-      return {o: o, g: g, gn: gn, num: num, gd: gd, dg: dg, from: c.from || 0, cx: cx, cy: y + ch / 2, xn: xr - nw / 2 + uw / 2, yn: yn, size: size, digits: digits, line: line, lx: xr - nw, lw: nw + uw};
+      return {o: o, g: g, gn: gn, num: num, gd: gd, dg: dg, from: c.from || 0, cx: cx, cy: y + ch / 2, xn: xr - nw / 2 + uw / 2, yn: yn + ys / 2, size: sz, digits: digits, line: line, lx: xr - nw, lw: nw + uw};
     });
   }
   fmt(v, dg){

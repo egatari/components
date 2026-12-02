@@ -2,6 +2,14 @@
 
 The part's own versions (Egatari spec §6.1). Releases of the whole library are in the repository's CHANGELOG.md.
 
+## 2.0.7
+
+- The number and unit stay inside the card (handoff #137: "852.1 M トークン" ran out of a 3-card row). When they are wider than
+  the card less 20 px each side, every card's number shrinks by the same ratio (not below 40 px); a card that would need less
+  goes on alone, with its unit on the line below (and its number smaller still if it must). The width of the starting value
+  (`from`) counts too. Numbers that fitted keep their size.
+- In one row, the numbers sit at one height when any card has a delta or a note (before, a card with neither put its number lower).
+
 ## 2.0.6 (components 2.14.0)
 
 - Requires base 1.3.0 (sub- and superscripts in `mtext` at 0.7 of the text, at least 17 px).

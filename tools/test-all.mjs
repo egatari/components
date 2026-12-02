@@ -77,6 +77,7 @@
 //  13. default-variant the default (first) variant of every component with variants is pixel-identical to the last release (tools/test-default-variant.mjs)
 //      same-paint      m-flow, m-tree, m-fishbone, m-quad paint the same pixels as the last release in every theme and a dark one (tools/test-same-paint.mjs)
 //      zero-size       parts hardened for a 0-px element (m-particles and the parts clamped in 2.9.0) mount at 0 wide and 0 × 0: no hang, page error or negative SVG size (tools/test-zero-size.mjs)
+//      kpi-fit         m-kpi keeps the number and unit inside the card: one shrunk size for all cards, an outlier's unit below, rows aligned (tools/test-kpi-fit.mjs)
 //      tex-width       a TeX label in m-tree and m-fishbone stays inside its box, also with wide symbols (tools/test-tex-width.mjs)
 //      terms           the public docs use Studio's glossary: Studio's lint-terms --prose at tools/studio.json termsCommit, with tools/terms-allow.components.json (tools/test-terms.mjs)
 //      preview        answers under preview: with ctx.preview a part draws its later steps at --preview-opacity, or declares static preview = "none"
@@ -185,6 +186,7 @@ const TESTS = [
   ['test-default-variant', ['tools/test-default-variant.mjs', path.join(tmp, 'default-variant')]],
   ['test-same-paint', ['tools/test-same-paint.mjs', path.join(tmp, 'same-paint')]],
   ['test-zero-size', ['tools/test-zero-size.mjs']],
+  ['test-kpi-fit', ['tools/test-kpi-fit.mjs']],
   ['test-tex-width', ['tools/test-tex-width.mjs']],
   ['test-terms', ['tools/test-terms.mjs']],
   ['test-preview', ['tools/test-preview.mjs', path.join(tmp, 'preview')]],

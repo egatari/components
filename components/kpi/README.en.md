@@ -32,4 +32,6 @@ Notes
 
 - `rise`: final value grows in; `flip`: digits flip from the right. Cards wrap past `cols`
 - Number and unit width estimated from characters and centred; the right edge stays put while counting; may be off by a few characters
+- When the number and unit are wider than the card (less 20 px each side), every card's number shrinks by the same ratio (down to 40 px). A card that would need less puts its unit on the line below and, if it must, shrinks its own number further. The width of the starting value (`from`) counts too (2.0.7)
+- In one row, the numbers sit at one height when any card has a delta or a note
 <!-- llm: end -->
