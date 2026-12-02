@@ -4,28 +4,33 @@ Versions follow [README.md § Releases and versions](README.md#releases-and-vers
 
 ## Unreleased
 
+### Later (candidates, not in this release)
+
+- `m-compare` `by="row"`; an "outside every set" region for `m-venn`; planned-vs-actual bars for `m-timeline`
+
+## 2.24.0 - 2026-12-02
+
+This release adds two question parts and school-mathematics constructions, lets the flow chart lay itself out (handoffs #101, #103, #106, for Studio v0.7.0), and keeps the KPI cards' numbers inside their cards (handoff #137).
+
 ### Added
 
-- **`m-numeric` 2.0.0** (not released until GA): a question answered with a number. The viewer types a number (full-width digits, minus signs, decimals, digit separators and the declared `unit` are read; other text is no answer, with a hint); the answer step shows the right answer (± `tolerance`), a right/wrong mark beside the viewer's number and the note, and reports the answer once on arrival, `ctx.answer("q", correct, number)` (spec §8.4; `static questions = ["q"]`). Specialized (tools); purpose predict.
-- **`m-order` 2.0.0** (not released until GA): an ordering question. `items` are written in the right order and start in `start` or rotated by one (no randomness); the viewer drags the cards or moves them from the keyboard (Space, ↑ ↓, Esc; moves announced). The answer step moves the cards into the right order, ✓ on the cards the viewer had in place, and reports once on arrival, `ctx.answer("q", correct, "2,0,1,3")` (the `items` indices in the viewer's order). Specialized (tools); purposes predict, process.
+- **`m-numeric` 2.0.0**: a question answered with a number. The viewer types a number (full-width digits, minus signs, decimals, digit separators and the declared `unit` are read; other text is no answer, with a hint); the answer step shows the right answer (± `tolerance`), a right/wrong mark beside the viewer's number and the note, and reports the answer once on arrival, `ctx.answer("q", correct, number)` (spec §8.4; `static questions = ["q"]`). Specialized (tools); purpose predict.
+- **`m-order` 2.0.0**: an ordering question. `items` are written in the right order and start in `start` or rotated by one (no randomness); the viewer drags the cards or moves them from the keyboard (Space, ↑ ↓, Esc; moves announced). The answer step moves the cards into the right order, ✓ on the cards the viewer had in place, and reports once on arrival, `ctx.answer("q", correct, "2,0,1,3")` (the `items` indices in the viewer's order). Specialized (tools); purposes predict, process.
 - Both answer on the viewer's device with the answer in the file: their READMEs say they are for checking understanding, not for exams. `tools/test-numeric.mjs` and `tools/test-order.mjs` test them.
-- **`m-construct` 2.0.0** (not released until GA): constructions and figures for school mathematics. `mode="steps"` draws a compass-and-straightedge construction one op per step (points, segments, lines, rays, circles, compass arcs, angle marks and values, equal ticks, polygons), with the meeting points computed by the part (`meet`) and a numbered notes panel; `mode="invariant"` moves one point (on a circle by degrees, or by coordinates) while a measure is computed as it moves (an inscribed angle, the sum of a triangle's angles) and lists the value at each position. Reports arcs that do not meet with the radius they need, unknown names with the near one, and overlapping text. Specialized (mathematics); purposes process, model. `tools/test-construct.mjs` tests it.
+- **`m-construct` 2.0.0**: constructions and figures for school mathematics. `mode="steps"` draws a compass-and-straightedge construction one op per step (points, segments, lines, rays, circles, compass arcs, angle marks and values, equal ticks, polygons), with the meeting points computed by the part (`meet`) and a numbered notes panel; `mode="invariant"` moves one point (on a circle by degrees, or by coordinates) while a measure is computed as it moves (an inscribed angle, the sum of a triangle's angles) and lists the value at each position. Reports arcs that do not meet with the radius they need, unknown names with the near one, and overlapping text. Specialized (mathematics); purposes process, model. `tools/test-construct.mjs` tests it.
 
 ### Changed
 
 - **`m-flow` 2.2.0 (handoff #103)**: with no `x`, `y`, `w`, `h` on any node, the part lays the flow chart out itself: ranks by the longest path along the edges in the direction of the new attribute `orient` (`right`, default, or `down`), barycentre order within a rank, box sizes from the text, the room shared out evenly with at least 40 px between boxes. Edges that go back in rank are drawn as loops without `loop`, and edges that skip ranks and would cross a box run outside the boxes (reported, naming the edge, when neither side is free). If the boxes do not fit, the text is not shrunk and `layout` is reported. Diagrams with coordinates on every node draw exactly as in 2.1.2 (`tools/test-same-paint.mjs`); a mix of nodes with and without coordinates is reported (`data`) and not drawn. The README's first example and the data-shape example have no coordinates, so that AI authors stop choosing them; coordinates stay for fine placement. The demo has a slide without coordinates.
+- **`m-kpi` 2.0.7 (handoff #137)**: the number and unit stay inside the card. When they are wider than the card, every card's number shrinks to one size (not below 40 px), so numbers in a row stay the same size; a card that alone would need less keeps its unit on the line below. The starting value (`from`) is measured too, so counting does not overflow midway. In one row, the numbers sit at one height when any card has a delta or a note (a card with neither now sits a little higher than before). Numbers that fitted keep their size. `tools/test-kpi-fit.mjs` tests it.
 
 ### For Studio
 
 - `m-flow`'s data shape no longer requires `x`, `y`, `w`, `h`; Studio's checker sees the part's own `data` report for a mix. The new attribute is `orient`.
-- The free-plan AI pack carries m-flow's README: pack-visible bytes grow by 245 in Japanese (`node tools/pack-bytes.mjs --base v2.22.0 flow`: README +183, prop docs +58, shape +4) and by 119 in English (README.en.md outside `llm: omit`, frontmatter included).
+- The free-plan AI pack carries m-flow's README: pack-visible bytes grow by 245 in Japanese (`node tools/pack-bytes.mjs --base v2.23.0 flow`: README +183, prop docs +58, shape +4) and by 119 in English (README.en.md outside `llm: omit`, frontmatter included).
 - Tests: `tools/test-step-reset.mjs` runs Studio's step-reset checks on every part's demo with the pinned Studio (state changed by a click is gone after entering the step again; m-kobun's card while playing, when printing and in the presenter view). Studio may keep a few representative parts in its own run (handoff #123).
 - Tests: `tools/test-components.mjs` judges determinism as Studio does (the pinned Studio's `kit/render-compare.mjs` and `stableCapture`): with the part's DOM byte-identical (shadow DOM and attributes included), only edge anti-aliasing within `NOISE_BOUNDS` is allowed; the old 40-pixel allowance and the second try are gone (handoff #123).
 - Tests: `tools/scan-code.mjs` refuses a part whose code (`components/<name>/index.js`) contains `<\/script`, `<\!--` (ASCII case-insensitive) or a carriage return: the producer escapes `</script` and `<!--` to these when it writes each part into its own script element, so such a part could not be read back (egatari-spec 8f4e357, §6.1 Placement). No part has them today.
-
-### Later (candidates, not in this release)
-
-- `m-compare` `by="row"`; an "outside every set" region for `m-venn`; planned-vs-actual bars for `m-timeline`
 
 ## 2.23.0 - 2026-11-27
 
