@@ -64,7 +64,7 @@ document.addEventListener("DOMContentLoaded", function(){
   <h2>パーツの一覧（61 個、258 枚）</h2>
   <div class="body">
     <p>パーツごとに、説明の 1 枚とサンプルのスライドが続く。→ でステップを進める。</p>
-    <p>m-construct（新しい）　m-numeric（新しい）　m-order（新しい）　m-flow（変わった）　m-kpi（変わった）　m-balance　m-bars　m-boxplot　m-callout　m-cards　m-checklist　m-ci　m-classify2d　m-code　m-codetree　m-collect　m-compare　m-contour　m-contrast　m-ctable　m-curves　m-cycle　m-diverge　m-fishbone　m-folds　m-gendai　m-heatmap　m-hissan　m-hist　m-kakijun　m-kanbun　m-keyboard　m-kobun　m-map-japan　m-map-world　m-mapping　m-market　m-matrix　m-menu　m-network　m-nnet　m-numberline　m-orbit　m-particles　m-pie　m-predict　m-quad　m-sampling　m-scatter　m-score　m-scroll　m-seq　m-sweep　m-syntax　m-tape　m-timeline　m-timer　m-trace　m-tree　m-vector　m-venn</p>
+    <p>m-construct（新しい）　m-numeric（新しい）　m-order（新しい）　m-ci（変わった）　m-flow（変わった）　m-kpi（変わった）　m-balance　m-bars　m-boxplot　m-callout　m-cards　m-checklist　m-classify2d　m-code　m-codetree　m-collect　m-compare　m-contour　m-contrast　m-ctable　m-curves　m-cycle　m-diverge　m-fishbone　m-folds　m-gendai　m-heatmap　m-hissan　m-hist　m-kakijun　m-kanbun　m-keyboard　m-kobun　m-map-japan　m-map-world　m-mapping　m-market　m-matrix　m-menu　m-network　m-nnet　m-numberline　m-orbit　m-particles　m-pie　m-predict　m-quad　m-sampling　m-scatter　m-score　m-scroll　m-seq　m-sweep　m-syntax　m-tape　m-timeline　m-timer　m-trace　m-tree　m-vector　m-venn</p>
   </div>
 </section>
 
@@ -280,6 +280,24 @@ document.addEventListener("DOMContentLoaded", function(){
     </m-order>
   </div>
   <div class="concl"><span>→ 約束を守るために走る</span></div>
+</section>
+
+<section class="slide">
+  <h2>m-ci（変わった、v2.24.0）</h2>
+  <div class="body">
+    <p>正規標本の区間を重ね、母平均を含む割合で信頼水準を説明する</p>
+    <ul>
+      <li>伝えたいこと：仕組みをモデルで見る・ばらつき</li>
+      <li>見せ方：1 種類</li>
+      <li>内容の分野：数理・統計　サンプルのスライド：1 枚</li>
+    </ul>
+  </div>
+</section>
+
+<section id="g-ci-1" class="slide">
+  <h2>95 % の区間を繰り返す（シミュレーション）</h2>
+  <div class="body"><m-ci style="height:440px"><script type="application/json">{"mu":50,"sigma":10,"n":25,"reps":40,"level":0.95,"seed":2}</script></m-ci></div>
+  <div class="concl"><span>架空の標本。95 % は繰り返した区間が μ を含む割合</span></div>
 </section>
 
 <section class="slide">
@@ -835,24 +853,6 @@ document.addEventListener("DOMContentLoaded", function(){
       }</script>
     </m-checklist>
   </div>
-</section>
-
-<section class="slide">
-  <h2>m-ci</h2>
-  <div class="body">
-    <p>正規標本の区間を重ね、母平均を含む割合で信頼水準を説明する</p>
-    <ul>
-      <li>伝えたいこと：仕組みをモデルで見る・ばらつき</li>
-      <li>見せ方：1 種類</li>
-      <li>内容の分野：数理・統計　サンプルのスライド：1 枚</li>
-    </ul>
-  </div>
-</section>
-
-<section id="g-ci-1" class="slide">
-  <h2>95 % の区間を繰り返す（シミュレーション）</h2>
-  <div class="body"><m-ci style="height:440px"><script type="application/json">{"mu":50,"sigma":10,"n":25,"reps":40,"level":0.95,"seed":2}</script></m-ci></div>
-  <div class="concl"><span>架空の標本。95 % は繰り返した区間が μ を含む割合</span></div>
 </section>
 
 <section class="slide">

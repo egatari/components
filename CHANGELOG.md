@@ -4,6 +4,11 @@ Versions follow [README.md § Releases and versions](README.md#releases-and-vers
 
 ## Unreleased
 
+### Changed
+
+- **`m-ci` 2.0.3 (handoff #139)**: each interval sits on a whole pixel row (lines move by at most half a pixel). Before, a line's edge row was anti-aliased, and on macOS without a GPU its shade depended on the steps shown before: the determinism test failed there 5 times in 6 (462 px, DOM identical).
+- CI: on macOS the screenshots of a failed run are uploaded again (`TMPDIR` in the runner's temp; the `/var/folders` glob had failed with `EACCES` and uploaded nothing).
+
 ### Later (candidates, not in this release)
 
 - `m-compare` `by="row"`; an "outside every set" region for `m-venn`; planned-vs-actual bars for `m-timeline`

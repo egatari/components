@@ -1,5 +1,5 @@
 // m-ci: repeated normal samples and known-sigma z confidence intervals.
-egatariParts.define({name: "ci", version: "2.0.2", requires: {base: "1.3.0", plot: "1.1.3"}, element: "m-ci"}, function(deps){
+egatariParts.define({name: "ci", version: "2.0.3", requires: {base: "1.3.0", plot: "1.1.3"}, element: "m-ci"}, function(deps){
 "use strict";
 var base = deps.base;
 var TEXT = {
@@ -116,7 +116,7 @@ return class extends base.MotionElement {
     var muWidth = base.textWidth(muLabel, fs, {font: this}), mx = Math.max(muWidth / 2 + 4, Math.min(W - muWidth / 2 - 4, plot.x(d.mu)));
     this.label(this.axisLayer, mx, fs + 4, muLabel, "middle");
     this.intervals = intervals.map(function(o, i){
-      var g = base.el("g", {opacity: 0}, self.svg), y = reps === 1 ? (top + bottom) / 2 : top + i * (bottom - top) / (reps - 1);
+      var g = base.el("g", {opacity: 0}, self.svg), y = Math.round(reps === 1 ? (top + bottom) / 2 : top + i * (bottom - top) / (reps - 1));   // whole px: an even-width line on a whole y has no anti-aliased edge row (#139)
       var segment = base.el("line", {x1: plot.x(o.lo), x2: plot.x(o.hi), y1: y, y2: y, stroke: "var(--term)", "stroke-width": 2}, g);
       var dot = base.el("circle", {cx: plot.x(o.mean), cy: y, r: 2.5, fill: "var(--term)"}, g);
       return {g: g, segment: segment, dot: dot};

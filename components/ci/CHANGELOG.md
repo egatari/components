@@ -1,5 +1,9 @@
 # m-ci changelog
 
+## 2.0.3
+
+- Each interval sits on a whole pixel row. Before, the rows fell between pixels, so the edge row of a line was anti-aliased, and on macOS without a GPU its shade depended on the steps shown before (handoff #139: 462 px differed in the determinism test, DOM identical). Lines move by at most half a pixel.
+
 ## 2.0.2 (components 2.14.0)
 
 - Requires base 1.3.0 (sub- and superscripts in `mtext` at 0.7 of the text, at least 17 px).
