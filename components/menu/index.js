@@ -9,14 +9,16 @@
 // 段階：per-step="n" なら札が n 枚ずつ段階ごとに出る（data-from から）。0（既定）なら初めから全部（段階を使わない）。
 // 「見た」の印：このセッションで札の行き先のスライドを開いたら、札の右上に印（保存しない。動画では付けない、印刷に出ない）。
 // 印は見ている人の側の状態で、(i, k, t) の外（m-kobun の札と同じ扱い）。visited="false" で付けない
+// 困ったとき（2.1.0）：layout="list" で 1 列の横に長い札、data-msg で画面に出る文（エラーの文など）を札の中に枠で引く。
+// 読み上げの名前は「「…」と出たとき：題」。症状の札から対処のスライドへ（行った先の「戻る」で一覧へ）
 // 大きさ：札の高さの下限は --mm-h（既定 104px）、間は --mm-gap。CSS の transition は使わない（実時間で動くので、画面が (k, t) で決まらなくなる）
 // 2.0（Egatari spec §6.1 の部品）：base を使い、プレイヤーのグローバルは使わない。札の行き先（# の後ろ、spec §9.1A）はこのパーツが
 // ctx.slides で読み（slideOf）、「見た」は ctx.visited(スライドの鍵)。印はスライドに入ったときの描画（ctx.entered）で付け直す
 // （1.x は DECK の deck:pos を聞いていた。ほかのスライドを見られるのは、このスライドを離れている間だけ）
-egatariParts.define({name: "menu", version: "2.0.5", requires: {base: "1.3.0"}, element: "m-menu"}, function(deps){
+egatariParts.define({name: "menu", version: "2.1.0", requires: {base: "1.3.0"}, element: "m-menu"}, function(deps){
 "use strict";
 var base = deps.base;
-var CSS_ID = "menu-2-0-4-css";   // the style element this part writes, named with its name and version (spec §6.1 Identifiers)
+var CSS_ID = "menu-2-1-0-css";   // the style element this part writes, named with its name and version (spec §6.1 Identifiers)
 var CSS =
   "m-menu{display:grid;gap:var(--mm-gap,18px);grid-template-columns:repeat(var(--mm-cols,3),minmax(0,1fr));grid-auto-rows:minmax(var(--mm-h,104px),auto);align-content:start}" +
   "m-menu>a{position:relative;display:flex;align-items:center;gap:18px;padding:14px 22px;box-sizing:border-box;" +
@@ -28,6 +30,10 @@ var CSS =
   "m-menu>a.mm-r{padding-right:46px}" +
   "m-menu .mm-title{font-weight:700;line-height:1.25}" +
   "m-menu .mm-sub{font-size:max(27px,.8em);line-height:1.3;color:var(--muted)}" +
+  // 画面に出る文（data-msg）：引用なので等幅にしない。地を少し付けた枠
+  "m-menu .mm-msg{align-self:flex-start;font-size:max(27px,.8em);line-height:1.35;padding:4px 14px;border:2px solid var(--line);border-radius:8px;background:color-mix(in srgb,var(--line) 22%,var(--bg))}" +
+  // 1 列の横に長い札（layout="list"）：札の高さの下限を低く、中身の行を詰める
+  "m-menu.mm-list{grid-auto-rows:minmax(var(--mm-h,76px),auto)}m-menu.mm-list>a{padding:12px 22px}" +
   "m-menu .mm-to{display:none;position:absolute;right:12px;top:10px;font-size:27px;line-height:1.2;font-weight:700;white-space:nowrap;color:var(--muted);font-variant-numeric:tabular-nums}" +
   "m-menu .mm-ext{position:absolute;right:12px;bottom:10px;width:20px;height:20px;color:var(--muted)}" +
   "m-menu .mm-seen{position:absolute;right:10px;top:10px;display:none;width:26px;height:26px;border-radius:50%;background:var(--muted);color:var(--bg)}" +
@@ -66,6 +72,7 @@ return class extends base.MotionElement {
   static shape = {links: true, example: '<a href="#s-abc123" data-sub="副題">題</a>'};
   static props = {
     cols:       {type: "number", default: 0, doc: "列の数（0 ならカードの数から：3 枚までは 1 行、4 枚は 2 列、それより多ければ 3 列）"},
+    layout:     {type: "string", default: "grid", doc: "grid（格子）か list（1 列の横に長い札。困ったときの症状の一覧に）"},
     "per-step": {type: "number", default: 0, doc: "1 ステップに出すカードの数（0 なら初めから全部出し、ステップを使わない）"},
     size:       {type: "number", default: 34, doc: "カードの題の字の大きさ（px）。副題はその 0.8 倍（本文の下限の 27px より小さくしない）"},
     fade:       {type: "number", default: 0.4, doc: "カードが出る秒数"},
@@ -81,7 +88,10 @@ return class extends base.MotionElement {
   mount(ctx){
     var P = this.props, list = cards(this), n = list.length;
     if (!document.getElementById(CSS_ID)){ var st = document.createElement("style"); st.id = CSS_ID; st.textContent = CSS; document.head.appendChild(st); }
-    var cols = P.cols > 0 ? P.cols : n <= 3 ? Math.max(1, n) : n === 4 ? 2 : 3;
+    var list1 = P.layout === "list";
+    if (P.layout !== "grid" && !list1) ctx.report("attr", "[menu] layout=\"" + P.layout + "\" is not grid or list; grid");
+    this.classList.toggle("mm-list", list1);
+    var cols = list1 ? 1 : P.cols > 0 ? P.cols : n <= 3 ? Math.max(1, n) : n === 4 ? 2 : 3;
     this.style.setProperty("--mm-cols", cols);
     this.style.fontSize = P.size + "px";
     var per = P["per-step"] > 0 ? P["per-step"] : 0;
@@ -91,6 +101,9 @@ return class extends base.MotionElement {
       var title = document.createElement("span"); title.className = "mm-title";
       while (a.firstChild) title.appendChild(a.firstChild);
       var text = document.createElement("span"); text.className = "mm-text"; text.appendChild(title);
+      // 画面に出る文（data-msg）：題の下に枠で
+      var msg = (a.getAttribute("data-msg") || "").trim();
+      if (msg){ var mg = document.createElement("span"); mg.className = "mm-msg"; mg.textContent = msg; text.appendChild(mg); }
       var sub = a.getAttribute("data-sub");
       if (sub){ var sp = document.createElement("span"); sp.className = "mm-sub"; sp.textContent = sub; text.appendChild(sp); }
       var icon = a.getAttribute("data-icon");
@@ -106,7 +119,7 @@ return class extends base.MotionElement {
       var sr = document.createElement("span"); sr.className = "mm-sr"; a.appendChild(sr);
       // 作り手が書いた style（render はこの後ろに自分の値を足して書く）
       var css = (a.getAttribute("style") || "").trim().replace(/\s*;$/, ""); if (css) css += ";";
-      return {a: a, sr: sr, to: to, css: css, frag: inDoc ? href.slice(1) : null, ext: !inDoc, step: per ? Math.floor(j / per) + 1 : 0, at: per ? (j % per) * P.stagger : 0};
+      return {a: a, sr: sr, to: to, css: css, msg: msg, frag: inDoc ? href.slice(1) : null, ext: !inDoc, step: per ? Math.floor(j / per) + 1 : 0, at: per ? (j % per) * P.stagger : 0};
     });
     this.ja = ja;
     this.visitedOn = visitedOn;
@@ -114,7 +127,10 @@ return class extends base.MotionElement {
     if (this._aria === undefined) this._aria = this.getAttribute("aria-label");
     this.setAttribute("role", "navigation");
     if (!this._aria) this.setAttribute("aria-label", (ja ? "スライドへのリンク " + n + " 件：" : n + " links: ") +
-      this.cards.map(function(c){ return c.a.querySelector(".mm-title").textContent.trim(); }).join(ja ? "、" : ", "));
+      this.cards.map(function(c){
+        var t = c.a.querySelector(".mm-title").textContent.trim();
+        return !c.msg ? t : ja ? "「" + c.msg + "」と出たとき：" + t : "When \"" + c.msg + "\" appears: " + t;
+      }).join(ja ? "、" : ", "));
     if (this.visitedOn) this.markVisited(ctx);
     this.dests(ctx);
   }

@@ -1,8 +1,9 @@
 ---
-summary: Grid of slide-link cards (contents); plain <a href="#<slide id>">; visited mark
+summary: Grid or list of slide-link cards (contents; troubleshooting: symptom cards to fix slides); plain <a href="#<slide id>">; visited mark
 steps: ceil(cards / per-step) (per-step="0": 0)
 props:
   cols: columns (0 = auto)
+  layout: grid or list (one wide card per row)
   per-step: cards per step (0 = all, no steps)
   size: title px
   fade: appear (s)
@@ -27,6 +28,7 @@ Cards are plain child links; the part only styles them (grid, circle, subtitle, 
 
 - One child `<a href>` = one card. `href`: `#<slide id>` (step 0) or `#<id>:<step>` (`0`, `1`, … `concl`); ids from `npm run ids`; content = title
 - `data-icon`: circle text (`1`, `A`). `data-sub`: subtitle
+- Troubleshooting: `layout="list"`, one card per symptom, `data-msg` = the message as it appears on screen (framed in the card); end each fix slide with a link back to the list
 <!-- llm: omit -->
 - Links to other files (`other.ega.html#s-…`): plain links, "other file" mark bottom right; not bundled into the single .ega.html
 - Click: presenting = that step's final state; autoplay continues from there. "Back" top left (Backspace, Alt+←, browser back)

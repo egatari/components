@@ -79,6 +79,7 @@
 //      zero-size       parts hardened for a 0-px element (m-particles and the parts clamped in 2.9.0) mount at 0 wide and 0 × 0: no hang, page error or negative SVG size (tools/test-zero-size.mjs)
 //      timeline-time  m-timeline times of day ("HH:MM"): ticks, 今 / Now line, summary; dates mixed in and unit reported (tools/test-timeline-time.mjs)
 //      fieldmap       m-fieldmap: one pair per step, numbers on both images without overlap, lines outside the images, strip text, reports (tools/test-fieldmap.mjs)
+//      menu-list      m-menu layout="list" and data-msg (troubleshooting): one column, framed message, spoken names, click to the fix slide (tools/test-menu-list.mjs)
 //      kpi-fit         m-kpi keeps the number and unit inside the card: one shrunk size for all cards, an outlier's unit below, rows aligned (tools/test-kpi-fit.mjs)
 //      tex-width       a TeX label in m-tree and m-fishbone stays inside its box, also with wide symbols (tools/test-tex-width.mjs)
 //      terms           the public docs use Studio's glossary: Studio's lint-terms --prose at tools/studio.json termsCommit, with tools/terms-allow.components.json (tools/test-terms.mjs)
@@ -190,6 +191,7 @@ const TESTS = [
   ['test-zero-size', ['tools/test-zero-size.mjs']],
   ['test-timeline-time', ['tools/test-timeline-time.mjs', path.join(tmp, 'timeline-time')]],
   ['test-fieldmap', ['tools/test-fieldmap.mjs', path.join(tmp, 'fieldmap')]],
+  ['test-menu-list', ['tools/test-menu-list.mjs', path.join(tmp, 'menu-list')]],
   ['test-kpi-fit', ['tools/test-kpi-fit.mjs']],
   ['test-tex-width', ['tools/test-tex-width.mjs']],
   ['test-terms', ['tools/test-terms.mjs']],
