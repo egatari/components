@@ -4,6 +4,10 @@ Versions follow [README.md § Releases and versions](README.md#releases-and-vers
 
 ## Unreleased
 
+### Added
+
+- **`m-fieldmap` 2.0.0 (handoff #131)**: field mapping for procedure guides. Two child images (the document to copy from, then the screen to type into) side by side or stacked (`layout` row / col); each pair is a numbered box on both images joined by a line, one pair per step, with the latest pair's text in a strip below. Lines run only outside the images (between them, or left of both), so they hide nothing on the screen; numbers sit on a free corner of their box. Reports a missing image or alt, an image over 1 MiB, boxes outside their image (clamped), images drawn very small and text too wide. Purpose process; audiences working adults and the general public. `tools/test-fieldmap.mjs` tests it.
+
 ### Changed
 
 - **`m-ci` 2.0.3 (handoff #139)**: each interval sits on a whole pixel row (lines move by at most half a pixel). Before, a line's edge row was anti-aliased, and on macOS without a GPU its shade depended on the steps shown before: the determinism test failed there 5 times in 6 (462 px, DOM identical).
