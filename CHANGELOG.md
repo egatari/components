@@ -4,6 +4,10 @@ Versions follow [README.md § Releases and versions](README.md#releases-and-vers
 
 ## Unreleased
 
+### Added
+
+- **`m-fieldmap` 2.0.0 (handoff #131)**: field mapping for procedure guides. Two child images (the document to copy from, then the screen to type into) side by side or stacked (`layout` row / col); each pair is a numbered box on both images joined by a line, one pair per step, with the latest pair's text in a strip below. Lines run only outside the images (between them, or left of both), so they hide nothing on the screen; numbers sit on a free corner of their box. Reports a missing image or alt, an image over 1 MiB, boxes outside their image (clamped), images drawn very small and text too wide. Purpose process; audiences working adults and the general public. `tools/test-fieldmap.mjs` tests it.
+
 ### Changed
 
 - **`m-timeline` 2.2.0**: times of day. `when` and `end` may be `"HH:MM"` (`"9:30"`, up to `"24:00"`) for a day's schedule or a timetable: the axis is ticked every 5 minutes to 6 hours (the finest step whose "9:00" labels do not overlap), and `today="10:40"` draws the current-time line (今 / Now). Times of day are not mixed with dates or numbers: nodes of the other kind than the first are skipped and reported (`data`). Files without `"HH:MM"` draw as before. The demo gains a training day (fictional) with two lanes.
