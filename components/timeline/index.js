@@ -3,7 +3,8 @@
 //   {"nodes": [{"label": "明治維新", "when": "1868"}, {"label": "憲法の発布", "when": "1889-02-11", "note": "2 月 11 日"},
 //              {"label": "夏目漱石", "when": "1867", "end": "1916", "lane": "作家"}]}
 // （JSON の終わり）</m-timeline>
-// 座標はデータに書かない（docs/conventions.md §2）。時刻 when は数か "YYYY" "YYYY-MM" "YYYY-MM-DD"。end があれば期間（帯）
+// 座標はデータに書かない（docs/conventions.md §2）。時刻 when は数か "YYYY" "YYYY-MM" "YYYY-MM-DD"、または 1 日の中の時刻 "HH:MM"（2.2.0。
+// 1 日の流れ・時間割。日付や数と混ぜない）。end があれば期間（帯）
 // 出来事（end も lane もない node）：軸の上の点と、日付と名前の箱。箱は軸の上と下に交互に（v なら左と右に）。混んでいれば 2 段にする
 // 期間（end のある node）：軸の下（v なら右）の段（lane）に帯で描く。重なる期間は自動で別の段に積む。lane（文字列）で名前の付いた
 // 段のまとまりに分け、まとまりの名前を左（v なら上）に書く。lane のある出来事（end なし）は、その段の中の ◆（節目）になる
@@ -20,7 +21,7 @@
 // この部品は markup-reader で決まった要素と属性だけを読んで置く（再生のときに KaTeX は動かない）。描いた結果がなければ tex を字のまま出して知らせる。
 // データと属性の問題、入らないときは ctx.report で知らせる（1.x の console.warn の代わり）。言語は ctx.lang（mount で this.ja）。
 // 配置を決める内部の関数は arrange(size)（1.x の layout(size)。2.0 の layout(ctx) は再生器が呼ぶので名前を分けた）
-egatariParts.define({name: "timeline", version: "2.1.0", requires: {base: "1.3.0", "markup-reader": "1.0.3"}, element: "m-timeline"}, function(deps){
+egatariParts.define({name: "timeline", version: "2.2.0", requires: {base: "1.3.0", "markup-reader": "1.0.3"}, element: "m-timeline"}, function(deps){
 "use strict";
 var base = deps.base, MR = deps["markup-reader"];
 var Part = class extends base.MotionElement {
@@ -41,7 +42,7 @@ var Part = class extends base.MotionElement {
       renderers: {type: "object"}}},
     example: {nodes: [{id: "a", label: "明治維新", when: "1868", whenLabel: "明治元年"}, {id: "b", label: "憲法の発布", when: "1889", note: "2 月 11 日"},
       {id: "c", label: "日清戦争", when: "1894", end: "1895", tone: "emph"}]},
-    note: "when / end: a number or \"YYYY\", \"YYYY-MM\", \"YYYY-MM-DD\"; end is exclusive (\"1912\" is the start of 1912). whenLabel: the date text shown instead of the computed one (when still sets the position). A node with end is a period (a band); lane groups bands into named lanes",
+    note: "when / end: a number or \"YYYY\", \"YYYY-MM\", \"YYYY-MM-DD\", or a time of day \"HH:MM\" (a day's schedule; do not mix with dates); end is exclusive (\"1912\" is the start of 1912). whenLabel: the date text shown instead of the computed one (when still sets the position). A node with end is a period (a band); lane groups bands into named lanes",
   };
   static props = {
     orient:     {type: "string", default: "h", doc: "h（左から右へ）か v（上から下へ）"},
@@ -51,7 +52,7 @@ var Part = class extends base.MotionElement {
     dur:        {type: "number", default: 0.6, doc: "1 つの出来事が現れる秒数"},
     stagger:    {type: "number", default: 0.3, doc: "同じステップの出来事の出だしのずれ（秒）"},
     unit:       {type: "string", default: "", doc: "目盛り：day・week・month"},
-    today:      {type: "string", default: "", doc: "今日の線（YYYY-MM-DD）"},
+    today:      {type: "string", default: "", doc: "今日の線（YYYY-MM-DD。時刻 HH:MM の年表では今の時刻の線）"},
   };
   get steps(){
     if (this.getAttribute("steps") !== null) return +this.getAttribute("steps");
@@ -75,6 +76,15 @@ var Part = class extends base.MotionElement {
       }
       items.push({n: n, idx: idx, a: a, b: b, kind: b ? "band" : n.lane !== undefined ? "ms" : "point"});
     });
+    // 1 日の中の時刻（"HH:MM"）と日付・数は同じ軸に置けない：最初の node と違う種類の node を外して知らせる
+    if (items.length){
+      var isT = function(o){ return o.a.p === "t"; }, tod = isT(items[0]);
+      items = items.filter(function(o){
+        var ok = isT(o) === tod && (!o.b || (o.b.p === "t") === tod);
+        if (!ok) notes.push("[timeline] when=" + JSON.stringify(o.n.when) + (o.b ? " end=" + JSON.stringify(o.n.end) : "") + (tod ? " is not a time of day (\"HH:MM\") like the first node; skipped" : " mixes a time of day (\"HH:MM\") with dates or numbers; skipped"));
+        return ok;
+      });
+    }
     // 時刻の順（同じ時刻は書いた順）
     items.sort(function(p, q){ return p.a.v - q.a.v || p.idx - q.idx; });
     var seen = {}, axisStep = Infinity;
@@ -150,12 +160,13 @@ var Part = class extends base.MotionElement {
       var ex = [o.n.lane ? String(o.n.lane) : "", o.n.note || "", o.kind === "band" && typeof o.n.progress === "number" && isFinite(o.n.progress) ? (ja ? "進み " : "progress ") + Math.max(0, Math.min(100, o.n.progress)) + "%" : ""].filter(Boolean);
       return w + " " + one(o.n) + (ex.length ? (ja ? "（" + ex.join("、") + "）" : " (" + ex.join(", ") + ")") : "");
     });
-    var s = (ja ? "年表：" : "Timeline: ") + it.join(ja ? "、" : "; ");
+    var tod = pl.items.length && pl.items[0].a.p === "t";
+    var s = (ja ? (tod ? "1 日の流れ：" : "年表：") : (tod ? "Schedule: " : "Timeline: ")) + it.join(ja ? "、" : "; ");
     var ed = pl.edges.map(function(x){ return one(x.a.n) + " → " + one(x.b.n) + (x.e.label ? (ja ? "（" + x.e.label + "）" : " (" + x.e.label + ")") : ""); });
     if (ed.length) s += (ja ? "。つながり：" : ". Links: ") + ed.join(ja ? "、" : ", ");
     var dp = pl.deps.map(function(x){ return one(x.a.n) + " → " + one(x.b.n); });
     if (dp.length) s += (ja ? "。作業の順：" : ". Order of work: ") + dp.join(ja ? "、" : ", ");
-    if (this.L && this.L.today) s += (ja ? "。今日：" : ". Today: ") + fmtTime(parseTime(P.today), ja);
+    if (this.L && this.L.today){ var td = parseTime(P.today); s += (td.p === "t" ? (ja ? "。今：" : ". Now: ") : (ja ? "。今日：" : ". Today: ")) + fmtTime(td, ja); }
     return s;
   }
   // ---- 配置（u：軸に沿った位置、c：軸に直交する位置。h なら u = x、v なら u = y）
@@ -192,6 +203,7 @@ var Part = class extends base.MotionElement {
     if (P.today){
       today = parseTime(P.today);
       if (!today) self.rep("attr", "[timeline] today=" + JSON.stringify(P.today) + " is not a time; no today line");
+      else if ((today.p === "t") !== its.some(function(o){ return o.a.p === "t"; })){ self.rep("attr", "[timeline] today=" + JSON.stringify(P.today) + (today.p === "t" ? " is a time of day, but the nodes are dates or numbers" : " is a date, but the nodes are times of day (\"HH:MM\")") + "; no today line"); today = null; }
       else if (!hasL){ self.rep("attr", "[timeline] today needs a period (a node with end); no today line"); today = null; }
       else ts.push(today.v);
     }
@@ -320,13 +332,14 @@ var Part = class extends base.MotionElement {
     if (unit && !/^(day|week|month)$/.test(unit)){ self.rep("attr", "[timeline] unit=\"" + unit + "\" is not day, week or month; automatic ticks"); unit = ""; }
     // 時刻が数だけ（日付でない）なら、日・週・月の目盛りに意味がない
     if (unit && its.every(function(o){ return o.a.p === "n" && (!o.b || o.b.p === "n"); })){ self.rep("attr", "[timeline] unit=\"" + unit + "\" needs dates (\"YYYY-MM-DD\"), but every when / end is a plain number; automatic ticks"); unit = ""; }
+    if (unit && its.some(function(o){ return o.a.p === "t"; })){ self.rep("attr", "[timeline] unit=\"" + unit + "\" needs dates (\"YYYY-MM-DD\"), but the times are times of day (\"HH:MM\"); ticks by the hour and minute"); unit = ""; }
     if (hasL){
       if (unit){ var ut = unitTicks(unit, tmin, tmax, U, ja, hz, M, Lu, uA, uB, self); ticks = ut.ticks; weekends = ut.weekends; }
       else ticks = makeTicks(its, tmin, tmax, uniq, U, uA, uB, even, ja, hz, M, Lu, self);
       tickExt = hz ? 50 : 18 + Math.max(0, Math.max.apply(null, ticks.map(function(x){ return est(x.text, 24, self) * 1.1; }))) + 22;
     }
     // c の配置：全体を中央に
-    var todayText = ja ? "今日" : "Today", todayExt = !today ? 0 : hz ? 40 : Math.ceil(est(todayText, 24, self) * 1.05) + 16;
+    var todayText = today && today.p === "t" ? (ja ? "今" : "Now") : ja ? "今日" : "Today", todayExt = !today ? 0 : hz ? 40 : Math.ceil(est(todayText, 24, self) * 1.05) + 16;
     // 今日の三角（軸の上）の場所：上に出来事がなければ 14px 空ける
     var triExt = today && R.above < 14 ? 14 - R.above : 0;
     var total = hasL ? R.above + triExt + tickExt + lanesExt + todayExt : R.above + R.below + 16;
@@ -656,6 +669,9 @@ function sideLabel(p0, p1, w, h, obst, W, H){
 }
 function parseTime(v){
   if (typeof v === "number") return isFinite(v) ? {v: v, p: "n", y: v} : null;
+  // 1 日の中の時刻 "H:MM" "HH:MM"（0:00〜24:00。24:00 は終わりにだけ意味がある）。v は時間（9:30 → 9.5）
+  var tm = /^\s*(\d{1,2}):(\d{2})\s*$/.exec(String(v));
+  if (tm){ var hh = +tm[1], mm = +tm[2]; return hh > 24 || mm > 59 || (hh === 24 && mm) ? null : {v: hh + mm / 60, p: "t", h: hh, mi: mm}; }
   var m = /^\s*(-?\d{1,4})(?:-(\d{1,2})(?:-(\d{1,2}))?)?\s*$/.exec(String(v));
   if (!m) return null;
   var y = +m[1], mo = m[2] ? +m[2] : 1, d = m[3] ? +m[3] : 1;
@@ -785,6 +801,7 @@ function pack(list, A, B, gap){
   return {disp: disp, over: over};
 }
 function fmtTime(a, ja){
+  if (a.p === "t") return a.h + ":" + (a.mi < 10 ? "0" : "") + a.mi;
   var neg = a.y < 0, y = Math.abs(a.y);
   if (a.p === "n") return (a.v < 0 ? "−" : "") + String(Math.abs(a.v));
   if (ja){
@@ -805,7 +822,16 @@ function makeTicks(its, tmin, tmax, uniq, U, uA, uB, even, ja, hz, M, Lu, font){
   } else if (tmax > tmin){
     var fine = its.some(function(o){ return o.a.p === "m" || o.a.p === "d" || (o.b && (o.b.p === "m" || o.b.p === "d")); });
     var span = tmax - tmin, px = (uB - uA) / span;
-    if (fine && span <= 4){
+    if (its[0] && its[0].a.p === "t"){
+      // 1 日の中の時刻：切りのよい分の刻み（5 分〜6 時間）で、字が重ならないいちばん細かいもの。字は "9:00"
+      [5, 10, 15, 20, 30, 60, 120, 180, 240, 360].some(function(st){
+        out = [];
+        for (var mn = Math.ceil(tmin * 60 / st - 1e-9) * st; mn <= tmax * 60 + 1e-9; mn += st)
+          out.push({u: U(mn / 60), text: Math.floor(mn / 60) + ":" + (mn % 60 < 10 ? "0" : "") + (mn % 60)});
+        var wmax = Math.max.apply(null, out.map(function(k){ return est(k.text, 24, font); }).concat([0]));
+        return out.length <= 12 && px * st / 60 >= minGap(wmax);
+      });
+    } else if (fine && span <= 4){
       var y0 = Math.floor(tmin), m0 = 0;
       [1, 2, 3, 6, 12].some(function(stp){
         out = [];

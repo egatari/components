@@ -17,7 +17,7 @@ History, lives, schedules. No coordinates; content and times only.
 
 Child JSON: `{"nodes": [...], "edges": [...]}` (`edges` optional).
 
-- `when`: number (`1868`, `-500`, `0.5`) or `"YYYY"` `"YYYY-MM"` `"YYYY-MM-DD"`; shown as the date line
+- `when`: number (`1868`, `-500`, `0.5`) or `"YYYY"` `"YYYY-MM"` `"YYYY-MM-DD"`; shown as the date line. A day's schedule: `"09:30"` (`"HH:MM"`; not mixed with dates)
 - `whenLabel`: text replacing the date ("Meiji 1"); `when` still sets position
 - `label` (`\n`) or `tex` (KaTeX)
 - `note`: small last line in the box (`--muted`); after the name for periods/milestones
@@ -60,7 +60,7 @@ Schedules (`after`, `progress`, `today`, `unit`)
 - Arrows (`--muted` 3px, right-angled) from a task's end to the next one's start; drawn with the later task; avoid crossing periods where possible
 - A last milestone gets room for its name; arrows to periods whose name is left of the start enter at the edge
 - `progress`: period filled darker from the start; "70%" shown if room; outside 0–100 clamped and reported
-- `today`: only with periods (else reported); small triangle and vertical line (`--accent2`, 3px), "Today" below; range widens to include it
+- `today`: only with periods (else reported); small triangle and vertical line (`--accent2`, 3px), "Today" below; range widens to include it. With `"HH:MM"` times, `today="10:15"` is the current time ("Now")
 - `unit`: default month (≤ 4 years with months/days) or round numbers. `day`: 1–2 days or 1–8 weeks (Mondays); `week`: 1–26 weeks; `month`: 1–120 months; finest step whose 24px labels don't overlap; minor ticks unlabeled. Day/week labels "11/2"; `day` shades weekends (`--line`)
 - No plan-vs-actual periods yet
 <!-- llm: end -->
