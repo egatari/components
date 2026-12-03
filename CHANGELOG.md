@@ -6,6 +6,8 @@ Versions follow [README.md § Releases and versions](README.md#releases-and-vers
 
 ### Changed
 
+- **`m-timeline` 2.2.0**: times of day. `when` and `end` may be `"HH:MM"` (`"9:30"`, up to `"24:00"`) for a day's schedule or a timetable: the axis is ticked every 5 minutes to 6 hours (the finest step whose "9:00" labels do not overlap), and `today="10:40"` draws the current-time line (今 / Now). Times of day are not mixed with dates or numbers: nodes of the other kind than the first are skipped and reported (`data`). Files without `"HH:MM"` draw as before. The demo gains a training day (fictional) with two lanes.
+
 - **`m-ci` 2.0.3 (handoff #139)**: each interval sits on a whole pixel row (lines move by at most half a pixel). Before, a line's edge row was anti-aliased, and on macOS without a GPU its shade depended on the steps shown before: the determinism test failed there 5 times in 6 (462 px, DOM identical).
 - CI: on macOS the screenshots of a failed run are uploaded again (`TMPDIR` in the runner's temp; the `/var/folders` glob had failed with `EACCES` and uploaded nothing).
 

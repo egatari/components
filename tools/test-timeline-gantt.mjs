@@ -104,7 +104,7 @@ try {
         }
         if (c.today) {
           // the band that contains today: its position by days
-          const t = c.getAttribute('today'), day = (s) => { const [y, m, d] = s.split('-').map(Number); return Date.UTC(y, m - 1, d) / 864e5; };
+          const t = c.getAttribute('today'), day = (s) => { if (/:/.test(s)) { const [h, mi] = s.split(':').map(Number); return (h * 60 + mi) / 1440; } const [y, m, d] = s.split('-').map(Number); return Date.UTC(y, m - 1, d) / 864e5; };   // "HH:MM" (2.2.0) as a fraction of a day
           const l = c.lanes.find((l) => l.rect && day(String(l.o.n.when)) <= day(t) && day(t) <= day(String(l.o.n.end)));
           const b = box(l), u0 = (c.hz ? b.x : b.y) - 1.5, u1 = (c.hz ? b.x + b.w : b.y + b.h) + 1.5;
           const want = u0 + (u1 - u0) * (day(t) - day(String(l.o.n.when))) / (day(String(l.o.n.end)) - day(String(l.o.n.when)));
@@ -130,7 +130,7 @@ try {
     const tag = `slide ${r.slide}${r.unit ? ` unit=${r.unit}` : ''}${r.hz ? '' : ' v'}`;
     for (const d of r.deps) ok(!d.msg.length, `${tag}: arrow ${d.from} → ${d.to} (${d.n} points)${d.msg.length ? ': ' + d.msg.join('; ') : ''}`);
     for (const p of r.prog) ok(Math.abs(p.got - p.want) < 0.01 && Math.abs(p.drawn - p.got) < 0.6 && Math.abs(p.start - p.bandStart) < 0.01, `${tag}: progress ${p.id} ${p.pct}% = ${p.got.toFixed(2)} px of the band (want ${p.want.toFixed(2)}, drawn ${p.drawn.toFixed(2)})`);
-    if (r.today) ok(Math.abs(r.today.got - r.today.want) < 0.6 && r.today.vertical && /^(今日|Today)$/.test(r.today.text), `${tag}: today line at ${r.today.got.toFixed(1)} (want ${r.today.want.toFixed(1)}), labelled ${r.today.text}`);
+    if (r.today) ok(Math.abs(r.today.got - r.today.want) < 0.6 && r.today.vertical && /^(今日|Today|今|Now)$/.test(r.today.text), `${tag}: today line at ${r.today.got.toFixed(1)} (want ${r.today.want.toFixed(1)}), labelled ${r.today.text}`);
     ok(!r.ticks.length && r.nTicks >= 2, `${tag}: ${r.nTicks} tick labels, none overlapping or below 24 px (${r.tickTexts})${r.ticks.length ? ': ' + r.ticks.join('; ') : ''}`);
     if (r.unit === 'day') ok(r.weekends >= 3, `${tag}: ${r.weekends} weekends shaded`);
   }

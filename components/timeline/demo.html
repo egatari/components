@@ -71,6 +71,7 @@
   <div class="concl"><span>→ 矢印は「前の作業が終わってから」。画面設計の遅れは実装に響く</span></div>
 </section>
 
+
 <section class="slide">
   <h2>見せ方の種類（variant）</h2>
   <div class="body">
@@ -90,6 +91,30 @@
     </div>
   </div>
   <div class="concl"><span>→ 書かなければ最初の見せ方（fade）になる</span></div>
+</section>
+
+<section class="slide">
+  <h2>研修の 1 日の流れ（架空）</h2>
+  <div class="body">
+    <m-timeline today="11:10" style="height:430px">
+      <script type="application/json">{
+        "nodes": [
+          {"label": "受付", "when": "9:00", "end": "9:30", "lane": "全体"},
+          {"label": "講義", "when": "9:30", "end": "10:30", "lane": "全体"},
+          {"label": "演習 1", "when": "10:45", "end": "12:00", "lane": "全体", "tone": "emph"},
+          {"label": "昼休み", "when": "12:00", "end": "13:00", "lane": "全体", "tone": "muted"},
+          {"label": "演習 2", "when": "13:00", "end": "14:30", "lane": "全体"},
+          {"label": "発表", "when": "14:45", "end": "15:45", "lane": "全体"},
+          {"label": "アンケート", "when": "15:45", "lane": "全体"},
+          {"label": "会場の準備", "when": "8:30", "end": "9:00", "lane": "講師"},
+          {"label": "演習の見回り", "when": "10:45", "end": "12:00", "lane": "講師"},
+          {"label": "個別の相談", "when": "12:15", "end": "12:45", "lane": "講師"},
+          {"label": "講評", "when": "15:30", "lane": "講師", "tone": "emph"}
+        ]
+      }</script>
+    </m-timeline>
+  </div>
+  <div class="concl"><span>→ 時刻は "9:30" のように書く。今は演習 1 の途中</span></div>
 </section>
 
 </div>

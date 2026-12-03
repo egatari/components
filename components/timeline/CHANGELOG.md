@@ -2,6 +2,10 @@
 
 The part's own versions (Egatari spec §6.1). Releases of the whole library are in the repository's CHANGELOG.md.
 
+## 2.2.0 (components 2.25.0)
+
+- Times of day: `when` and `end` may be `"HH:MM"` (`"9:30"`, `"13:00"`, up to `"24:00"`) for a day's schedule or timetable. The axis is ticked every 5 minutes to 6 hours, the finest step whose labels ("9:00") do not overlap; dates show as "9:30". A file must not mix times of day with dates or numbers: nodes of the other kind than the first are skipped and reported (`data`). `unit` is ignored with times of day (`attr`). `today="10:15"` draws the current-time line, labelled 今 / Now; a date `today` with times of day (or the reverse) is reported and not drawn. The spoken summary starts with 1 日の流れ / Schedule. Files without `"HH:MM"` draw as before.
+
 ## 2.1.0 (components 2.15.0)
 
 - Marks what it draws for Studio's geometry check (R-geometry): each event box (`data-part="box"`, id = the event's id, else `event1`, `event2` …) with its lines (text or formula) as labels, the dot on the axis as a mark, the line from the axis to the box as an edge from `@axis`, and the `edges` and `after` arrows as edges (heads left out) with their names. Lanes, milestones and the today line are not marked. The drawing does not change.
