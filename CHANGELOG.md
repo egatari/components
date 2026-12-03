@@ -4,6 +4,10 @@ Versions follow [README.md § Releases and versions](README.md#releases-and-vers
 
 ## Unreleased
 
+### Added
+
+- **`m-focus` 2.0.0 (handoff #131)**: close-ups of a screenshot or a large figure. Step 0 shows the whole picture; each step moves to one place (`box`) in `dur` seconds, with its name in a strip below and an optional `mark` framing a key spot. While zoomed, an overview of the whole with the current place framed sits beside the picture, never over it. This is the zoom that left the format on 10/25 as a component effect. Reports places with too few pixels for the element (blurred), boxes outside the picture, a missing image or alt and names too wide. `tools/test-focus.mjs` tests it.
+
 ### Changed
 
 - **`m-ci` 2.0.3 (handoff #139)**: each interval sits on a whole pixel row (lines move by at most half a pixel). Before, a line's edge row was anti-aliased, and on macOS without a GPU its shade depended on the steps shown before: the determinism test failed there 5 times in 6 (462 px, DOM identical).
