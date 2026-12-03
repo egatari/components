@@ -7,6 +7,7 @@ Versions follow [README.md § Releases and versions](README.md#releases-and-vers
 ### Added
 
 - **`m-fieldmap` 2.0.0 (handoff #131)**: field mapping for procedure guides. Two child images (the document to copy from, then the screen to type into) side by side or stacked (`layout` row / col); each pair is a numbered box on both images joined by a line, one pair per step, with the latest pair's text in a strip below. Lines run only outside the images (between them, or left of both), so they hide nothing on the screen; numbers sit on a free corner of their box. Reports a missing image or alt, an image over 1 MiB, boxes outside their image (clamped), images drawn very small and text too wide. Purpose process; audiences working adults and the general public. `tools/test-fieldmap.mjs` tests it.
+- **`m-focus` 2.0.0 (handoff #131)**: close-ups of a screenshot or a large figure. Step 0 shows the whole picture; each step moves to one place (`box`) in `dur` seconds, with its name in a strip below and an optional `mark` framing a key spot. While zoomed, an overview of the whole with the current place framed sits beside the picture, never over it. This is the zoom that left the format on 10/25 as a component effect. Reports places with too few pixels for the element (blurred), boxes outside the picture, a missing image or alt and names too wide. `tools/test-focus.mjs` tests it.
 
 ### Changed
 
