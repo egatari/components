@@ -2,6 +2,10 @@
 
 The part's own versions (Egatari spec §6.1). Releases of the whole library are in the repository's CHANGELOG.md.
 
+## 2.1.0 (components 2.25.0)
+
+- Troubleshooting (handoff #131): `layout="list"` puts one wide card per row (`--mm-h` 76 px by default), and `data-msg` frames the message as it appears on screen inside the card (not monospace: it is a quote). The spoken name reads such a card as 「…」と出たとき：title (When "…" appears: title). Purposes are now contents and process. `layout` other than grid or list is reported (`attr`) and drawn as grid. Cards without `data-msg` and menus without `layout` draw as before; the style element is now `menu-2-1-0-css`.
+
 ## 2.0.5 (components 2.14.0)
 
 - Requires base 1.3.0 (sub- and superscripts in `mtext` at 0.7 of the text, at least 17 px).

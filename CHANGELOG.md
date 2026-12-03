@@ -6,6 +6,8 @@ Versions follow [README.md § Releases and versions](README.md#releases-and-vers
 
 ### Changed
 
+- **`m-menu` 2.1.0 (handoff #131)**: troubleshooting lists. `layout="list"` puts one wide card per row; `data-msg` frames the message as it appears on screen inside the card, and the spoken name reads it as 「…」と出たとき：title. Symptom cards link to fix slides as before (§9.1A), and the runtime's back returns to the list. Purposes are now contents and process. Menus without `layout` and cards without `data-msg` draw as before.
+
 - **`m-ci` 2.0.3 (handoff #139)**: each interval sits on a whole pixel row (lines move by at most half a pixel). Before, a line's edge row was anti-aliased, and on macOS without a GPU its shade depended on the steps shown before: the determinism test failed there 5 times in 6 (462 px, DOM identical).
 - CI: on macOS the screenshots of a failed run are uploaded again (`TMPDIR` in the runner's temp; the `/var/folders` glob had failed with `EACCES` and uploaded nothing).
 
