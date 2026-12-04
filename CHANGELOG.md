@@ -17,6 +17,11 @@ Versions follow [README.md § Releases and versions](README.md#releases-and-vers
 - **`m-ci` 2.0.3 (handoff #139)**: each interval sits on a whole pixel row (lines move by at most half a pixel). Before, a line's edge row was anti-aliased, and on macOS without a GPU its shade depended on the steps shown before: the determinism test failed there 5 times in 6 (462 px, DOM identical).
 - CI: on macOS the screenshots of a failed run are uploaded again (`TMPDIR` in the runner's temp; the `/var/folders` glob had failed with `EACCES` and uploaded nothing).
 
+### For Studio
+
+- The English free pack for lessons and training (`--category teaching`: the core four and `m-predict` described) stays within 31,000 paste units: 30,951 before fitting (v2.24.0: 30,988). To make room for the troubleshooting line, `m-menu`'s README.en.md is shorter: `per-step` and the card height moved into `llm: omit` (both are in the prop table or the example).
+- The English free pack with the tools set leaves out the guides of 9 standard parts (v2.24.0: 2), because `m-fieldmap`, `m-focus` and `m-callout`'s gestures add to the tools set. The other sets are as in 2.24.0 or smaller.
+
 ### Later (candidates, not in this release)
 
 - `m-compare` `by="row"`; an "outside every set" region for `m-venn`; planned-vs-actual bars for `m-timeline`
