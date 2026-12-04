@@ -77,7 +77,7 @@ return class extends base.MotionElement {
     var phone = P.device === "phone";
     if (P.device && !phone) ctx.report("attr", "[callout] device=\"" + P.device + "\" is not phone; no frame");
     var fp = phone ? 14 : 0;   // スマートフォンの枠の太さ（画像の外）
-    var aw = Math.max(0, ax1 - ax0 - 2 * fp), sc = Math.min(aw / iw, (H - 2 * fp) / ih), dw = iw * sc, dh = ih * sc;
+    var aw = Math.max(0, ax1 - ax0 - 2 * fp), sc = Math.max(0, Math.min(aw / iw, (H - 2 * fp) / ih)), dw = iw * sc, dh = ih * sc;   // 0 × 0 の要素でも負の大きさにしない
     // スマートフォンの枠は細いので、画像の場所の真ん中に置く（説明までの線が短くなる）。ほかは今まで通り端に寄せる
     var ix = both ? (W - dw) / 2 : phone ? ax0 + fp + (aw - dw) / 2 : left ? W - dw : 0, iy = (H - dh) / 2;
     var gI = D.el("g", {}, svg);
