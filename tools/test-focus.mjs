@@ -1,7 +1,8 @@
 // m-focus 2.0.0 (handoff #131): close-ups of a picture, built with the pinned Studio, in a browser
 //   1. step 0 shows the whole picture; step k ends on view k (its box inside the visible range, centred), never past the picture
 //   2. the move is continuous: mid-step the range lies between the two views; the same (k, t) gives the same range
-//   3. the overview sits beside the picture (not over it), hidden at step 0, shown while zoomed, framing the current range
+//   3. the overview sits beside the picture (not over it), hidden at step 0, shown while zoomed, framing the current range;
+//      while it is hidden the picture is centred in the element (2.0.1: no empty column at step 0)
 //   4. the label strip shows the current view's name only; mark frames its key spot at the end of the step
 //   5. reports: no image / no alt (data), a box outside (data, clamped), too few pixels (size), name too wide (size)
 //   node tools/test-focus.mjs [work folder]
@@ -33,7 +34,8 @@ try {
     const g = e.mapG, mapOn = g ? +g.getAttribute('opacity') : null, mapBox = g ? g.getBBox() : null;
     const labels = (e.labels || []).map((l) => (l && +l.getAttribute('opacity') > 0 ? l.textContent : null)).filter(Boolean);
     const marks = (e.marks || []).map((m) => (m ? +m.getAttribute('opacity') : null));
-    return { vb, pic: { w: +inner.getAttribute('width'), h: +inner.getAttribute('height') }, mapOn, mapX: mapBox && mapBox.x, labels, marks,
+    const tr = (e.picG && e.picG.getAttribute('transform')) || '', dx = +((/translate\(([-\d.]+)/.exec(tr) || [])[1] || 0);
+    return { dx, shift: e.shift, W: e.clientWidth, vb, pic: { w: +inner.getAttribute('width'), h: +inner.getAttribute('height') }, mapOn, mapX: mapBox && mapBox.x, labels, marks,
       views: e.views.map((r) => r.src), iw: e.geo.iw, ih: e.geo.ih, aria: e.getAttribute('aria-label') };
   }, [i, k, t]);
   {
@@ -52,6 +54,7 @@ try {
     ok(between(s1.vb[0], mid.vb[0], s2.vb[0]) && between(s1.vb[2], mid.vb[2], s2.vb[2]) && mid.vb[0] !== s1.vb[0], `mid-step the range is between views 1 and 2 (${mid.vb.map(Math.round)})`);
     ok(mid.vb.join() === mid2.vb.join(), 'the same (k, t) gives the same range');
     ok(s0.mapOn === 0 && s1.mapOn === 1 && s1.mapX >= s1.pic.w, `overview: hidden at step 0, shown zoomed, beside the picture (x ${Math.round(s1.mapX)} ≥ ${s1.pic.w})`);
+    ok(s0.shift > 0 && Math.abs(s0.dx - s0.shift) < 0.5 && Math.abs(s0.dx + s0.pic.w / 2 - s0.W / 2) < 1 && s1.dx === 0, `step 0: the picture is centred (shift ${s0.dx}); zoomed: back at the left (${s1.dx})`);
     ok(s0.labels.length === 0 && s1.labels.join() === '1. 提出する人の名前と住所' && s3.labels.join() === '3. 還付される金額', 'the strip shows the current name only');
     ok(s3.marks[2] === 1 && (await look(p, 0, 3, 0.2)).marks[2] === 0, 'mark: framed at the end of its step, not at the start');
     ok(/^申告書の確認の画面（架空）.*。寄って見る所：1\. 提出する人の名前と住所、2\./.test(s1.aria), 'spoken name: alt and the places');

@@ -1,5 +1,5 @@
 // m-fieldmap 2.0.0 (handoff #131): field mapping between a document and a screen, built with the pinned Studio, in a browser
-//   1. the demo: one step per pair; each pair numbers a box on both images; numbers do not overlap and stay inside their image
+//   1. the demo: one step per pair; each pair numbers a box on both images; numbers do not overlap and sit beside their image, never on it (2.0.1)
 //   2. lines never cross an image: row lines run between the two images, col lines left of both
 //   3. the strip shows only the latest pair's text; the spoken name lists every pair (ja and en)
 //   4. reports: one image (data), no alt (data), a box outside its image (data, clamped), text too wide (size), bad layout (attr)
@@ -56,12 +56,12 @@ try {
     const r1 = await look(p, 0, 1), r3 = await look(p, 0, 3), c = await look(p, 1, 2);
     ok(r3.steps === 3 && c.steps === 2, `one step per pair (${r3.steps}, ${c.steps})`);
     ok(r1.dots.filter((d) => d.on).map((d) => d.id).sort().join() === 'nfrom1,nto1', 'step 1 shows only pair 1, numbered on both images');
-    const inside = (d, im) => d.x - d.r >= im.x - 0.5 && d.x + d.r <= im.x + im.w + 0.5 && d.y - d.r >= im.y - 0.5 && d.y + d.r <= im.y + im.h + 0.5;
+    const beside = (d, im, left) => (left ? d.x + d.r <= im.x - 0.5 : d.x - d.r >= im.x + im.w + 0.5) && d.y - d.r >= im.y - 4.5 && d.y + d.r <= im.y + im.h + 4.5;
     for (const [tag, r] of [['row', r3], ['col', c]]) {
       const ds = r.dots, bad = [];
       ds.forEach((d, j) => ds.slice(j + 1).forEach((e) => { if (Math.hypot(d.x - e.x, d.y - e.y) < d.r + e.r) bad.push(d.id + '/' + e.id); }));
       ok(ds.length === 2 * (tag === 'row' ? 3 : 2) && !bad.length, `${tag}: numbers do not overlap (${bad.join(' ') || ds.length + ' numbers'})`);
-      ok(ds.every((d) => inside(d, d.id.startsWith('nfrom') ? r.ims[0] : r.ims[1])), `${tag}: every number inside its image`);
+      ok(ds.every((d) => (d.id.startsWith('nfrom') ? beside(d, r.ims[0], tag === 'row') : beside(d, r.ims[1], false))), `${tag}: every number beside its image (row: left of the document, right of the screen; col: right), within its height`);
     }
     const [A, B] = r3.ims;
     ok(r3.lines.every((l) => l.x0 >= A.x + A.w - 0.5 && l.x1 <= B.x + 0.5), 'row: lines run only between the two images');

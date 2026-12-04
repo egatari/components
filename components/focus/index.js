@@ -9,7 +9,7 @@
 // 対する割合（0〜1）。寄った場所の縦横比が要素と違えば、場所を真ん中にして要素いっぱいに広げる（場所の外も少し見える）。
 // 動き：前の場所から次の場所へ、dur 秒で、見ている範囲（viewBox）を補間する（(k, t) だけで決まる）。寄っている間は右下に全体の
 // 小さな図（map）と、今見ている範囲の枠。mark（[x, y, 幅, 高さ]）があれば、その場所の中の大事な所を枠で示す
-egatariParts.define({name: "focus", version: "2.0.0", requires: {base: "1.3.0"}, element: "m-focus"}, function(deps){
+egatariParts.define({name: "focus", version: "2.0.1", requires: {base: "1.3.0"}, element: "m-focus"}, function(deps){
 "use strict";
 var base = deps.base;
 var BIG = 1048576;   // 埋め込んだ画像がこれ（1 MiB）より大きければ size で知らせる（m-callout と同じ）
@@ -88,7 +88,10 @@ return class extends base.MotionElement {
       if (px < PW * 0.75) ctx.report("size", "[focus] view " + r.p.n + " shows " + Math.round(px) + " px of the picture across " + Math.round(PW) + " px, so it will look blurred; use a larger picture (a screenshot at full size) or a wider box");
     });
     // 絵：入れ子の svg の viewBox を動かして寄る（画像は 1 回だけ置く）
-    var inner = D.el("svg", {x: 0, y: 0, width: PW, height: VH, preserveAspectRatio: "xMidYMid meet", viewBox: all.x + " " + all.y + " " + all.w + " " + all.h}, svg);
+    // 絵と枠は 1 つの群に入れ、小さな図が出ていない間（ステップ 0 など）は要素の真ん中へずらす（右の列を空けたままにしない。2.0.1）
+    var gP = this.picG = D.el("g", {}, svg);
+    this.shift = (W - PW) / 2;
+    var inner = D.el("svg", {x: 0, y: 0, width: PW, height: VH, preserveAspectRatio: "xMidYMid meet", viewBox: all.x + " " + all.y + " " + all.w + " " + all.h}, gP);
     D.el("rect", {x: all.x, y: all.y, width: all.w, height: all.h, fill: "var(--bg)"}, inner);
     D.el("image", {href: src, x: 0, y: 0, width: iw, height: ih, preserveAspectRatio: "none"}, inner);
     this.inner = inner;
@@ -99,7 +102,7 @@ return class extends base.MotionElement {
       if (!rect4(mk)){ ctx.report("data", "[focus] view " + r.p.n + ": mark is [x, y, width, height] as fractions (0–1) of the picture"); return null; }
       return D.el("rect", {"data-part": "box", "data-part-id": "mark" + r.p.n, x: mk[0] * iw, y: mk[1] * ih, width: mk[2] * iw, height: mk[3] * ih, rx: 4, fill: "none", stroke: "var(--emph)", opacity: 0}, inner);
     });
-    D.el("rect", {x: 0.5, y: 0.5, width: PW - 1, height: VH - 1, fill: "none", stroke: "var(--line)", "stroke-width": 2}, svg);
+    D.el("rect", {x: 0.5, y: 0.5, width: PW - 1, height: VH - 1, fill: "none", stroke: "var(--line)", "stroke-width": 2}, gP);
     // 全体の小さな図（右下）と今の範囲の枠
     this.mapG = null;
     if (useMap && this.views.length){
@@ -157,6 +160,7 @@ return class extends base.MotionElement {
     if (this.mapG){
       var zoomed = Math.max(0, Math.min(1, (this.all.w / v.w - 1) / 0.25));   // 全体より 1.25 倍以上寄っていれば出す
       this.mapG.setAttribute("opacity", zoomed.toFixed(3));
+      this.picG.setAttribute("transform", "translate(" + (this.shift * (1 - zoomed)).toFixed(1) + ",0)");
       var K = this.mapK, cl = function(x, lo, hi){ return Math.max(lo, Math.min(hi, x)); };
       var x0 = cl(v.x, 0, G.iw), y0 = cl(v.y, 0, G.ih), x1 = cl(v.x + v.w, 0, G.iw), y1 = cl(v.y + v.h, 0, G.ih);
       this.mapR.setAttribute("x", (K.x + x0 * K.s).toFixed(1)); this.mapR.setAttribute("y", (K.y + y0 * K.s).toFixed(1));

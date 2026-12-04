@@ -4,6 +4,12 @@ Versions follow [README.md § Releases and versions](README.md#releases-and-vers
 
 ## Unreleased
 
+### Changed
+
+- **`m-fieldmap` 2.0.1**: the numbers sit outside the images, at their boxes' height, instead of on the box corners, where they hid the figures in the fields. Numbers that would touch are spread apart vertically.
+- **`m-focus` 2.0.1**: while the overview is hidden (step 0), the picture is centred instead of leaving the right column empty.
+- `m-fieldmap`, `m-focus` and `m-callout`: README.en.md is shorter (the English free pack with the tools set).
+
 ### Later (candidates, not in this release)
 
 - `m-compare` `by="row"`; an "outside every set" region for `m-venn`; planned-vs-actual bars for `m-timeline`

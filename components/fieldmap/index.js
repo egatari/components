@@ -8,11 +8,12 @@
 // 画像は子の <img> 2 枚（src・alt・width・height）。1 枚目が写す元（書類）、2 枚目が写す先（画面）。組み立てが作業フォルダの画像を埋め込む。
 // from・to は [x, y, 幅, 高さ]：画像の幅と高さに対する割合（0〜1）。layout：row（既定。左に元、右に先）か col（上に元、下に先。縦の写し）
 // ステップ k で k 番目の組が出る：元の枠と番号 → 線 → 先の枠と番号。今の組は --emph、前の組は --term（線は --muted）。text は下の帯に今の組だけ
-egatariParts.define({name: "fieldmap", version: "2.0.0", requires: {base: "1.3.0"}, element: "m-fieldmap"}, function(deps){
+egatariParts.define({name: "fieldmap", version: "2.0.1", requires: {base: "1.3.0"}, element: "m-fieldmap"}, function(deps){
 "use strict";
 var base = deps.base;
 var BIG = 1048576;   // 埋め込んだ画像がこれ（1 MiB）より大きければ size で知らせる（m-callout と同じ）
 function imgs(el){ return [].filter.call(el.children, function(x){ return x.localName === "img"; }); }
+function k2(w){ return w === "to"; }
 function rect4(a){ return Array.isArray(a) && a.length === 4 && a.every(function(v){ return typeof v === "number" && isFinite(v); }); }
 return class extends base.MotionElement {
   static partName = "fieldmap";
@@ -70,10 +71,12 @@ return class extends base.MotionElement {
     var hasText = pl.some(function(p){ return p.c.text; });
     var capH = labels.length ? 40 : 0, barH = hasText ? Math.ceil(fs * 1.3 + 20) : 0, G = col ? 56 : 96;
     var gutL = col ? 24 + 12 * pl.length : 0;   // col：線は画像の左の外を回る（組ごとに 12 px ずつ外へ）
+    // 番号の丸は画像の外の列（row は書類の左と画面の右、col は両方の右）に、枠の高さで置く（画像の上下からははみ出さない）。画像の上に置くと欄の字を隠すので（2.0.1）
+    var R0 = 18, GN = 2 * R0 + 10;
     // 画像の場所：row は横に 2 つ（間 G）、col は縦に 2 つ。上に名前の行（labels）、下に説明の帯
     var top = 0, bottom = H - barH - (barH ? 12 : 0);
-    var cells = col ? [{x: gutL, y: top + capH, w: W - 2 * gutL, h: (bottom - top - 2 * capH - G) / 2}, null] : [{x: 0, y: top + capH, w: (W - G) / 2, h: bottom - top - capH}, {x: (W + G) / 2, y: top + capH, w: (W - G) / 2, h: bottom - top - capH}];
-    if (col) cells[1] = {x: gutL, y: cells[0].y + cells[0].h + G + capH, w: W - 2 * gutL, h: cells[0].h};
+    var cells = col ? [{x: gutL, y: top + capH, w: W - gutL - GN, h: (bottom - top - 2 * capH - G) / 2}, null] : [{x: GN, y: top + capH, w: (W - G) / 2 - GN, h: bottom - top - capH}, {x: (W + G) / 2, y: top + capH, w: (W - G) / 2 - GN, h: bottom - top - capH}];
+    if (col) cells[1] = {x: gutL, y: cells[0].y + cells[0].h + G + capH, w: W - gutL - GN, h: cells[0].h};
     pics.forEach(function(p, k){
       var c = cells[k], sc = Math.max(0, Math.min(c.w / p.iw, c.h / p.ih));
       p.dw = p.iw * sc; p.dh = p.ih * sc;
@@ -124,22 +127,13 @@ return class extends base.MotionElement {
       o.end = D.el("circle", {cx: p1[0].toFixed(1), cy: p1[1].toFixed(1), r: 5}, ge);
       // 枠と番号の丸：丸は枠の左上の角の外（画像の外に出るなら内側）
       [["from", A, pics[0]], ["to", B, pics[1]]].forEach(function(s){
-        var id = s[0] + n, R = s[1], pic = s[2], r = 18;
+        var id = s[0] + n, R = s[1], pic = s[2];
         o[s[0] + "Box"] = D.el("rect", {"data-part": "box", "data-part-id": id, x: R.x.toFixed(1), y: R.y.toFixed(1), width: R.w.toFixed(1), height: R.h.toFixed(1), rx: 4, fill: "none", "stroke-width": 4}, gB);
-        // 丸の場所：枠の角（右上・左上・右下・左下の順）に中心を置き、画像の中に収め、前に置いた丸と重ならない最初の角。
-        // 欄の名前は左上、数は右下に書かれることが多いので右上から
-        var cand = [[R.x + R.w, R.y], [R.x, R.y], [R.x + R.w, R.y + R.h], [R.x, R.y + R.h]].map(function(c){
-          return [Math.max(pic.x + r + 2, Math.min(pic.x + pic.dw - r - 2, c[0])), Math.max(pic.y + r + 2, Math.min(pic.y + pic.dh - r - 2, c[1]))];
-        });
-        var free = function(c){ return dots.every(function(d){ return Math.hypot(d[0] - c[0], d[1] - c[1]) >= 2 * r + 4; }); };
-        var at = cand.filter(free)[0];
-        if (!at){ at = cand[0]; ctx.report("layout", "[fieldmap] pair " + n + ": no room for its number beside the " + s[0] + " box (numbers overlap)"); }
-        dots.push(at);
-        var cx = at[0], cy = at[1];
+        // 丸の場所：画像の外の列（row の書類は左、ほかは右）で、枠の真ん中の高さ。重なる丸は下の spread でずらす
+        var side = !col && !k2(s[0]) ? -1 : 1, at = [side < 0 ? pic.x - R0 - 5 : pic.x + pic.dw + R0 + 5, R.y + R.h / 2];
+        dots.push({at: at, pic: pic, n: n});
         var g = D.el("g", {}, gN);
-        D.el("circle", {"data-part": "mark", "data-part-id": "n" + id, cx: cx.toFixed(1), cy: cy.toFixed(1), r: r, stroke: "var(--bg)", "stroke-width": 3}, g);
-        var t = D.el("text", {"data-part": "label", "data-part-id": "n" + id, "data-part-of": "mark", x: cx.toFixed(1), y: (cy + 8).toFixed(1), "font-size": 24, "font-weight": 700, "text-anchor": "middle", fill: "var(--bg)"}, g);
-        t.textContent = String(n);
+        dots[dots.length - 1].g = g; dots[dots.length - 1].id = id;
         o[s[0] + "Num"] = g;
       });
       if (c.text){
@@ -150,6 +144,31 @@ return class extends base.MotionElement {
       }
       return o;
     }).filter(Boolean);
+    // 同じ列の丸が重なるときは、まとまりごとに、狙った高さの平均を中心にして縦に並べる（番号の順）。列の上下からははみ出さない
+    var gap = 2 * R0 + 4;
+    pics.forEach(function(pic){
+      var L = dots.filter(function(d){ return d.pic === pic; }).sort(function(a, b){ return a.at[1] - b.at[1] || a.n - b.n; });
+      var lo = pic.y + R0 - 4, hi = pic.y + pic.dh - R0 + 4;
+      var gs = L.map(function(d){ return {m: [d], t: d.at[1]}; }), moved = true;
+      var pos = function(g){ return Math.max(lo, Math.min(hi - (g.m.length - 1) * gap, g.t - (g.m.length - 1) * gap / 2)); };
+      while (moved){
+        moved = false;
+        for (var i = 0; i + 1 < gs.length; i++){
+          if (pos(gs[i + 1]) < pos(gs[i]) + gs[i].m.length * gap - 0.01){
+            var m = gs[i].m.concat(gs[i + 1].m);
+            gs.splice(i, 2, {m: m, t: m.reduce(function(s, d){ return s + d.at[1]; }, 0) / m.length}); moved = true; break;
+          }
+        }
+      }
+      gs.forEach(function(g){ g.m.forEach(function(d, j){ d.at[1] = pos(g) + j * gap; }); });
+      if (gs.some(function(g){ return pos(g) + (g.m.length - 1) * gap > hi + 0.5; })) ctx.report("layout", "[fieldmap] too many numbers beside one image to keep them apart; make the element taller");
+    });
+    dots.forEach(function(d){
+      var cx = d.at[0], cy = d.at[1];
+      D.el("circle", {"data-part": "mark", "data-part-id": "n" + d.id, cx: cx.toFixed(1), cy: cy.toFixed(1), r: R0, stroke: "var(--bg)", "stroke-width": 3}, d.g);
+      var t = D.el("text", {"data-part": "label", "data-part-id": "n" + d.id, "data-part-of": "mark", x: cx.toFixed(1), y: (cy + 8).toFixed(1), "font-size": 24, "font-weight": 700, "text-anchor": "middle", fill: "var(--bg)"}, d.g);
+      t.textContent = String(d.n);
+    });
     if (bad.length) ctx.report("data", "[fieldmap] pair " + bad.filter(function(v, i, a){ return a.indexOf(v) === i; }).join(", ") + ": a box reaches outside its image (fractions 0–1); clamped to the image");
     if (this._aria === undefined) this._aria = this.getAttribute("aria-label");
     this.setAttribute("role", "img");
