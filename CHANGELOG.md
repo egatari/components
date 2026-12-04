@@ -4,6 +4,14 @@ Versions follow [README.md § Releases and versions](README.md#releases-and-vers
 
 ## Unreleased
 
+### Later (candidates, not in this release)
+
+- `m-compare` `by="row"`; an "outside every set" region for `m-venn`; planned-vs-actual bars for `m-timeline`
+
+## 2.25.0 - 2026-12-04
+
+This release adds two parts for procedure guides and extends three for manuals (handoff #131): field mapping (`m-fieldmap`), close-ups of a picture (`m-focus`), times of day in `m-timeline`, troubleshooting lists in `m-menu`, and touch gestures and a phone frame in `m-callout`. `m-ci` lines no longer shimmer (handoff #139).
+
 ### Added
 
 - **`m-fieldmap` 2.0.0 (handoff #131)**: field mapping for procedure guides. Two child images (the document to copy from, then the screen to type into) side by side or stacked (`layout` row / col); each pair is a numbered box on both images joined by a line, one pair per step, with the latest pair's text in a strip below. Lines run only outside the images (between them, or left of both), so they hide nothing on the screen; numbers sit on a free corner of their box. Reports a missing image or alt, an image over 1 MiB, boxes outside their image (clamped), images drawn very small and text too wide. Purpose process; audiences working adults and the general public. `tools/test-fieldmap.mjs` tests it.
@@ -21,10 +29,6 @@ Versions follow [README.md § Releases and versions](README.md#releases-and-vers
 
 - The English free pack for lessons and training (`--category teaching`: the core four and `m-predict` described) stays within 31,000 paste units: 30,951 before fitting (v2.24.0: 30,988). To make room for the troubleshooting line, `m-menu`'s README.en.md is shorter: `per-step` and the card height moved into `llm: omit` (both are in the prop table or the example).
 - The English free pack with the tools set leaves out the guides of 9 standard parts (v2.24.0: 2), because `m-fieldmap`, `m-focus` and `m-callout`'s gestures add to the tools set. The other sets are as in 2.24.0 or smaller.
-
-### Later (candidates, not in this release)
-
-- `m-compare` `by="row"`; an "outside every set" region for `m-venn`; planned-vs-actual bars for `m-timeline`
 
 ## 2.24.0 - 2026-12-02
 
