@@ -4,6 +4,10 @@ Versions follow [README.md § Releases and versions](README.md#releases-and-vers
 
 ## Unreleased
 
+### Added
+
+- **`cast-face` 1.0.0 (handoff #148)**: a library part with the drawn faces of the `cast` extension (§2.1): 3 head styles (round, square, drop) × 7 expressions (neutral, happy, sad, angry, surprised, fear, relaxed), eyes open / half / closed and mouth closed / open, in the character's colour. Players (in place of Studio's temporary face) and `m-chat` draw the same faces; blinking and the mouth's timing stay with the caller. `tools/test-cast-face.mjs` tests it and writes a sheet of every face.
+
 ### Changed
 
 - **`m-hist` 2.0.8 (handoff #146)**: the bars sit on whole pixels, so a step draws the same whether it is opened directly or after other steps (Studio's call-order check failed now and then on slow macOS CI). `tools/probe-hist-order.mjs` replays that check on the parts-showcase histogram.

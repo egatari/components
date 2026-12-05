@@ -105,6 +105,7 @@ Components 2.0 (alpha, not for files yet): parts other parts require (Egatari sp
 |---|---|---|---|
 | [`base`](components/base/README.md) | 1.3.0 | 2.0 の要素のパーツが使う土台（基底のクラス MotionElement と、SVG・時間・見せ方の補助）。データの形は mount の前に確かめる。作成者が直接は書かない | shape@1.0.0 |
 | [`boxplot-core`](components/boxplot-core/README.md) | 1.0.0 | m-boxplot の四分位数の計算（中央値、教科書の求め方 jp と表計算の inc・exc の四分位数、1.5×四分位範囲の外れ値）。作成者が直接は書かない | — |
+| [`cast-face`](components/cast-face/README.md) | 1.0.0 | 拡張 cast の描いた顔（3 つの形 × 7 つの表情、目 3 つ・口 2 つの状態）。プレーヤーと m-chat が使う。作成者が直接は書かない | — |
 | [`code-core`](components/code-core/README.md) | 1.0.1 | m-code と m-trace のコードの描き方（等幅の幅、色の役割、説明の折り返し、長い行の折り返し、ステップごとにスクロールする表示）。作成者が直接は書かない | base@1.3.0 |
 | [`codetree-core`](components/codetree-core/README.md) | 1.0.0 | 符号表からハフマン木を作り、2 値の系列を復号する（ファクシミリの MH 符号：白と黒のランを交互に読む）。m-codetree が使う。作成者が直接は書かない | — |
 | [`contour-core`](components/contour-core/README.md) | 1.0.0 | 格子の上の値から等高線を引く計算（マーチング・スクエア）。m-classify2d と m-contour が使う。作成者が直接は書かない | — |

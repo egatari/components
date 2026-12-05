@@ -46,6 +46,7 @@
 //                     the recorded {keys, sha256} is reproduced from the trusted full copy, same DOM as the full part (tools/test-subset.mjs)
 //      icons          the library part icons: the import agrees with the pinned Tabler, subset by name, svg() draws the data with
 //                     currentColor strokes, an unknown name a placeholder and one message (tools/test-icons.mjs)
+//                     cast-face: 3 styles × 7 expressions × eyes × mouth, the same DOM in any order, inside the head, no size/id/animation (tools/test-cast-face.mjs)
 //      cards          m-cards: list roles and labels, text cut with … and reported, unknown icon and bad hilite reported, grid and
 //                     Z-order arrows, numbers kept with their counters (tools/test-cards.mjs)
 //      orbit          m-orbit: the person on Earth stays still between positions with the same angle and adds a full turn
@@ -147,6 +148,7 @@ const TESTS = [
   ['test-kakijun', ['tools/test-kakijun.mjs', path.join(tmp, 'kakijun')]],
   ['test-subset', ['tools/test-subset.mjs', path.join(tmp, 'subset')]],
   ['test-icons', ['tools/test-icons.mjs', path.join(tmp, 'icons')]],
+  ['test-cast-face', ['tools/test-cast-face.mjs', path.join(tmp, 'cast-face')]],
   ['test-cards', ['tools/test-cards.mjs', path.join(tmp, 'cards')]],
   ['test-particles', ['tools/test-particles.mjs', path.join(tmp, 'particles')]],
   ['test-sampling', ['tools/test-sampling.mjs', path.join(tmp, 'sampling')]],
