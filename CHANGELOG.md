@@ -4,6 +4,10 @@ Versions follow [README.md § Releases and versions](README.md#releases-and-vers
 
 ## Unreleased
 
+### Changed
+
+- **`m-hist` 2.0.8 (handoff #146)**: the bars sit on whole pixels, so a step draws the same whether it is opened directly or after other steps (Studio's call-order check failed now and then on slow macOS CI). `tools/probe-hist-order.mjs` replays that check on the parts-showcase histogram.
+
 ### Later (candidates, not in this release)
 
 - `m-compare` `by="row"`; an "outside every set" region for `m-venn`; planned-vs-actual bars for `m-timeline`

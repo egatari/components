@@ -17,6 +17,9 @@
 // sub/superscripts at 24px or more, so every part's layout may move by some pixels when a lesson is rebuilt. Against a baseline
 // older than v2.2.0 the default variant's NAME is compared instead (the first of `static variants`, which a lesson without a
 // variant gets); pixels are compared again from a v2.2.0 baseline on. Pinned lessons keep the drawing of the version they pin.
+// Deliberate change (components 2.26.0, handoff #146): m-hist 2.0.8 puts its bars on whole pixels (they move by at most half a
+// pixel) so that Studio's call-order check draws a step the same after other steps; it is not compared with a baseline older
+// than 2.26.0 (CHANGED_IN). tools/probe-hist-order.mjs replays that check.
 // Deliberate change (v1.10.0, for Egatari Studio's checker, which requires ≥ 26.6 px HTML text): m-predict's −1 / +1 buttons
 // and count field went from 26 to 27 px text. Against a baseline older than v1.10.0, its controls (.pd-ctl, the presenter's
 // input, not part of the figure) are hidden in both builds (MASKED_IN); everything else must still be pixel-identical.
@@ -38,7 +41,7 @@ const shotsRoot = path.resolve(process.argv[2] || fs.mkdtempSync(path.join(os.tm
 const S = await studio();
 const b = await S.browser.launch(LAUNCH);
 let fail = 0, n = 0;
-const CHANGED_IN = { 'map-japan': '2.11.0', 'map-world': '2.11.0' };
+const CHANGED_IN = { 'map-japan': '2.11.0', 'map-world': '2.11.0', hist: '2.26.0' };
 const MASKED_IN = { predict: { since: '1.10.0', css: 'm-predict .pd-ctl{visibility:hidden!important}' } };
 const older = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] < y[i]; return false; };
 const ALL_CHANGED_IN = '2.2.0';
@@ -56,7 +59,7 @@ if (older(base.slice(1), ALL_CHANGED_IN)) {
   process.exit(fail ? 1 : 0);
 }
 for (const name of USERS) {
-  if (CHANGED_IN[name] && older(base.slice(1), CHANGED_IN[name])) { console.log(`-- ${name}: changed on purpose in v${CHANGED_IN[name]} (owner's decision), not compared with ${base}`); continue; }
+  if (CHANGED_IN[name] && older(base.slice(1), CHANGED_IN[name])) { console.log(`-- ${name}: changed on purpose in v${CHANGED_IN[name]} (see the notes at the top), not compared with ${base}`); continue; }
   let oldJs, demo;
   try { oldJs = git('show', `${base}:components/${name}/index.js`); demo = git('show', `${base}:components/${name}/demo.html`); }
   catch { console.log(`-- ${name}: not in ${base} (new component, nothing to compare)`); continue; }

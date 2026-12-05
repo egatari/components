@@ -2,6 +2,10 @@
 
 The part's own versions (Egatari spec §6.1). Releases of the whole library are in the repository's CHANGELOG.md.
 
+## 2.0.8 (components 2.26.0)
+
+- The bars sit on whole pixels (x, width, top and bottom rounded; they move by at most half a pixel). With fractional edges, Chrome drew a bar's edge differently once other steps had been shown (DOM identical), and Studio's call-order check (C-renderorder) failed on slow macOS CI on parts-showcase's histogram (handoff #146; 364 px before, 0 on the bars after, by `tools/probe-hist-order.mjs`).
+
 ## 2.0.7 (components 2.14.0)
 
 - Requires base 1.3.0 (sub- and superscripts in `mtext` at 0.7 of the text, at least 17 px).
