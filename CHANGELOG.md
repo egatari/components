@@ -4,15 +4,25 @@ Versions follow [README.md § Releases and versions](README.md#releases-and-vers
 
 ## Unreleased
 
+### Later (candidates, not in this release)
+
+- `m-compare` `by="row"`; an "outside every set" region for `m-venn`; planned-vs-actual bars for `m-timeline`
+- `m-fieldmap`: a short leader line from a number that was moved up or down to its box (with two or three boxes on one row a number can sit beside another row)
+
+## 2.25.1 - 2026-12-05
+
+Fixes to the two parts added in 2.25.0, found while building the e-Tax guide.
+
 ### Changed
 
 - **`m-fieldmap` 2.0.1**: the numbers sit outside the images, at their boxes' height, instead of on the box corners, where they hid the figures in the fields. Numbers that would touch are spread apart vertically.
 - **`m-focus` 2.0.1**: while the overview is hidden (step 0), the picture is centred instead of leaving the right column empty.
 - `m-fieldmap`, `m-focus` and `m-callout`: README.en.md is shorter (the English free pack with the tools set).
 
-### Later (candidates, not in this release)
+### For Studio
 
-- `m-compare` `by="row"`; an "outside every set" region for `m-venn`; planned-vs-actual bars for `m-timeline`
+- The English free pack with the tools set leaves out the guides of 6 standard parts (v2.25.0: 9). The other sets (math 10, stats 5, science 3) are as in 2.25.0; their size comes from those sets, not from these parts.
+- `m-callout` stays 2.2.0: only its README.en.md changed (listed under changed without a version bump).
 
 ## 2.25.0 - 2026-12-04
 

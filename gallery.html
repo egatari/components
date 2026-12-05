@@ -6,14 +6,14 @@
 <title>パーツの一覧（サンプル）</title>
 <!-- tools/gallery.mjs が各パーツの demo.html と README.md から作る。手で直さない。数値・会社はすべて架空か公の事実 -->
 <style>
-/* m-timeline */
-.vcap{font-size:27px;line-height:1.3;margin:0 0 6px;color:var(--muted)}
 /* m-compare */
 .vlabel{font-size:27px;color:var(--muted);margin:0 0 6px}
 /* m-cycle */
 .vcap{font-size:27px;line-height:1.3;margin:0 0 6px;color:var(--muted)}
 /* m-fishbone */
 .vcap{font-size:27px;color:var(--muted);text-align:center;margin-bottom:6px}
+/* m-timeline */
+.vcap{font-size:27px;line-height:1.3;margin:0 0 6px;color:var(--muted)}
 /* m-timer */
 /* 1 枚目は Studio の部品の一覧の見本の絵（本文の枠で撮る）にもなる。時計の 0 が枠の左端に付いて切れて見えないよう、少し内側に置く */
 .slide:first-of-type .body{padding:0 10px}
@@ -64,12 +64,12 @@ document.addEventListener("DOMContentLoaded", function(){
   <h2>パーツの一覧（63 個、269 枚）</h2>
   <div class="body">
     <p>パーツごとに、説明の 1 枚とサンプルのスライドが続く。→ でステップを進める。</p>
-    <p>m-fieldmap（新しい）　m-focus（新しい）　m-callout（変わった）　m-ci（変わった）　m-menu（変わった）　m-timeline（変わった）　m-balance　m-bars　m-boxplot　m-cards　m-checklist　m-classify2d　m-code　m-codetree　m-collect　m-compare　m-construct　m-contour　m-contrast　m-ctable　m-curves　m-cycle　m-diverge　m-fishbone　m-flow　m-folds　m-gendai　m-heatmap　m-hissan　m-hist　m-kakijun　m-kanbun　m-keyboard　m-kobun　m-kpi　m-map-japan　m-map-world　m-mapping　m-market　m-matrix　m-network　m-nnet　m-numberline　m-numeric　m-orbit　m-order　m-particles　m-pie　m-predict　m-quad　m-sampling　m-scatter　m-score　m-scroll　m-seq　m-sweep　m-syntax　m-tape　m-timer　m-trace　m-tree　m-vector　m-venn</p>
+    <p>m-fieldmap（変わった）　m-focus（変わった）　m-balance　m-bars　m-boxplot　m-callout　m-cards　m-checklist　m-ci　m-classify2d　m-code　m-codetree　m-collect　m-compare　m-construct　m-contour　m-contrast　m-ctable　m-curves　m-cycle　m-diverge　m-fishbone　m-flow　m-folds　m-gendai　m-heatmap　m-hissan　m-hist　m-kakijun　m-kanbun　m-keyboard　m-kobun　m-kpi　m-map-japan　m-map-world　m-mapping　m-market　m-matrix　m-menu　m-network　m-nnet　m-numberline　m-numeric　m-orbit　m-order　m-particles　m-pie　m-predict　m-quad　m-sampling　m-scatter　m-score　m-scroll　m-seq　m-sweep　m-syntax　m-tape　m-timeline　m-timer　m-trace　m-tree　m-vector　m-venn</p>
   </div>
 </section>
 
 <section class="slide">
-  <h2>m-fieldmap（新しい、v2.25.0）</h2>
+  <h2>m-fieldmap（変わった、v2.25.1）</h2>
   <div class="body">
     <p>書類（源泉徴収票など）の欄と入力の画面の欄を、番号の付いた枠と線で 1 組ずつ結ぶ（手続きの手引き・操作の説明）</p>
     <ul>
@@ -105,7 +105,7 @@ document.addEventListener("DOMContentLoaded", function(){
 </section>
 
 <section class="slide">
-  <h2>m-focus（新しい、v2.25.0）</h2>
+  <h2>m-focus（変わった、v2.25.1）</h2>
   <div class="body">
     <p>画面の写しや大きな図の一部へ、ステップごとに寄る。最初は全体、寄っている間は右に全体の小さな図と今の場所。下の帯に場所の名前</p>
     <ul>
@@ -125,303 +125,6 @@ document.addEventListener("DOMContentLoaded", function(){
     </m-focus>
   </div>
   <div class="concl"><span>→ 全体から 1 か所ずつ寄る。右下の小さな図が今の場所</span></div>
-</section>
-
-<section class="slide">
-  <h2>m-callout（変わった、v2.25.0）</h2>
-  <div class="body">
-    <p>画面の画像に番号の丸を置き、引き出し線で横の説明につなぐ。ステップごとに 1 つずつ（研修・手引き・操作の説明）</p>
-    <ul>
-      <li>伝えたいこと：手順・工程</li>
-      <li>見せ方：1 種類</li>
-      <li>内容の分野：標準パーツ　サンプルのスライド：3 枚</li>
-    </ul>
-  </div>
-</section>
-
-<section id="g-callout-1" class="slide">
-  <h2>電子申請で住所変更を届け出る（架空の画面）</h2>
-  <div class="body">
-    <m-callout style="height:440px">
-      <img src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%221280%22 height=%22800%22 viewBox=%220 0 1280 800%22 font-family=%22sans-serif%22%3E%3Crect width=%221280%22 height=%22800%22 fill=%22%23f4f6f9%22/%3E%3Crect width=%221280%22 height=%2272%22 fill=%22%232b4c7e%22/%3E%3Ctext x=%2232%22 y=%2247%22 font-size=%2230%22 fill=%22%23fff%22%3EA %E5%B8%82 %E9%9B%BB%E5%AD%90%E7%94%B3%E8%AB%8B%EF%BC%88%E6%9E%B6%E7%A9%BA%EF%BC%89%3C/text%3E%3Crect x=%221110%22 y=%2218%22 width=%22140%22 height=%2236%22 rx=%226%22 fill=%22%23fff%22 opacity=%22.2%22/%3E%3Ctext x=%221180%22 y=%2244%22 font-size=%2222%22 fill=%22%23fff%22 text-anchor=%22middle%22%3E%E3%83%AD%E3%82%B0%E3%82%A2%E3%82%A6%E3%83%88%3C/text%3E%3Crect x=%220%22 y=%2272%22 width=%22260%22 height=%22728%22 fill=%22%23e3e8ef%22/%3E%3Cg font-size=%2224%22 fill=%22%23333%22%3E%3Ctext x=%2232%22 y=%22130%22%3E%E3%81%8A%E7%9F%A5%E3%82%89%E3%81%9B%3C/text%3E%3Crect x=%2216%22 y=%22160%22 width=%22228%22 height=%2248%22 rx=%226%22 fill=%22%23c9d6e8%22/%3E%3Ctext x=%2232%22 y=%22193%22%3E%E7%94%B3%E8%AB%8B%E3%81%99%E3%82%8B%3C/text%3E%3Ctext x=%2232%22 y=%22256%22%3E%E7%94%B3%E8%AB%8B%E3%81%AE%E7%8A%B6%E6%B3%81%3C/text%3E%3Ctext x=%2232%22 y=%22316%22%3E%E3%82%88%E3%81%8F%E3%81%82%E3%82%8B%E8%B3%AA%E5%95%8F%3C/text%3E%3C/g%3E%3Ctext x=%22310%22 y=%22140%22 font-size=%2234%22 fill=%22%23222%22%3E%E4%BD%8F%E6%89%80%E5%A4%89%E6%9B%B4%E3%81%AE%E5%B1%8A%E3%81%91%E5%87%BA%3C/text%3E%3Cg font-size=%2224%22 fill=%22%23444%22%3E%3Ctext x=%22310%22 y=%22210%22%3E%E5%B1%8A%E3%81%91%E5%87%BA%E3%81%AE%E7%A8%AE%E9%A1%9E%3C/text%3E%3Crect x=%22310%22 y=%22225%22 width=%22560%22 height=%2252%22 rx=%226%22 fill=%22%23fff%22 stroke=%22%239aa5b5%22/%3E%3Ctext x=%22326%22 y=%22260%22 fill=%22%23222%22%3E%E8%BB%A2%E5%85%A5%EF%BC%88%E5%B8%82%E3%81%AE%E5%A4%96%E3%81%8B%E3%82%89%EF%BC%89%3C/text%3E%3Cpath d=%22M840 245l12 12 12-12%22 fill=%22none%22 stroke=%22%23555%22 stroke-width=%223%22/%3E%3Ctext x=%22310%22 y=%22330%22%3E%E6%B0%8F%E5%90%8D%3C/text%3E%3Crect x=%22310%22 y=%22345%22 width=%22560%22 height=%2252%22 rx=%226%22 fill=%22%23fff%22 stroke=%22%239aa5b5%22/%3E%3Ctext x=%22326%22 y=%22380%22 fill=%22%23999%22%3E%EF%BC%88%E5%85%A5%E5%8A%9B%E4%BE%8B%EF%BC%89A %E3%81%95%E3%82%93%3C/text%3E%3Ctext x=%22310%22 y=%22450%22%3E%E6%96%B0%E3%81%97%E3%81%84%E4%BD%8F%E6%89%80%3C/text%3E%3Crect x=%22310%22 y=%22465%22 width=%22760%22 height=%2252%22 rx=%226%22 fill=%22%23fff%22 stroke=%22%239aa5b5%22/%3E%3Ctext x=%22326%22 y=%22500%22 fill=%22%23999%22%3E%EF%BC%88%E5%85%A5%E5%8A%9B%E4%BE%8B%EF%BC%89A %E5%B8%82 1 %E4%B8%81%E7%9B%AE 1-1%3C/text%3E%3Ctext x=%22310%22 y=%22570%22%3E%E6%B7%BB%E4%BB%98%E3%81%99%E3%82%8B%E6%9B%B8%E9%A1%9E%3C/text%3E%3Crect x=%22310%22 y=%22585%22 width=%22220%22 height=%2252%22 rx=%226%22 fill=%22%23fff%22 stroke=%22%232b4c7e%22 stroke-width=%222%22/%3E%3Ctext x=%22420%22 y=%22620%22 text-anchor=%22middle%22 fill=%22%232b4c7e%22%3E%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E3%82%92%E9%81%B8%E3%81%B6%3C/text%3E%3C/g%3E%3Crect x=%221010%22 y=%22700%22 width=%22220%22 height=%2264%22 rx=%228%22 fill=%22%232b4c7e%22/%3E%3Ctext x=%221120%22 y=%22742%22 font-size=%2228%22 fill=%22%23fff%22 text-anchor=%22middle%22%3E%E9%80%81%E3%82%8B%3C/text%3E%3C/svg%3E" alt="A 市の電子申請の、住所変更の届け出の画面（架空）" width="1280" height="800">
-      <script type="application/json">{
-        "callouts": [
-          {"x": 0.205, "y": 0.23, "text": "左の「申請する」を選ぶ", "box": [0.013, 0.2, 0.178, 0.06]},
-          {"x": 0.66, "y": 0.315, "text": "届け出の種類を選ぶ"},
-          {"x": 0.83, "y": 0.61, "text": "新しい住所を\n建物の名前まで書く"},
-          {"x": 0.435, "y": 0.765, "text": "転出証明書の写真を\n添付する", "box": [0.242, 0.731, 0.172, 0.065]},
-          {"x": 0.962, "y": 0.915, "text": "「送る」を押す"}
-        ]
-      }</script>
-    </m-callout>
-  </div>
-  <div class="concl"><span>→ 5 つの手順で届け出が終わる</span></div>
-</section>
-
-<section id="g-callout-2" class="slide noconcl">
-  <h2>説明を両側に置く（side="both"）</h2>
-  <div class="body">
-    <m-callout side="both" label-width="0.24" per-step="0" style="height:470px">
-      <img src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%221280%22 height=%22800%22 viewBox=%220 0 1280 800%22 font-family=%22sans-serif%22%3E%3Crect width=%221280%22 height=%22800%22 fill=%22%23f4f6f9%22/%3E%3Crect width=%221280%22 height=%2272%22 fill=%22%232b4c7e%22/%3E%3Ctext x=%2232%22 y=%2247%22 font-size=%2230%22 fill=%22%23fff%22%3EA %E5%B8%82 %E9%9B%BB%E5%AD%90%E7%94%B3%E8%AB%8B%EF%BC%88%E6%9E%B6%E7%A9%BA%EF%BC%89%3C/text%3E%3Crect x=%221110%22 y=%2218%22 width=%22140%22 height=%2236%22 rx=%226%22 fill=%22%23fff%22 opacity=%22.2%22/%3E%3Ctext x=%221180%22 y=%2244%22 font-size=%2222%22 fill=%22%23fff%22 text-anchor=%22middle%22%3E%E3%83%AD%E3%82%B0%E3%82%A2%E3%82%A6%E3%83%88%3C/text%3E%3Crect x=%220%22 y=%2272%22 width=%22260%22 height=%22728%22 fill=%22%23e3e8ef%22/%3E%3Cg font-size=%2224%22 fill=%22%23333%22%3E%3Ctext x=%2232%22 y=%22130%22%3E%E3%81%8A%E7%9F%A5%E3%82%89%E3%81%9B%3C/text%3E%3Crect x=%2216%22 y=%22160%22 width=%22228%22 height=%2248%22 rx=%226%22 fill=%22%23c9d6e8%22/%3E%3Ctext x=%2232%22 y=%22193%22%3E%E7%94%B3%E8%AB%8B%E3%81%99%E3%82%8B%3C/text%3E%3Ctext x=%2232%22 y=%22256%22%3E%E7%94%B3%E8%AB%8B%E3%81%AE%E7%8A%B6%E6%B3%81%3C/text%3E%3Ctext x=%2232%22 y=%22316%22%3E%E3%82%88%E3%81%8F%E3%81%82%E3%82%8B%E8%B3%AA%E5%95%8F%3C/text%3E%3C/g%3E%3Ctext x=%22310%22 y=%22140%22 font-size=%2234%22 fill=%22%23222%22%3E%E4%BD%8F%E6%89%80%E5%A4%89%E6%9B%B4%E3%81%AE%E5%B1%8A%E3%81%91%E5%87%BA%3C/text%3E%3Cg font-size=%2224%22 fill=%22%23444%22%3E%3Ctext x=%22310%22 y=%22210%22%3E%E5%B1%8A%E3%81%91%E5%87%BA%E3%81%AE%E7%A8%AE%E9%A1%9E%3C/text%3E%3Crect x=%22310%22 y=%22225%22 width=%22560%22 height=%2252%22 rx=%226%22 fill=%22%23fff%22 stroke=%22%239aa5b5%22/%3E%3Ctext x=%22326%22 y=%22260%22 fill=%22%23222%22%3E%E8%BB%A2%E5%85%A5%EF%BC%88%E5%B8%82%E3%81%AE%E5%A4%96%E3%81%8B%E3%82%89%EF%BC%89%3C/text%3E%3Cpath d=%22M840 245l12 12 12-12%22 fill=%22none%22 stroke=%22%23555%22 stroke-width=%223%22/%3E%3Ctext x=%22310%22 y=%22330%22%3E%E6%B0%8F%E5%90%8D%3C/text%3E%3Crect x=%22310%22 y=%22345%22 width=%22560%22 height=%2252%22 rx=%226%22 fill=%22%23fff%22 stroke=%22%239aa5b5%22/%3E%3Ctext x=%22326%22 y=%22380%22 fill=%22%23999%22%3E%EF%BC%88%E5%85%A5%E5%8A%9B%E4%BE%8B%EF%BC%89A %E3%81%95%E3%82%93%3C/text%3E%3Ctext x=%22310%22 y=%22450%22%3E%E6%96%B0%E3%81%97%E3%81%84%E4%BD%8F%E6%89%80%3C/text%3E%3Crect x=%22310%22 y=%22465%22 width=%22760%22 height=%2252%22 rx=%226%22 fill=%22%23fff%22 stroke=%22%239aa5b5%22/%3E%3Ctext x=%22326%22 y=%22500%22 fill=%22%23999%22%3E%EF%BC%88%E5%85%A5%E5%8A%9B%E4%BE%8B%EF%BC%89A %E5%B8%82 1 %E4%B8%81%E7%9B%AE 1-1%3C/text%3E%3Ctext x=%22310%22 y=%22570%22%3E%E6%B7%BB%E4%BB%98%E3%81%99%E3%82%8B%E6%9B%B8%E9%A1%9E%3C/text%3E%3Crect x=%22310%22 y=%22585%22 width=%22220%22 height=%2252%22 rx=%226%22 fill=%22%23fff%22 stroke=%22%232b4c7e%22 stroke-width=%222%22/%3E%3Ctext x=%22420%22 y=%22620%22 text-anchor=%22middle%22 fill=%22%232b4c7e%22%3E%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E3%82%92%E9%81%B8%E3%81%B6%3C/text%3E%3C/g%3E%3Crect x=%221010%22 y=%22700%22 width=%22220%22 height=%2264%22 rx=%228%22 fill=%22%232b4c7e%22/%3E%3Ctext x=%221120%22 y=%22742%22 font-size=%2228%22 fill=%22%23fff%22 text-anchor=%22middle%22%3E%E9%80%81%E3%82%8B%3C/text%3E%3C/svg%3E" alt="A 市の電子申請の画面（架空）" width="1280" height="800">
-      <script type="application/json">{
-        "callouts": [
-          {"x": 0.10, "y": 0.23, "text": "メニュー"},
-          {"x": 0.30, "y": 0.42, "text": "入力の欄"},
-          {"x": 0.92, "y": 0.05, "text": "終わったら\nログアウト"},
-          {"x": 0.875, "y": 0.915, "text": "送る"}
-        ]
-      }</script>
-    </m-callout>
-  </div>
-</section>
-
-<section id="g-callout-3" class="slide">
-  <h2>スマートフォンの操作（架空のアプリ）</h2>
-  <div class="body">
-    <m-callout device="phone" label-width="0.3" style="height:440px">
-      <img src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22750%22 height=%221500%22 viewBox=%220 0 750 1500%22 font-family=%22sans-serif%22%3E%3Crect width=%22750%22 height=%221500%22 fill=%22%23f4f6f9%22/%3E%3Crect width=%22750%22 height=%22150%22 fill=%22%232b4c7e%22/%3E%3Ctext x=%2240%22 y=%22105%22 font-size=%2244%22 fill=%22%23fff%22%3EA %E5%B8%82%E3%82%A2%E3%83%97%E3%83%AA%EF%BC%88%E6%9E%B6%E7%A9%BA%EF%BC%89%3C/text%3E%3Ctext x=%2240%22 y=%22240%22 font-size=%2236%22 fill=%22%23222%22%3E%E3%81%8A%E7%9F%A5%E3%82%89%E3%81%9B%3C/text%3E%3Crect x=%2230%22 y=%22280%22 width=%22690%22 height=%22128%22 rx=%2214%22 fill=%22%23fff%22 stroke=%22%23c9d0db%22 stroke-width=%222%22/%3E%3Ctext x=%2260%22 y=%22356%22 font-size=%2232%22 fill=%22%23222%22%3E%E3%81%94%E3%81%BF%E3%81%AE%E5%8F%8E%E9%9B%86%E6%97%A5%E3%81%8C%E5%A4%89%E3%82%8F%E3%82%8A%E3%81%BE%E3%81%99%3C/text%3E%3Crect x=%2230%22 y=%22430%22 width=%22690%22 height=%22128%22 rx=%2214%22 fill=%22%23fff%22 stroke=%22%23c9d0db%22 stroke-width=%222%22/%3E%3Ctext x=%2260%22 y=%22506%22 font-size=%2232%22 fill=%22%23222%22%3E%E5%9B%B3%E6%9B%B8%E9%A4%A8%E3%81%AE%E4%BC%91%E9%A4%A8%E6%97%A5%3C/text%3E%3Crect x=%2230%22 y=%22580%22 width=%22690%22 height=%22128%22 rx=%2214%22 fill=%22%23fff%22 stroke=%22%23c9d0db%22 stroke-width=%222%22/%3E%3Ctext x=%2260%22 y=%22656%22 font-size=%2232%22 fill=%22%23222%22%3E%E5%81%A5%E8%A8%BA%E3%81%AE%E4%BA%88%E7%B4%84%E3%81%8C%E5%A7%8B%E3%81%BE%E3%82%8A%E3%81%BE%E3%81%97%E3%81%9F%3C/text%3E%3Crect x=%2230%22 y=%22730%22 width=%22690%22 height=%22128%22 rx=%2214%22 fill=%22%23fff%22 stroke=%22%23c9d0db%22 stroke-width=%222%22/%3E%3Ctext x=%2260%22 y=%22806%22 font-size=%2232%22 fill=%22%23222%22%3E%E9%81%93%E8%B7%AF%E3%81%AE%E5%B7%A5%E4%BA%8B%E3%81%AE%E3%81%8A%E7%9F%A5%E3%82%89%E3%81%9B%3C/text%3E%3Crect x=%2260%22 y=%221300%22 width=%22630%22 height=%22110%22 rx=%2255%22 fill=%22%232b4c7e%22/%3E%3Ctext x=%22375%22 y=%221370%22 font-size=%2240%22 fill=%22%23fff%22 text-anchor=%22middle%22%3E%E7%94%B3%E8%AB%8B%E3%82%92%E5%A7%8B%E3%82%81%E3%82%8B%3C/text%3E%3C/svg%3E" alt="A 市のアプリのお知らせの画面（架空）" width="750" height="1500">
-      <script type="application/json">{"callouts": [{"x": 0.5, "y": 0.62, "text": "上へスワイプして\n続きを見る", "gesture": "swipe-up"}, {"x": 0.85, "y": 0.433, "text": "長押しで\n保存する", "gesture": "long-press"}, {"x": 0.5, "y": 0.903, "text": "「申請を始める」を\nタップ", "gesture": "tap"}]}</script>
-    </m-callout>
-  </div>
-  <div class="concl"><span>→ 指の動きは輪（タップ・長押し）と矢印（スワイプ）で示す</span></div>
-</section>
-
-<section class="slide">
-  <h2>m-ci（変わった、v2.25.0）</h2>
-  <div class="body">
-    <p>正規標本の区間を重ね、母平均を含む割合で信頼水準を説明する</p>
-    <ul>
-      <li>伝えたいこと：仕組みをモデルで見る・ばらつき</li>
-      <li>見せ方：1 種類</li>
-      <li>内容の分野：数理・統計　サンプルのスライド：1 枚</li>
-    </ul>
-  </div>
-</section>
-
-<section id="g-ci-1" class="slide">
-  <h2>95 % の区間を繰り返す（シミュレーション）</h2>
-  <div class="body"><m-ci style="height:440px"><script type="application/json">{"mu":50,"sigma":10,"n":25,"reps":40,"level":0.95,"seed":2}</script></m-ci></div>
-  <div class="concl"><span>架空の標本。95 % は繰り返した区間が μ を含む割合</span></div>
-</section>
-
-<section class="slide">
-  <h2>m-menu（変わった、v2.25.0）</h2>
-  <div class="body">
-    <p style="margin:0 0 10px;line-height:1.3"><span style="display:inline-block;font-size:27px;font-weight:700;color:var(--fg);border:2px dashed var(--accent2);border-radius:8px;padding:0 12px">操作できる / Interactive</span></p>
-    <p style="border:3px dashed var(--accent2);border-radius:10px;padding:10px 16px">スライドへのリンクのカードを格子か 1 列に並べる（目次・単元の選び方・困ったとき（症状の札から対処のスライドへ））。カードは &lt;a href="#&lt;スライドの id&gt;"&gt;、行ったスライドに「見た」の印（学習者が押して操作できる）</p>
-    <ul>
-      <li>伝えたいこと：目次・手順・工程</li>
-      <li>見せ方：1 種類</li>
-      <li>内容の分野：標準パーツ　サンプルのスライド：8 枚</li>
-    </ul>
-  </div>
-</section>
-
-<section class="slide noconcl" id="s-menu01">
-  <h2>今日の内容</h2>
-  <div class="body">
-    <p class="ia-badge" style="margin:0 0 10px;line-height:1.3"><span style="display:inline-block;font-size:27px;font-weight:700;color:var(--fg);border:2px dashed var(--accent2);border-radius:8px;padding:0 12px">操作できる</span></p>
-    <m-menu per-step="2" aria-label="今日の内容">
-      <a href="#s-part01" data-icon="1" data-sub="何を確かめたいか">問い</a>
-      <a href="#s-part02" data-icon="2" data-sub="集め方と人数">方法</a>
-      <a href="#s-part03" data-icon="3" data-sub="図と数字">結果</a>
-      <a href="#s-part03:2" data-icon="4" data-sub="結果の 2 段目から">効果の大きさ</a>
-    </m-menu>
-  </div>
-</section>
-
-<section class="slide" id="s-part01">
-  <h2>問い</h2>
-  <div class="body">
-    <ul>
-      <li>短い復習は、次の週の小テストの点を上げるか</li>
-      <li>上がるなら、どのくらいか</li>
-    </ul>
-    <p><a href="#s-menu01">目次へ</a></p>
-  </div>
-  <div class="concl"><span>確かめたいのは、効果の有無と大きさ</span></div>
-</section>
-
-<section class="slide" id="s-part02">
-  <h2>方法</h2>
-  <div class="body">
-    <ul>
-      <li>2 つの組（各 30 人）で、片方だけ毎回 5 分の復習</li>
-      <li>4 週の小テストの平均を比べる</li>
-    </ul>
-  </div>
-  <div class="concl"><span>違いは復習の有無だけにそろえる</span></div>
-</section>
-
-<section class="slide" id="s-part03">
-  <h2>結果</h2>
-  <div class="body">
-    <ul>
-      <li>復習した組の平均は 72 点、しなかった組は 66 点</li>
-      <li>差は 6 点（数字は見本のための架空のもの）</li>
-    </ul>
-  </div>
-  <div class="concl"><span>短い復習でも、点に差が出た</span></div>
-</section>
-
-<section class="slide noconcl" id="s-trouble">
-  <h2>困ったとき（架空の申請の画面）</h2>
-  <div class="body">
-    <m-menu layout="list" aria-label="困ったとき">
-      <a href="#s-fix01" data-icon="!" data-msg="カードを読み取れませんでした">カードが読み取れない</a>
-      <a href="#s-fix02" data-icon="!" data-msg="パスワードが違います（残り 2 回）">パスワードが違うと出る</a>
-      <a href="#s-fix03" data-icon="?" data-sub="画面が進まないとき">送信の後に何も出ない</a>
-    </m-menu>
-  </div>
-</section>
-
-<section class="slide noconcl" id="s-fix01">
-  <h2>カードが読み取れない</h2>
-  <div class="body">
-    <ul>
-      <li>カードを読み取り機の上に、動かさずに置き直す</li>
-      <li>スマートフォンなら、ケースから出して背面の中央に当てる</li>
-    </ul>
-    <p><a href="#s-trouble">困ったときの一覧へ</a></p>
-  </div>
-</section>
-
-<section class="slide noconcl" id="s-fix02">
-  <h2>パスワードが違うと出る</h2>
-  <div class="body">
-    <ul>
-      <li>大文字と小文字、入力の言語（全角・半角）を確かめる</li>
-      <li>決まった回数を間違えると使えなくなる。残りが少なければ、窓口で確かめる</li>
-    </ul>
-    <p><a href="#s-trouble">困ったときの一覧へ</a></p>
-  </div>
-</section>
-
-<section class="slide noconcl" id="s-fix03">
-  <h2>送信の後に何も出ない</h2>
-  <div class="body">
-    <ul>
-      <li>送信のボタンを続けて押さない（二重に送られることがある）</li>
-      <li>数分待っても変わらなければ、受け付けの一覧で届いたかを確かめる</li>
-    </ul>
-    <p><a href="#s-trouble">困ったときの一覧へ</a></p>
-  </div>
-</section>
-
-<section class="slide">
-  <h2>m-timeline（変わった、v2.25.0）</h2>
-  <div class="body">
-    <p>年表。出来事を時間の軸の上に 1 つずつ出す。期間は軸に沿って長さのとおりに描き、重なれば段を分ける。end は含まない（"1912" は 1912 年の初め）</p>
-    <ul>
-      <li>伝えたいこと：年表・予定</li>
-      <li>見せ方：fade・draw・grow</li>
-      <li>内容の分野：標準パーツ　サンプルのスライド：5 枚</li>
-    </ul>
-  </div>
-</section>
-
-<section id="g-timeline-1" class="slide">
-  <h2>明治のおもな出来事</h2>
-  <div class="body">
-    <m-timeline style="height:430px">
-      <script type="application/json">{
-        "nodes": [
-          {"label": "明治維新", "when": "1868", "whenLabel": "明治元年", "note": "五箇条の御誓文"},
-          {"label": "廃藩置県", "when": "1871"},
-          {"label": "鉄道の開業", "when": "1872", "note": "新橋〜横浜"},
-          {"label": "西南戦争", "when": "1877"},
-          {"label": "憲法の発布", "when": "1889", "tone": "emph"},
-          {"label": "日清戦争", "when": "1894"},
-          {"label": "日露戦争", "when": "1904"}
-        ]
-      }</script>
-    </m-timeline>
-  </div>
-  <div class="concl"><span>→ 約 20 年で憲法をもつ国になった</span></div>
-</section>
-
-<section id="g-timeline-2" class="slide">
-  <h2>明治・大正の作家の生涯</h2>
-  <div class="body">
-    <m-timeline style="height:430px">
-      <script type="application/json">{
-        "nodes": [
-          {"label": "明治", "when": "1868", "end": "1912", "lane": "時代", "tone": "muted"},
-          {"label": "大正", "when": "1912", "end": "1926", "lane": "時代", "tone": "muted"},
-          {"label": "森鷗外", "when": "1862", "end": "1922", "lane": "作家"},
-          {"label": "夏目漱石", "when": "1867", "end": "1916", "lane": "作家"},
-          {"label": "正岡子規", "when": "1867", "end": "1902", "lane": "作家"},
-          {"label": "樋口一葉\n24 歳で没", "when": "1872", "end": "1896", "lane": "作家", "tone": "emph"},
-          {"label": "芥川龍之介", "when": "1892", "end": "1927", "lane": "作家"},
-          {"label": "宮沢賢治", "when": "1896", "end": "1933", "lane": "作家"}
-        ]
-      }</script>
-    </m-timeline>
-  </div>
-  <div class="concl"><span>→ 重なる生涯は段を分けて積む。漱石と子規は同じ年の生まれ</span></div>
-</section>
-
-<section id="g-timeline-3" class="slide">
-  <h2>アプリ開発の工程表（架空）</h2>
-  <div class="body">
-    <m-timeline unit="week" today="2026-11-02" style="height:400px">
-      <script type="application/json">{
-        "nodes": [
-          {"id": "req", "label": "要件定義", "when": "2026-10-05", "end": "2026-10-17", "lane": "設計", "progress": 100},
-          {"id": "ui", "label": "画面設計", "when": "2026-10-17", "end": "2026-11-07", "lane": "設計", "progress": 70, "after": ["req"]},
-          {"id": "dev", "label": "実装", "when": "2026-11-07", "end": "2026-12-05", "lane": "開発", "progress": 10, "after": ["ui"]},
-          {"id": "test", "label": "試験", "when": "2026-12-05", "end": "2026-12-19", "lane": "開発", "after": ["dev"]},
-          {"id": "rel", "label": "公開", "when": "2026-12-21", "lane": "開発", "tone": "emph", "after": ["test"]}
-        ]
-      }</script>
-    </m-timeline>
-  </div>
-  <div class="concl"><span>→ 矢印は「前の作業が終わってから」。画面設計の遅れは実装に響く</span></div>
-</section>
-
-<section id="g-timeline-4" class="slide">
-  <h2>見せ方の種類（variant）</h2>
-  <div class="body">
-    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 36px">
-      <div><p class="vcap">現れてから線（fade、既定）</p>
-        <m-timeline variant="fade" style="height:330px">
-          <script type="application/json">{"nodes": [{"label": "明治維新", "when": "1868"}, {"label": "明治", "when": "1868", "end": "1912"}, {"label": "憲法の発布", "when": "1889"}]}</script>
-        </m-timeline></div>
-      <div><p class="vcap">線を引いてから（draw）</p>
-        <m-timeline variant="draw" style="height:330px">
-          <script type="application/json">{"nodes": [{"label": "明治維新", "when": "1868"}, {"label": "明治", "when": "1868", "end": "1912"}, {"label": "憲法の発布", "when": "1889"}]}</script>
-        </m-timeline></div>
-      <div><p class="vcap">軸の側から大きくなる（grow）</p>
-        <m-timeline variant="grow" style="height:330px">
-          <script type="application/json">{"nodes": [{"label": "明治維新", "when": "1868"}, {"label": "明治", "when": "1868", "end": "1912"}, {"label": "憲法の発布", "when": "1889"}]}</script>
-        </m-timeline></div>
-    </div>
-  </div>
-  <div class="concl"><span>→ 書かなければ最初の見せ方（fade）になる</span></div>
-</section>
-
-<section id="g-timeline-5" class="slide">
-  <h2>研修の 1 日の流れ（架空）</h2>
-  <div class="body">
-    <m-timeline today="11:10" style="height:430px">
-      <script type="application/json">{
-        "nodes": [
-          {"label": "受付", "when": "9:00", "end": "9:30", "lane": "全体"},
-          {"label": "講義", "when": "9:30", "end": "10:30", "lane": "全体"},
-          {"label": "演習 1", "when": "10:45", "end": "12:00", "lane": "全体", "tone": "emph"},
-          {"label": "昼休み", "when": "12:00", "end": "13:00", "lane": "全体", "tone": "muted"},
-          {"label": "演習 2", "when": "13:00", "end": "14:30", "lane": "全体"},
-          {"label": "発表", "when": "14:45", "end": "15:45", "lane": "全体"},
-          {"label": "アンケート", "when": "15:45", "lane": "全体"},
-          {"label": "会場の準備", "when": "8:30", "end": "9:00", "lane": "講師"},
-          {"label": "演習の見回り", "when": "10:45", "end": "12:00", "lane": "講師"},
-          {"label": "個別の相談", "when": "12:15", "end": "12:45", "lane": "講師"},
-          {"label": "講評", "when": "15:30", "lane": "講師", "tone": "emph"}
-        ]
-      }</script>
-    </m-timeline>
-  </div>
-  <div class="concl"><span>→ 時刻は "9:30" のように書く。今は演習 1 の途中</span></div>
 </section>
 
 <section class="slide">
@@ -637,6 +340,65 @@ document.addEventListener("DOMContentLoaded", function(){
 </section>
 
 <section class="slide">
+  <h2>m-callout</h2>
+  <div class="body">
+    <p>画面の画像に番号の丸を置き、引き出し線で横の説明につなぐ。ステップごとに 1 つずつ（研修・手引き・操作の説明）</p>
+    <ul>
+      <li>伝えたいこと：手順・工程</li>
+      <li>見せ方：1 種類</li>
+      <li>内容の分野：標準パーツ　サンプルのスライド：3 枚</li>
+    </ul>
+  </div>
+</section>
+
+<section id="g-callout-1" class="slide">
+  <h2>電子申請で住所変更を届け出る（架空の画面）</h2>
+  <div class="body">
+    <m-callout style="height:440px">
+      <img src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%221280%22 height=%22800%22 viewBox=%220 0 1280 800%22 font-family=%22sans-serif%22%3E%3Crect width=%221280%22 height=%22800%22 fill=%22%23f4f6f9%22/%3E%3Crect width=%221280%22 height=%2272%22 fill=%22%232b4c7e%22/%3E%3Ctext x=%2232%22 y=%2247%22 font-size=%2230%22 fill=%22%23fff%22%3EA %E5%B8%82 %E9%9B%BB%E5%AD%90%E7%94%B3%E8%AB%8B%EF%BC%88%E6%9E%B6%E7%A9%BA%EF%BC%89%3C/text%3E%3Crect x=%221110%22 y=%2218%22 width=%22140%22 height=%2236%22 rx=%226%22 fill=%22%23fff%22 opacity=%22.2%22/%3E%3Ctext x=%221180%22 y=%2244%22 font-size=%2222%22 fill=%22%23fff%22 text-anchor=%22middle%22%3E%E3%83%AD%E3%82%B0%E3%82%A2%E3%82%A6%E3%83%88%3C/text%3E%3Crect x=%220%22 y=%2272%22 width=%22260%22 height=%22728%22 fill=%22%23e3e8ef%22/%3E%3Cg font-size=%2224%22 fill=%22%23333%22%3E%3Ctext x=%2232%22 y=%22130%22%3E%E3%81%8A%E7%9F%A5%E3%82%89%E3%81%9B%3C/text%3E%3Crect x=%2216%22 y=%22160%22 width=%22228%22 height=%2248%22 rx=%226%22 fill=%22%23c9d6e8%22/%3E%3Ctext x=%2232%22 y=%22193%22%3E%E7%94%B3%E8%AB%8B%E3%81%99%E3%82%8B%3C/text%3E%3Ctext x=%2232%22 y=%22256%22%3E%E7%94%B3%E8%AB%8B%E3%81%AE%E7%8A%B6%E6%B3%81%3C/text%3E%3Ctext x=%2232%22 y=%22316%22%3E%E3%82%88%E3%81%8F%E3%81%82%E3%82%8B%E8%B3%AA%E5%95%8F%3C/text%3E%3C/g%3E%3Ctext x=%22310%22 y=%22140%22 font-size=%2234%22 fill=%22%23222%22%3E%E4%BD%8F%E6%89%80%E5%A4%89%E6%9B%B4%E3%81%AE%E5%B1%8A%E3%81%91%E5%87%BA%3C/text%3E%3Cg font-size=%2224%22 fill=%22%23444%22%3E%3Ctext x=%22310%22 y=%22210%22%3E%E5%B1%8A%E3%81%91%E5%87%BA%E3%81%AE%E7%A8%AE%E9%A1%9E%3C/text%3E%3Crect x=%22310%22 y=%22225%22 width=%22560%22 height=%2252%22 rx=%226%22 fill=%22%23fff%22 stroke=%22%239aa5b5%22/%3E%3Ctext x=%22326%22 y=%22260%22 fill=%22%23222%22%3E%E8%BB%A2%E5%85%A5%EF%BC%88%E5%B8%82%E3%81%AE%E5%A4%96%E3%81%8B%E3%82%89%EF%BC%89%3C/text%3E%3Cpath d=%22M840 245l12 12 12-12%22 fill=%22none%22 stroke=%22%23555%22 stroke-width=%223%22/%3E%3Ctext x=%22310%22 y=%22330%22%3E%E6%B0%8F%E5%90%8D%3C/text%3E%3Crect x=%22310%22 y=%22345%22 width=%22560%22 height=%2252%22 rx=%226%22 fill=%22%23fff%22 stroke=%22%239aa5b5%22/%3E%3Ctext x=%22326%22 y=%22380%22 fill=%22%23999%22%3E%EF%BC%88%E5%85%A5%E5%8A%9B%E4%BE%8B%EF%BC%89A %E3%81%95%E3%82%93%3C/text%3E%3Ctext x=%22310%22 y=%22450%22%3E%E6%96%B0%E3%81%97%E3%81%84%E4%BD%8F%E6%89%80%3C/text%3E%3Crect x=%22310%22 y=%22465%22 width=%22760%22 height=%2252%22 rx=%226%22 fill=%22%23fff%22 stroke=%22%239aa5b5%22/%3E%3Ctext x=%22326%22 y=%22500%22 fill=%22%23999%22%3E%EF%BC%88%E5%85%A5%E5%8A%9B%E4%BE%8B%EF%BC%89A %E5%B8%82 1 %E4%B8%81%E7%9B%AE 1-1%3C/text%3E%3Ctext x=%22310%22 y=%22570%22%3E%E6%B7%BB%E4%BB%98%E3%81%99%E3%82%8B%E6%9B%B8%E9%A1%9E%3C/text%3E%3Crect x=%22310%22 y=%22585%22 width=%22220%22 height=%2252%22 rx=%226%22 fill=%22%23fff%22 stroke=%22%232b4c7e%22 stroke-width=%222%22/%3E%3Ctext x=%22420%22 y=%22620%22 text-anchor=%22middle%22 fill=%22%232b4c7e%22%3E%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E3%82%92%E9%81%B8%E3%81%B6%3C/text%3E%3C/g%3E%3Crect x=%221010%22 y=%22700%22 width=%22220%22 height=%2264%22 rx=%228%22 fill=%22%232b4c7e%22/%3E%3Ctext x=%221120%22 y=%22742%22 font-size=%2228%22 fill=%22%23fff%22 text-anchor=%22middle%22%3E%E9%80%81%E3%82%8B%3C/text%3E%3C/svg%3E" alt="A 市の電子申請の、住所変更の届け出の画面（架空）" width="1280" height="800">
+      <script type="application/json">{
+        "callouts": [
+          {"x": 0.205, "y": 0.23, "text": "左の「申請する」を選ぶ", "box": [0.013, 0.2, 0.178, 0.06]},
+          {"x": 0.66, "y": 0.315, "text": "届け出の種類を選ぶ"},
+          {"x": 0.83, "y": 0.61, "text": "新しい住所を\n建物の名前まで書く"},
+          {"x": 0.435, "y": 0.765, "text": "転出証明書の写真を\n添付する", "box": [0.242, 0.731, 0.172, 0.065]},
+          {"x": 0.962, "y": 0.915, "text": "「送る」を押す"}
+        ]
+      }</script>
+    </m-callout>
+  </div>
+  <div class="concl"><span>→ 5 つの手順で届け出が終わる</span></div>
+</section>
+
+<section id="g-callout-2" class="slide noconcl">
+  <h2>説明を両側に置く（side="both"）</h2>
+  <div class="body">
+    <m-callout side="both" label-width="0.24" per-step="0" style="height:470px">
+      <img src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%221280%22 height=%22800%22 viewBox=%220 0 1280 800%22 font-family=%22sans-serif%22%3E%3Crect width=%221280%22 height=%22800%22 fill=%22%23f4f6f9%22/%3E%3Crect width=%221280%22 height=%2272%22 fill=%22%232b4c7e%22/%3E%3Ctext x=%2232%22 y=%2247%22 font-size=%2230%22 fill=%22%23fff%22%3EA %E5%B8%82 %E9%9B%BB%E5%AD%90%E7%94%B3%E8%AB%8B%EF%BC%88%E6%9E%B6%E7%A9%BA%EF%BC%89%3C/text%3E%3Crect x=%221110%22 y=%2218%22 width=%22140%22 height=%2236%22 rx=%226%22 fill=%22%23fff%22 opacity=%22.2%22/%3E%3Ctext x=%221180%22 y=%2244%22 font-size=%2222%22 fill=%22%23fff%22 text-anchor=%22middle%22%3E%E3%83%AD%E3%82%B0%E3%82%A2%E3%82%A6%E3%83%88%3C/text%3E%3Crect x=%220%22 y=%2272%22 width=%22260%22 height=%22728%22 fill=%22%23e3e8ef%22/%3E%3Cg font-size=%2224%22 fill=%22%23333%22%3E%3Ctext x=%2232%22 y=%22130%22%3E%E3%81%8A%E7%9F%A5%E3%82%89%E3%81%9B%3C/text%3E%3Crect x=%2216%22 y=%22160%22 width=%22228%22 height=%2248%22 rx=%226%22 fill=%22%23c9d6e8%22/%3E%3Ctext x=%2232%22 y=%22193%22%3E%E7%94%B3%E8%AB%8B%E3%81%99%E3%82%8B%3C/text%3E%3Ctext x=%2232%22 y=%22256%22%3E%E7%94%B3%E8%AB%8B%E3%81%AE%E7%8A%B6%E6%B3%81%3C/text%3E%3Ctext x=%2232%22 y=%22316%22%3E%E3%82%88%E3%81%8F%E3%81%82%E3%82%8B%E8%B3%AA%E5%95%8F%3C/text%3E%3C/g%3E%3Ctext x=%22310%22 y=%22140%22 font-size=%2234%22 fill=%22%23222%22%3E%E4%BD%8F%E6%89%80%E5%A4%89%E6%9B%B4%E3%81%AE%E5%B1%8A%E3%81%91%E5%87%BA%3C/text%3E%3Cg font-size=%2224%22 fill=%22%23444%22%3E%3Ctext x=%22310%22 y=%22210%22%3E%E5%B1%8A%E3%81%91%E5%87%BA%E3%81%AE%E7%A8%AE%E9%A1%9E%3C/text%3E%3Crect x=%22310%22 y=%22225%22 width=%22560%22 height=%2252%22 rx=%226%22 fill=%22%23fff%22 stroke=%22%239aa5b5%22/%3E%3Ctext x=%22326%22 y=%22260%22 fill=%22%23222%22%3E%E8%BB%A2%E5%85%A5%EF%BC%88%E5%B8%82%E3%81%AE%E5%A4%96%E3%81%8B%E3%82%89%EF%BC%89%3C/text%3E%3Cpath d=%22M840 245l12 12 12-12%22 fill=%22none%22 stroke=%22%23555%22 stroke-width=%223%22/%3E%3Ctext x=%22310%22 y=%22330%22%3E%E6%B0%8F%E5%90%8D%3C/text%3E%3Crect x=%22310%22 y=%22345%22 width=%22560%22 height=%2252%22 rx=%226%22 fill=%22%23fff%22 stroke=%22%239aa5b5%22/%3E%3Ctext x=%22326%22 y=%22380%22 fill=%22%23999%22%3E%EF%BC%88%E5%85%A5%E5%8A%9B%E4%BE%8B%EF%BC%89A %E3%81%95%E3%82%93%3C/text%3E%3Ctext x=%22310%22 y=%22450%22%3E%E6%96%B0%E3%81%97%E3%81%84%E4%BD%8F%E6%89%80%3C/text%3E%3Crect x=%22310%22 y=%22465%22 width=%22760%22 height=%2252%22 rx=%226%22 fill=%22%23fff%22 stroke=%22%239aa5b5%22/%3E%3Ctext x=%22326%22 y=%22500%22 fill=%22%23999%22%3E%EF%BC%88%E5%85%A5%E5%8A%9B%E4%BE%8B%EF%BC%89A %E5%B8%82 1 %E4%B8%81%E7%9B%AE 1-1%3C/text%3E%3Ctext x=%22310%22 y=%22570%22%3E%E6%B7%BB%E4%BB%98%E3%81%99%E3%82%8B%E6%9B%B8%E9%A1%9E%3C/text%3E%3Crect x=%22310%22 y=%22585%22 width=%22220%22 height=%2252%22 rx=%226%22 fill=%22%23fff%22 stroke=%22%232b4c7e%22 stroke-width=%222%22/%3E%3Ctext x=%22420%22 y=%22620%22 text-anchor=%22middle%22 fill=%22%232b4c7e%22%3E%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E3%82%92%E9%81%B8%E3%81%B6%3C/text%3E%3C/g%3E%3Crect x=%221010%22 y=%22700%22 width=%22220%22 height=%2264%22 rx=%228%22 fill=%22%232b4c7e%22/%3E%3Ctext x=%221120%22 y=%22742%22 font-size=%2228%22 fill=%22%23fff%22 text-anchor=%22middle%22%3E%E9%80%81%E3%82%8B%3C/text%3E%3C/svg%3E" alt="A 市の電子申請の画面（架空）" width="1280" height="800">
+      <script type="application/json">{
+        "callouts": [
+          {"x": 0.10, "y": 0.23, "text": "メニュー"},
+          {"x": 0.30, "y": 0.42, "text": "入力の欄"},
+          {"x": 0.92, "y": 0.05, "text": "終わったら\nログアウト"},
+          {"x": 0.875, "y": 0.915, "text": "送る"}
+        ]
+      }</script>
+    </m-callout>
+  </div>
+</section>
+
+<section id="g-callout-3" class="slide">
+  <h2>スマートフォンの操作（架空のアプリ）</h2>
+  <div class="body">
+    <m-callout device="phone" label-width="0.3" style="height:440px">
+      <img src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22750%22 height=%221500%22 viewBox=%220 0 750 1500%22 font-family=%22sans-serif%22%3E%3Crect width=%22750%22 height=%221500%22 fill=%22%23f4f6f9%22/%3E%3Crect width=%22750%22 height=%22150%22 fill=%22%232b4c7e%22/%3E%3Ctext x=%2240%22 y=%22105%22 font-size=%2244%22 fill=%22%23fff%22%3EA %E5%B8%82%E3%82%A2%E3%83%97%E3%83%AA%EF%BC%88%E6%9E%B6%E7%A9%BA%EF%BC%89%3C/text%3E%3Ctext x=%2240%22 y=%22240%22 font-size=%2236%22 fill=%22%23222%22%3E%E3%81%8A%E7%9F%A5%E3%82%89%E3%81%9B%3C/text%3E%3Crect x=%2230%22 y=%22280%22 width=%22690%22 height=%22128%22 rx=%2214%22 fill=%22%23fff%22 stroke=%22%23c9d0db%22 stroke-width=%222%22/%3E%3Ctext x=%2260%22 y=%22356%22 font-size=%2232%22 fill=%22%23222%22%3E%E3%81%94%E3%81%BF%E3%81%AE%E5%8F%8E%E9%9B%86%E6%97%A5%E3%81%8C%E5%A4%89%E3%82%8F%E3%82%8A%E3%81%BE%E3%81%99%3C/text%3E%3Crect x=%2230%22 y=%22430%22 width=%22690%22 height=%22128%22 rx=%2214%22 fill=%22%23fff%22 stroke=%22%23c9d0db%22 stroke-width=%222%22/%3E%3Ctext x=%2260%22 y=%22506%22 font-size=%2232%22 fill=%22%23222%22%3E%E5%9B%B3%E6%9B%B8%E9%A4%A8%E3%81%AE%E4%BC%91%E9%A4%A8%E6%97%A5%3C/text%3E%3Crect x=%2230%22 y=%22580%22 width=%22690%22 height=%22128%22 rx=%2214%22 fill=%22%23fff%22 stroke=%22%23c9d0db%22 stroke-width=%222%22/%3E%3Ctext x=%2260%22 y=%22656%22 font-size=%2232%22 fill=%22%23222%22%3E%E5%81%A5%E8%A8%BA%E3%81%AE%E4%BA%88%E7%B4%84%E3%81%8C%E5%A7%8B%E3%81%BE%E3%82%8A%E3%81%BE%E3%81%97%E3%81%9F%3C/text%3E%3Crect x=%2230%22 y=%22730%22 width=%22690%22 height=%22128%22 rx=%2214%22 fill=%22%23fff%22 stroke=%22%23c9d0db%22 stroke-width=%222%22/%3E%3Ctext x=%2260%22 y=%22806%22 font-size=%2232%22 fill=%22%23222%22%3E%E9%81%93%E8%B7%AF%E3%81%AE%E5%B7%A5%E4%BA%8B%E3%81%AE%E3%81%8A%E7%9F%A5%E3%82%89%E3%81%9B%3C/text%3E%3Crect x=%2260%22 y=%221300%22 width=%22630%22 height=%22110%22 rx=%2255%22 fill=%22%232b4c7e%22/%3E%3Ctext x=%22375%22 y=%221370%22 font-size=%2240%22 fill=%22%23fff%22 text-anchor=%22middle%22%3E%E7%94%B3%E8%AB%8B%E3%82%92%E5%A7%8B%E3%82%81%E3%82%8B%3C/text%3E%3C/svg%3E" alt="A 市のアプリのお知らせの画面（架空）" width="750" height="1500">
+      <script type="application/json">{"callouts": [{"x": 0.5, "y": 0.62, "text": "上へスワイプして\n続きを見る", "gesture": "swipe-up"}, {"x": 0.85, "y": 0.433, "text": "長押しで\n保存する", "gesture": "long-press"}, {"x": 0.5, "y": 0.903, "text": "「申請を始める」を\nタップ", "gesture": "tap"}]}</script>
+    </m-callout>
+  </div>
+  <div class="concl"><span>→ 指の動きは輪（タップ・長押し）と矢印（スワイプ）で示す</span></div>
+</section>
+
+<section class="slide">
   <h2>m-cards</h2>
   <div class="body">
     <p>カード（番号の丸・アイコン・見出し・説明）を横一列か 2 段に並べ、ステップごとに出す。矢印で順を、枠の色で強調を見せる</p>
@@ -755,6 +517,24 @@ document.addEventListener("DOMContentLoaded", function(){
       }</script>
     </m-checklist>
   </div>
+</section>
+
+<section class="slide">
+  <h2>m-ci</h2>
+  <div class="body">
+    <p>正規標本の区間を重ね、母平均を含む割合で信頼水準を説明する</p>
+    <ul>
+      <li>伝えたいこと：仕組みをモデルで見る・ばらつき</li>
+      <li>見せ方：1 種類</li>
+      <li>内容の分野：数理・統計　サンプルのスライド：1 枚</li>
+    </ul>
+  </div>
+</section>
+
+<section id="g-ci-1" class="slide">
+  <h2>95 % の区間を繰り返す（シミュレーション）</h2>
+  <div class="body"><m-ci style="height:440px"><script type="application/json">{"mu":50,"sigma":10,"n":25,"reps":40,"level":0.95,"seed":2}</script></m-ci></div>
+  <div class="concl"><span>架空の標本。95 % は繰り返した区間が μ を含む割合</span></div>
 </section>
 
 <section class="slide">
@@ -2661,6 +2441,110 @@ document.addEventListener("DOMContentLoaded", function(){
 </section>
 
 <section class="slide">
+  <h2>m-menu</h2>
+  <div class="body">
+    <p style="margin:0 0 10px;line-height:1.3"><span style="display:inline-block;font-size:27px;font-weight:700;color:var(--fg);border:2px dashed var(--accent2);border-radius:8px;padding:0 12px">操作できる / Interactive</span></p>
+    <p style="border:3px dashed var(--accent2);border-radius:10px;padding:10px 16px">スライドへのリンクのカードを格子か 1 列に並べる（目次・単元の選び方・困ったとき（症状の札から対処のスライドへ））。カードは &lt;a href="#&lt;スライドの id&gt;"&gt;、行ったスライドに「見た」の印（学習者が押して操作できる）</p>
+    <ul>
+      <li>伝えたいこと：目次・手順・工程</li>
+      <li>見せ方：1 種類</li>
+      <li>内容の分野：標準パーツ　サンプルのスライド：8 枚</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide noconcl" id="s-menu01">
+  <h2>今日の内容</h2>
+  <div class="body">
+    <p class="ia-badge" style="margin:0 0 10px;line-height:1.3"><span style="display:inline-block;font-size:27px;font-weight:700;color:var(--fg);border:2px dashed var(--accent2);border-radius:8px;padding:0 12px">操作できる</span></p>
+    <m-menu per-step="2" aria-label="今日の内容">
+      <a href="#s-part01" data-icon="1" data-sub="何を確かめたいか">問い</a>
+      <a href="#s-part02" data-icon="2" data-sub="集め方と人数">方法</a>
+      <a href="#s-part03" data-icon="3" data-sub="図と数字">結果</a>
+      <a href="#s-part03:2" data-icon="4" data-sub="結果の 2 段目から">効果の大きさ</a>
+    </m-menu>
+  </div>
+</section>
+
+<section class="slide" id="s-part01">
+  <h2>問い</h2>
+  <div class="body">
+    <ul>
+      <li>短い復習は、次の週の小テストの点を上げるか</li>
+      <li>上がるなら、どのくらいか</li>
+    </ul>
+    <p><a href="#s-menu01">目次へ</a></p>
+  </div>
+  <div class="concl"><span>確かめたいのは、効果の有無と大きさ</span></div>
+</section>
+
+<section class="slide" id="s-part02">
+  <h2>方法</h2>
+  <div class="body">
+    <ul>
+      <li>2 つの組（各 30 人）で、片方だけ毎回 5 分の復習</li>
+      <li>4 週の小テストの平均を比べる</li>
+    </ul>
+  </div>
+  <div class="concl"><span>違いは復習の有無だけにそろえる</span></div>
+</section>
+
+<section class="slide" id="s-part03">
+  <h2>結果</h2>
+  <div class="body">
+    <ul>
+      <li>復習した組の平均は 72 点、しなかった組は 66 点</li>
+      <li>差は 6 点（数字は見本のための架空のもの）</li>
+    </ul>
+  </div>
+  <div class="concl"><span>短い復習でも、点に差が出た</span></div>
+</section>
+
+<section class="slide noconcl" id="s-trouble">
+  <h2>困ったとき（架空の申請の画面）</h2>
+  <div class="body">
+    <m-menu layout="list" aria-label="困ったとき">
+      <a href="#s-fix01" data-icon="!" data-msg="カードを読み取れませんでした">カードが読み取れない</a>
+      <a href="#s-fix02" data-icon="!" data-msg="パスワードが違います（残り 2 回）">パスワードが違うと出る</a>
+      <a href="#s-fix03" data-icon="?" data-sub="画面が進まないとき">送信の後に何も出ない</a>
+    </m-menu>
+  </div>
+</section>
+
+<section class="slide noconcl" id="s-fix01">
+  <h2>カードが読み取れない</h2>
+  <div class="body">
+    <ul>
+      <li>カードを読み取り機の上に、動かさずに置き直す</li>
+      <li>スマートフォンなら、ケースから出して背面の中央に当てる</li>
+    </ul>
+    <p><a href="#s-trouble">困ったときの一覧へ</a></p>
+  </div>
+</section>
+
+<section class="slide noconcl" id="s-fix02">
+  <h2>パスワードが違うと出る</h2>
+  <div class="body">
+    <ul>
+      <li>大文字と小文字、入力の言語（全角・半角）を確かめる</li>
+      <li>決まった回数を間違えると使えなくなる。残りが少なければ、窓口で確かめる</li>
+    </ul>
+    <p><a href="#s-trouble">困ったときの一覧へ</a></p>
+  </div>
+</section>
+
+<section class="slide noconcl" id="s-fix03">
+  <h2>送信の後に何も出ない</h2>
+  <div class="body">
+    <ul>
+      <li>送信のボタンを続けて押さない（二重に送られることがある）</li>
+      <li>数分待っても変わらなければ、受け付けの一覧で届いたかを確かめる</li>
+    </ul>
+    <p><a href="#s-trouble">困ったときの一覧へ</a></p>
+  </div>
+</section>
+
+<section class="slide">
   <h2>m-network</h2>
   <div class="body">
     <p>グラフの探索（幅優先・ダイクストラなど）や巡回路を 1 ステップずつ。今の頂点・候補・訪れた頂点、選んだ辺、合計</p>
@@ -3728,6 +3612,122 @@ document.addEventListener("DOMContentLoaded", function(){
     </div>
   </div>
   <div class="concl"><span>→ 左はフェード（既定）、右は左から伸びる</span></div>
+</section>
+
+<section class="slide">
+  <h2>m-timeline</h2>
+  <div class="body">
+    <p>年表。出来事を時間の軸の上に 1 つずつ出す。期間は軸に沿って長さのとおりに描き、重なれば段を分ける。end は含まない（"1912" は 1912 年の初め）</p>
+    <ul>
+      <li>伝えたいこと：年表・予定</li>
+      <li>見せ方：fade・draw・grow</li>
+      <li>内容の分野：標準パーツ　サンプルのスライド：5 枚</li>
+    </ul>
+  </div>
+</section>
+
+<section id="g-timeline-1" class="slide">
+  <h2>明治のおもな出来事</h2>
+  <div class="body">
+    <m-timeline style="height:430px">
+      <script type="application/json">{
+        "nodes": [
+          {"label": "明治維新", "when": "1868", "whenLabel": "明治元年", "note": "五箇条の御誓文"},
+          {"label": "廃藩置県", "when": "1871"},
+          {"label": "鉄道の開業", "when": "1872", "note": "新橋〜横浜"},
+          {"label": "西南戦争", "when": "1877"},
+          {"label": "憲法の発布", "when": "1889", "tone": "emph"},
+          {"label": "日清戦争", "when": "1894"},
+          {"label": "日露戦争", "when": "1904"}
+        ]
+      }</script>
+    </m-timeline>
+  </div>
+  <div class="concl"><span>→ 約 20 年で憲法をもつ国になった</span></div>
+</section>
+
+<section id="g-timeline-2" class="slide">
+  <h2>明治・大正の作家の生涯</h2>
+  <div class="body">
+    <m-timeline style="height:430px">
+      <script type="application/json">{
+        "nodes": [
+          {"label": "明治", "when": "1868", "end": "1912", "lane": "時代", "tone": "muted"},
+          {"label": "大正", "when": "1912", "end": "1926", "lane": "時代", "tone": "muted"},
+          {"label": "森鷗外", "when": "1862", "end": "1922", "lane": "作家"},
+          {"label": "夏目漱石", "when": "1867", "end": "1916", "lane": "作家"},
+          {"label": "正岡子規", "when": "1867", "end": "1902", "lane": "作家"},
+          {"label": "樋口一葉\n24 歳で没", "when": "1872", "end": "1896", "lane": "作家", "tone": "emph"},
+          {"label": "芥川龍之介", "when": "1892", "end": "1927", "lane": "作家"},
+          {"label": "宮沢賢治", "when": "1896", "end": "1933", "lane": "作家"}
+        ]
+      }</script>
+    </m-timeline>
+  </div>
+  <div class="concl"><span>→ 重なる生涯は段を分けて積む。漱石と子規は同じ年の生まれ</span></div>
+</section>
+
+<section id="g-timeline-3" class="slide">
+  <h2>アプリ開発の工程表（架空）</h2>
+  <div class="body">
+    <m-timeline unit="week" today="2026-11-02" style="height:400px">
+      <script type="application/json">{
+        "nodes": [
+          {"id": "req", "label": "要件定義", "when": "2026-10-05", "end": "2026-10-17", "lane": "設計", "progress": 100},
+          {"id": "ui", "label": "画面設計", "when": "2026-10-17", "end": "2026-11-07", "lane": "設計", "progress": 70, "after": ["req"]},
+          {"id": "dev", "label": "実装", "when": "2026-11-07", "end": "2026-12-05", "lane": "開発", "progress": 10, "after": ["ui"]},
+          {"id": "test", "label": "試験", "when": "2026-12-05", "end": "2026-12-19", "lane": "開発", "after": ["dev"]},
+          {"id": "rel", "label": "公開", "when": "2026-12-21", "lane": "開発", "tone": "emph", "after": ["test"]}
+        ]
+      }</script>
+    </m-timeline>
+  </div>
+  <div class="concl"><span>→ 矢印は「前の作業が終わってから」。画面設計の遅れは実装に響く</span></div>
+</section>
+
+<section id="g-timeline-4" class="slide">
+  <h2>見せ方の種類（variant）</h2>
+  <div class="body">
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 36px">
+      <div><p class="vcap">現れてから線（fade、既定）</p>
+        <m-timeline variant="fade" style="height:330px">
+          <script type="application/json">{"nodes": [{"label": "明治維新", "when": "1868"}, {"label": "明治", "when": "1868", "end": "1912"}, {"label": "憲法の発布", "when": "1889"}]}</script>
+        </m-timeline></div>
+      <div><p class="vcap">線を引いてから（draw）</p>
+        <m-timeline variant="draw" style="height:330px">
+          <script type="application/json">{"nodes": [{"label": "明治維新", "when": "1868"}, {"label": "明治", "when": "1868", "end": "1912"}, {"label": "憲法の発布", "when": "1889"}]}</script>
+        </m-timeline></div>
+      <div><p class="vcap">軸の側から大きくなる（grow）</p>
+        <m-timeline variant="grow" style="height:330px">
+          <script type="application/json">{"nodes": [{"label": "明治維新", "when": "1868"}, {"label": "明治", "when": "1868", "end": "1912"}, {"label": "憲法の発布", "when": "1889"}]}</script>
+        </m-timeline></div>
+    </div>
+  </div>
+  <div class="concl"><span>→ 書かなければ最初の見せ方（fade）になる</span></div>
+</section>
+
+<section id="g-timeline-5" class="slide">
+  <h2>研修の 1 日の流れ（架空）</h2>
+  <div class="body">
+    <m-timeline today="11:10" style="height:430px">
+      <script type="application/json">{
+        "nodes": [
+          {"label": "受付", "when": "9:00", "end": "9:30", "lane": "全体"},
+          {"label": "講義", "when": "9:30", "end": "10:30", "lane": "全体"},
+          {"label": "演習 1", "when": "10:45", "end": "12:00", "lane": "全体", "tone": "emph"},
+          {"label": "昼休み", "when": "12:00", "end": "13:00", "lane": "全体", "tone": "muted"},
+          {"label": "演習 2", "when": "13:00", "end": "14:30", "lane": "全体"},
+          {"label": "発表", "when": "14:45", "end": "15:45", "lane": "全体"},
+          {"label": "アンケート", "when": "15:45", "lane": "全体"},
+          {"label": "会場の準備", "when": "8:30", "end": "9:00", "lane": "講師"},
+          {"label": "演習の見回り", "when": "10:45", "end": "12:00", "lane": "講師"},
+          {"label": "個別の相談", "when": "12:15", "end": "12:45", "lane": "講師"},
+          {"label": "講評", "when": "15:30", "lane": "講師", "tone": "emph"}
+        ]
+      }</script>
+    </m-timeline>
+  </div>
+  <div class="concl"><span>→ 時刻は "9:30" のように書く。今は演習 1 の途中</span></div>
 </section>
 
 <section class="slide">
