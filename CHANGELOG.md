@@ -4,6 +4,15 @@ Versions follow [README.md § Releases and versions](README.md#releases-and-vers
 
 ## Unreleased
 
+### Later (candidates, not in this release)
+
+- `m-compare` `by="row"`; an "outside every set" region for `m-venn`; planned-vs-actual bars for `m-timeline`
+- `m-fieldmap`: a short leader line from a number that was moved up or down to its box (with two or three boxes on one row a number can sit beside another row)
+
+## 2.26.0 - 2026-12-06
+
+This release adds the drawn faces of the `cast` extension as a library part (handoff #148) and keeps `m-hist` bars on whole pixels (handoff #146).
+
 ### Added
 
 - **`cast-face` 1.0.0 (handoff #148)**: a library part with the drawn faces of the `cast` extension (§2.1): 3 head styles (round, square, drop) × 7 expressions (neutral, happy, sad, angry, surprised, fear, relaxed), eyes open / half / closed and mouth closed / open, in the character's colour. Players (in place of Studio's temporary face) and `m-chat` draw the same faces; blinking and the mouth's timing stay with the caller. `tools/test-cast-face.mjs` tests it and writes a sheet of every face.
@@ -12,10 +21,9 @@ Versions follow [README.md § Releases and versions](README.md#releases-and-vers
 
 - **`m-hist` 2.0.8 (handoff #146)**: the bars sit on whole pixels, so a step draws the same whether it is opened directly or after other steps (Studio's call-order check failed now and then on slow macOS CI). `tools/probe-hist-order.mjs` replays that check on the parts-showcase histogram.
 
-### Later (candidates, not in this release)
+### For Studio
 
-- `m-compare` `by="row"`; an "outside every set" region for `m-venn`; planned-vs-actual bars for `m-timeline`
-- `m-fieldmap`: a short leader line from a number that was moved up or down to its box (with two or three boxes on one row a number can sit beside another row)
+- The AI instruction packs do not change (`node tools/pack-bytes.mjs --base v2.25.1`: every part +0). `cast-face` is a library part: players and parts load it with `egatariParts.get("cast-face@1.0.0")`; it is not in the packs.
 
 ## 2.25.1 - 2026-12-05
 
