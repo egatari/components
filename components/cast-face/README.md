@@ -1,13 +1,13 @@
 ---
 name: cast-face
-version: 1.0.0
+version: 1.0.1
 kind: library
 summary: 拡張 cast の描いた顔（3 つの形 × 7 つの表情、目 3 つ・口 2 つの状態）。プレーヤーと m-chat が使う。作成者が直接は書かない
 ---
 
 A library part (Egatari spec §6.1): it defines no element. It draws the simple faces of the `cast` extension
 (spec extensions/cast.md §2.1, `"look": {"kind": "face", "style": …}`), the same in players (the speaking character beside the
-slide) and in parts (`m-chat`, `requires: {"cast-face": "1.0.0"}`). Handoff #148.
+slide) and in parts (`m-chat`, `requires: {"cast-face": "1.0.1"}`). Handoff #148.
 
 ```js
 var F = deps["cast-face"];
@@ -17,7 +17,7 @@ face.set("half", true, "happy");                         // eye open | half | cl
 F.styles; F.expressions; F.eyes;                         // the lists of cast §2.1
 ```
 
-**Interface (for players: spec extensions/cast.md §2.1 `facePart`, core §6.1 `egatariParts.get("cast-face@1.0.0")`).**
+**Interface (for players: spec extensions/cast.md §2.1 `facePart`, core §6.1 `egatariParts.get("cast-face@1.0.1")`).**
 The value is frozen: `{make, styles, expressions, eyes}`. `make(style, opts?)` returns `{el, style, set}` synchronously:
 `el` an `<svg>` to place and size; `set(eye, open, expr)` draws that state at once (`eye` `"open"` | `"half"` | `"closed"`,
 `open` truthy for the open mouth, `expr` one of the seven expressions). Players use `el` and `set` only. Any later 1.x keeps

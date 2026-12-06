@@ -35,7 +35,7 @@ try {
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(S.browser.fileUrl(page0));
   const r = await page.evaluate(() => {
-    const F = EGATARI_PARTS_SHIM.get('cast-face', '1.0.0'), out = { frozen: Object.isFrozen(F), styles: F.styles, expressions: F.expressions, eyes: F.eyes };
+    const F = EGATARI_PARTS_SHIM.get('cast-face', '1.0.1'), out = { frozen: Object.isFrozen(F) && Object.isFrozen(F.styles) && Object.isFrozen(F.expressions) && Object.isFrozen(F.eyes), styles: F.styles, expressions: F.expressions, eyes: F.eyes };
     const host = document.createElement('div'); document.body.appendChild(host);
     const snap = (f) => f.el.outerHTML;
     const states = [];
@@ -104,7 +104,7 @@ try {
     return out;
   });
   ok(r.frozen && r.styles.join() === 'round,square,drop' && r.expressions.join() === 'neutral,happy,sad,angry,surprised,fear,relaxed' && r.eyes.join() === 'open,half,closed',
-    'cast-face@1.0.0 defined through the registry, frozen; 3 styles, 7 expressions (cast §2.1), eyes open/half/closed');
+    'cast-face@1.0.1 defined through the registry, frozen (and its lists); 3 styles, 7 expressions (cast §2.1), eyes open/half/closed');
   ok(!r.orderBad.length, `the same state draws the same DOM after any other states (126 states)${r.orderBad.length ? ': ' + r.orderBad.slice(0, 5).join(' ') : ''}`);
   ok(!r.outside.length, `features inside the head${r.outside.length ? ': ' + r.outside.slice(0, 6).join(' ') : ''}`);
   ok(!r.stateSame.length, `eyes differ by eye state, the mouth by open/closed${r.stateSame.length ? ': ' + r.stateSame.join(' ') : ''}`);

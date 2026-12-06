@@ -4,6 +4,10 @@ Versions follow [README.md § Releases and versions](README.md#releases-and-vers
 
 ## Unreleased
 
+### Changed
+
+- **`cast-face` 1.0.1**: its `styles`, `expressions` and `eyes` lists are frozen too (the standards eval of #148); the faces draw as in 1.0.0.
+
 ### Later (candidates, not in this release)
 
 - `m-compare` `by="row"`; an "outside every set" region for `m-venn`; planned-vs-actual bars for `m-timeline`

@@ -1,10 +1,10 @@
-// cast-face 1.0.0: the simple drawn faces of the cast extension (spec extensions/cast.md §2.1, handoff #148), a library part
+// cast-face 1.0.1: the simple drawn faces of the cast extension (spec extensions/cast.md §2.1, handoff #148), a library part
 // (Egatari spec §6.1) shared by players (the speaking character) and parts (m-chat). Three head styles (round, square, drop),
 // seven expressions (neutral, happy, sad, angry, surprised, fear, relaxed), eyes open / half / closed, mouth closed / open.
 // The face draws the state it is given: blinking and the mouth's timing belong to the caller (cast §2.1, §2.2). No clock,
 // no randomness, no state beyond the last state drawn; colours are the character's colour role and the theme background.
 //   F.make(style, {colour}) → {el, set(eye, open, expr)}   el: <svg viewBox="0 0 100 100" aria-hidden="true">
-egatariParts.define({name: "cast-face", version: "1.0.0", requires: {}}, function(){
+egatariParts.define({name: "cast-face", version: "1.0.1", requires: {}}, function(){
   "use strict";
   var NS = "http://www.w3.org/2000/svg";
   var STYLES = ["round", "square", "drop"];
@@ -111,5 +111,5 @@ egatariParts.define({name: "cast-face", version: "1.0.0", requires: {}}, functio
     set("open", false, "neutral");
     return {el: svg, style: st, set: set};
   }
-  return Object.freeze({make: make, styles: STYLES.slice(), expressions: EXPRESSIONS.slice(), eyes: EYES.slice()});
+  return Object.freeze({make: make, styles: Object.freeze(STYLES.slice()), expressions: Object.freeze(EXPRESSIONS.slice()), eyes: Object.freeze(EYES.slice())});
 });
