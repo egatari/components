@@ -4,14 +4,23 @@ Versions follow [README.md § Releases and versions](README.md#releases-and-vers
 
 ## Unreleased
 
-### Changed
-
-- **`cast-face` 1.0.1**: its `styles`, `expressions` and `eyes` lists are frozen too (the standards eval of #148); the faces draw as in 1.0.0.
-
 ### Later (candidates, not in this release)
 
 - `m-compare` `by="row"`; an "outside every set" region for `m-venn`; planned-vs-actual bars for `m-timeline`
 - `m-fieldmap`: a short leader line from a number that was moved up or down to its box (with two or three boxes on one row a number can sit beside another row)
+
+## 2.26.1 - 2026-12-07
+
+A follow-up to the standards evaluation of `cast-face` (handoff #148).
+
+### Changed
+
+- **`cast-face` 1.0.1**: its `styles`, `expressions` and `eyes` lists are frozen too (the standards eval of #148); the faces draw as in 1.0.0.
+
+### For Studio
+
+- The AI instruction packs do not change (`node tools/pack-bytes.mjs --base v2.26.0`: every part +0).
+- `egatariParts.get` matches the version exactly: change `"cast-face@1.0.0"` to `"cast-face@1.0.1"` where the player asks for the face.
 
 ## 2.26.0 - 2026-12-06
 
