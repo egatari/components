@@ -4,6 +4,11 @@ Versions follow [README.md § Releases and versions](README.md#releases-and-vers
 
 ## Unreleased
 
+### Added
+
+- **`m-molecule` 2.0.0 (handoff #117, tier extra)**: ball-and-stick models of molecules from atom coordinates (bonds found from distances, or given; double and triple bonds), turned between the author's views step by step, with a focus that fades the other molecules, a note per view and a key of the atom colours. Element colours are object colours (`--obj-*`, spec §8.4) with an outline in `--fg`, so white and black spheres show on any theme. The learner can turn the model (drag, or the arrow keys while it has focus; entering a step returns to the author's view). WebGL on a GPU, SVG without one, in print and in video. `tools/test-molecule.mjs`, `tools/test-view3d.mjs` and `tools/test-molecule-print.mjs` test it; print and PDF show the same atom symbols as the screen.
+- **`view3d` 1.0.0**: the shared 3D base, a library part (one WebGL context per page, a lost context, no GPU, print, the learner's drag and arrow keys).
+
 ### Later (candidates, not in this release)
 
 - `m-compare` `by="row"`; an "outside every set" region for `m-venn`; planned-vs-actual bars for `m-timeline`
