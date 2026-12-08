@@ -43,6 +43,9 @@ jobs:
       - name: Install Playwright Chromium (Linux)
         if: runner.os == 'Linux'
         run: npm exec --yes -- playwright-core@1.64.1 install --with-deps chromium
+      - name: Install pdftotext (Linux; tools/test-molecule-print.mjs reads the PDF's text, and skips that check where it is missing)
+        if: runner.os == 'Linux'
+        run: sudo apt-get install -y --no-install-recommends poppler-utils
       - name: npm test
         env:
           CI: 'true'
