@@ -6,7 +6,9 @@
 //     24 px or more, and its fill differs from its halo (the sphere's colour)
 //   - the models that show symbols on screen show at least one in print
 //   - a PDF is made (page.pdf, 1280 × 720 as tools/pdf.mjs); where pdftotext is installed, each page with a model carries the
-//     letters of its symbols (otherwise noted and skipped)
+//     letters of its symbols: for every capital letter, the page's count is at least the count of that letter in the slide's
+//     other shown text (title, key, names, notes) plus the symbols with it, so a page that lost its symbols fails even when the
+//     key and the text have the same letters (otherwise noted and skipped; the ubuntu CI installs poppler-utils)
 //   node tools/test-molecule-print.mjs [work folder]
 import fs from 'node:fs';
 import os from 'node:os';
@@ -58,6 +60,21 @@ try {
     const bad = print[i].filter((t) => !t.shown || !t.inside || t.size < 24 || t.fill === t.halo || t.fill === 'none');
     ok(print[i].length > 0 && !bad.length, `model ${i}: under print media every symbol is shown, inside, ≥ 24 px, its fill unlike its halo${bad.length ? ': ' + JSON.stringify(bad[0]) : ''}`);
   }
+  // per slide with a model, in print: the capital letters of the shown text that is not an atom symbol, letter by letter
+  const others = await p.evaluate(() => [...document.querySelectorAll('m-molecule')].map((c) => {
+    const slide = DECK.slides.find((s) => s._comps && s._comps.includes(c)), count = {};
+    const isSym = (t) => t && t.localName === 'text' && t.closest('m-molecule') && t.getAttribute('text-anchor') === 'middle' && /^[A-Z][a-z]?$/.test(t.textContent);
+    const shown = (e) => { for (; e && e !== slide.parentElement; e = e.parentElement) { const s = getComputedStyle(e); if (s.display === 'none' || s.visibility === 'hidden' || +s.opacity < 0.05) return false; } return true; };
+    const w = document.createTreeWalker(slide, NodeFilter.SHOW_TEXT);
+    for (let n = w.nextNode(); n; n = w.nextNode()) {
+      const e = n.parentElement;
+      if (!e || /^(script|style|template|title|desc)$/i.test(e.localName) || isSym(e) || !shown(e)) continue;
+      for (const ch of n.textContent.match(/[A-Z]/g) || []) count[ch] = (count[ch] || 0) + 1;
+    }
+    return count;
+  }));
+  // check the check: with TEST_MOLECULE_PRINT_DROP=1 the parts draw no symbols for the PDF (page.pdf sends beforeprint again), which must fail
+  if (process.env.TEST_MOLECULE_PRINT_DROP) await p.evaluate(() => document.querySelectorAll('m-molecule').forEach((c) => { c.props.symbols = false; c.redraw(); }));
   const pdf = path.join(work, 'demo.pdf');
   await p.pdf({ path: pdf, width: '1280px', height: '720px', printBackground: true, preferCSSPageSize: true });
   await p.evaluate(() => window.dispatchEvent(new Event('afterprint')));
@@ -65,12 +82,13 @@ try {
   let text = null;
   try { text = execFileSync('pdftotext', ['-raw', pdf, '-'], { encoding: 'utf8' }); } catch { console.log('note pdftotext is not installed here: the PDF text check is skipped'); }
   if (text !== null) {
-    // the letters on the PDF pages with a model, beyond the key's one per element: at least the symbols print drew
     const pages = text.split('\f'), sPages = await p.evaluate(() => [...document.querySelectorAll('m-molecule')].map((c) => DECK.slides.findIndex((s) => s._comps && s._comps.includes(c))));
     for (let i = 0; i < n; i++) {
-      const letters = (pages[sPages[i]] || '').replace(/[^\x00-\x7f]/g, ' ').match(/[A-Z]/g) || [];
-      const need = print[i].length + new Set(print[i].map((t) => t.s)).size;
-      ok(letters.length >= need, `PDF page ${sPages[i] + 1}: the symbols are text in the PDF (${letters.length} capital letters, at least ${need}: symbols and key)`);
+      const have = {}, need = { ...others[i] };
+      for (const ch of (pages[sPages[i]] || '').match(/[A-Z]/g) || []) have[ch] = (have[ch] || 0) + 1;
+      for (const t of print[i]) for (const ch of t.s.match(/[A-Z]/g)) need[ch] = (need[ch] || 0) + 1;
+      const short = Object.keys(need).filter((ch) => (have[ch] || 0) < need[ch]).map((ch) => `${ch} ${have[ch] || 0} < ${need[ch]}`);
+      ok(!short.length, `PDF page ${sPages[i] + 1}: the symbols are text in the PDF, letter by letter beyond the slide's other text (${print[i].map((t) => t.s).join('')})${short.length ? ': ' + short.join(', ') : ''}`);
     }
   }
   ok(errs.length === 0, 'no page errors' + (errs.length ? ': ' + errs.join(' | ') : ''));
