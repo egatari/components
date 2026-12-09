@@ -272,7 +272,7 @@ try {
       const preview = normal === c.innerHTML;
       result[c.id] = {steps: c.steps, fatal: p.fatal, notes: p.notes, balanced: p.balanced, totals: p.totals, elements: p.elements, eq: p.eq, label: c.getAttribute('aria-label'), role: c.getAttribute('role'), hidden: c.svg.getAttribute('aria-hidden'), snapshots, sameNodes, history, finite, idMap, finalPositions, preview, marks: c.marks?.map((n) => n.getAttribute('d')), countsEmph: [...c.querySelectorAll('tspan')].filter((n) => n.style.fill === 'var(--emph)').map((n) => n.textContent)};
     });
-    return {cases: result, reports: EGATARI_PARTS_SHIM.reports().map((x) => ({code: x.code, msg: x.msg}))};
+    return {cases: result, reports: [...DECK.componentReports, ...DECK.componentErrors.filter((x) => x.phase === "define")].map((x) => ({code: x.code, msg: x.msg}))};
   });
   const c = r.cases;
   ok(c.default.steps === 2 && c['no-data'].steps === 2 && c.reverse.steps === 2 && c.single.steps === 0 && c.water.steps === 3, 'step counts: consecutive states, one state, and three reaction stages');

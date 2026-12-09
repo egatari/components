@@ -20,7 +20,6 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { ROOT, studio, pinLabel } from './studio.mjs';
-import { c2Bundle } from './parts.mjs';
 import { SPEC_PIN, specFile } from './spec.mjs';
 import { schemaList, blockOf, embedded, SCHEMA } from './markup-sync.mjs';
 import { katexOf, macrosOf, optionsOf, render, KATEX_VERSION } from './katex-produce.mjs';
@@ -35,19 +34,19 @@ fs.mkdirSync(work, { recursive: true });
 const list = schemaList();
 ok(embedded().text === blockOf(list), `the embedded list equals egatari-spec ${SPEC_PIN.commit.slice(0, 7)} ${SCHEMA} (node tools/markup-sync.mjs)`);
 
-// ---- the page: the registry shim, base (with shape) and the reader; KaTeX's own runtime only for the faithfulness check
+// ---- the page: Studio's registry (the shim with an older Studio), base (with shape) and the reader; KaTeX's own runtime only for the faithfulness check
 const S = await studio();
 const page0 = path.join(work, 'reader.html');
 const katexJs = fs.readFileSync(path.join(S.dir, 'node_modules', 'katex', 'dist', 'katex.min.js'), 'utf8');
 fs.writeFileSync(page0, `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"></head><body><div id="out"></div>
-<script>${c2Bundle(ROOT, 'markup-reader').replace(/<\/script/gi, '<\\/script')}</script>
+<script>${S.bundle('markup-reader').replace(/<\/script/gi, '<\\/script')}</script>
 <script>${katexJs.replace(/<\/script/gi, '<\\/script')}</script></body></html>`);
 const browser = await S.browser.launch();
 const page = await browser.newPage();
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 await page.goto(S.browser.fileUrl(page0));
-ok(await page.evaluate(() => EGATARI_PARTS_SHIM.status('markup-reader@1.0.3')) === 'ok', 'markup-reader@1.0.3 is defined through the registry');
+ok(await page.evaluate(() => (egatariParts.status().defined.includes('markup-reader@1.0.3') ? 'ok' : undefined)) === 'ok', 'markup-reader@1.0.3 is defined through the registry');
 
 // ---- 2. cases: [markup, ns, expected outerHTML of the container's content, expected drops (substrings, in order)]
 const CASES = [
@@ -81,7 +80,7 @@ const CASES = [
   ['a</span>b', 'html', 'ab', ['an end tag </span> without its start']],
 ];
 const res = await page.evaluate((cases) => {
-  const MR = EGATARI_PARTS_SHIM.get('markup-reader', '1.0.3');
+  const MR = egatariParts.get('markup-reader@1.0.3');
   return cases.map(([m, ns]) => { const d = document.createElement('div'); const drop = MR.read(m, d, ns); return { html: d.innerHTML, drop, ns: [...d.querySelectorAll('*')].map((e) => e.namespaceURI.split('/').pop()) }; });
 }, CASES);
 CASES.forEach(([m, , want, drops], j) => {
@@ -91,7 +90,7 @@ CASES.forEach(([m, , want, drops], j) => {
     + (r.html === want ? '' : `\n     got ${JSON.stringify(r.html)}\n     want ${JSON.stringify(want)}`) + (dropsOk ? '' : `\n     dropped ${JSON.stringify(r.drop)}`));
 });
 const nsr = await page.evaluate(() => {
-  const MR = EGATARI_PARTS_SHIM.get('markup-reader', '1.0.3'), d = document.createElement('div');
+  const MR = egatariParts.get('markup-reader@1.0.3'), d = document.createElement('div');
   MR.read('<span><svg><path d="M0"/></svg><math><mi>x</mi></math></span>', d, 'html');
   return [...d.querySelectorAll('*')].map((e) => e.localName + ':' + e.namespaceURI);
 });
@@ -99,7 +98,7 @@ ok(JSON.stringify(nsr) === JSON.stringify(['span:http://www.w3.org/1999/xhtml', 
   'each element is made in its namespace (HTML, SVG, MathML)');
 // texFrame: rendered output read; missing output shown as source and reported once; drops reported once
 const tf = await page.evaluate(() => {
-  const MR = EGATARI_PARTS_SHIM.get('markup-reader', '1.0.3'), reports = [];
+  const MR = egatariParts.get('markup-reader@1.0.3'), reports = [];
   const part = document.createElement('m-flow'), ctx = { report: (c, m) => reports.push([c, m]) };
   document.body.appendChild(part);
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); part.appendChild(svg);
@@ -153,7 +152,7 @@ for (const [out, options] of Object.entries(outputs)) {
   }
   ok(warn.length === 0, `corpus (${out}): KaTeX ${KATEX_VERSION} renders all ${corpus.length} formulas with the producer's options` + (warn.length ? `: ${warn.length} refused, e.g. ${warn[0]}` : ''));
   const r = await page.evaluate(({ items, out, macros }) => {
-    const MR = EGATARI_PARTS_SHIM.get('markup-reader', '1.0.3'), drops = [], unfaithful = [];
+    const MR = egatariParts.get('markup-reader@1.0.3'), drops = [], unfaithful = [];
     let same = 0;
     for (const it of items) {
       const d = document.createElement('div'), drop = MR.read(it.m, d, 'html');

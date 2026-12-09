@@ -1,7 +1,7 @@
 // m-syntax: reading the marked-up text, bracket nesting, modifier arrows, steps (no browser), then the drawing in a browser
 // (pinned Egatari Studio): arrow ends on the head word and the bracket's name, brackets beside their first and last words,
 // underlines and brackets across a wrapped line, and ctx.report for writing errors and for an arrow across lines (the
-// registry shim's bridge prints a report as "[egatariParts] m-syntax (<slide>): <code>: [syntax] …").
+// player prints a report as "[deck] m-syntax (<slide>) <code>: [syntax] …"; the registry shim's bridge with ": <code>:").
 // The reading and steps come from the part's static testing, read without a browser through partClass (tools/parts.mjs).
 //   node tools/test-syntax.mjs [work dir]
 import fs from 'node:fs';
@@ -205,10 +205,10 @@ try {
     ok(pts.some(([x, y]) => x < who.l && x > who.l - 40 && y >= who.t - 8 && y <= who.b + 8), 'opening bracket beside "who" on its line');
     ok(pts.some(([x, y]) => x > house.r && x < house.r + 40 && y >= house.t - 8 && y <= house.b + 8), 'closing bracket beside "house" on its line');
   }
-  ok(logs.some((l) => /m-syntax \([^)]*\): size: \[syntax\] .*行をまたぐ/.test(l)), 'an arrow across lines is reported: ' + JSON.stringify(logs.filter((l) => /\[syntax\]/.test(l))));
+  ok(logs.some((l) => /m-syntax \([^)]*\):? size: \[syntax\] .*行をまたぐ/.test(l)), 'an arrow across lines is reported: ' + JSON.stringify(logs.filter((l) => /\[syntax\]/.test(l))));
   // ---- writing errors reach ctx.report, and the part still draws
-  ok(logs.some((l) => /m-syntax \([^)]*\): data: \[syntax\] 閉じていない「\[S」/.test(l)), 'unclosed [S is reported');
-  ok(logs.some((l) => /m-syntax \([^)]*\): data: \[syntax\] 矢印の先「walk」/.test(l)), 'missing arrow head is reported');
+  ok(logs.some((l) => /m-syntax \([^)]*\):? data: \[syntax\] 閉じていない「\[S」/.test(l)), 'unclosed [S is reported');
+  ok(logs.some((l) => /m-syntax \([^)]*\):? data: \[syntax\] 矢印の先「walk」/.test(l)), 'missing arrow head is reported');
   ok(!logs.some((l) => /^ERROR/.test(l)), 'no page errors: ' + JSON.stringify(logs.filter((l) => /^ERROR/.test(l))));
   // the readable layer
   const sr = await p.evaluate(() => document.querySelector('#rel .sr-only').textContent);

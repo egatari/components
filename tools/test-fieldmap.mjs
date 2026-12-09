@@ -46,7 +46,7 @@ try {
     const strip = [...svg.querySelectorAll('text[data-part-id^="text"]')].filter(vis).map((x) => x.textContent);
     return { ims, dots, lines, strip, steps: e.steps, aria: e.getAttribute('aria-label') };
   }, [i, k, t]);
-  const reports = (p) => p.evaluate(() => EGATARI_PARTS_SHIM.reports().map((x) => x.code + ' ' + x.msg));
+  const reports = (p) => p.evaluate(() => [...DECK.componentReports, ...DECK.componentErrors.filter((x) => x.phase === "define")].map((x) => x.code + ' ' + x.msg));
 
   // ---- 1–3. the demo
   {

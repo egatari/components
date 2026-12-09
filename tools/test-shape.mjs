@@ -145,7 +145,7 @@ try {
     return { acc, accMax: DECK.slides[acc]._max, slideKeys: DECK.slides.map((s) => s._key), semantic, seen, errs: DECK.componentErrors.map((x) => JSON.parse(JSON.stringify(x))), max: DECK.slides.map((s) => s._max) };
   });
   // A thrown exception, as 1.x recorded it (phase, kind "exception") or as a 2.0 part's base contains it (spec §6.1
-  // Containment: one ctx.report("error", "[<name>] <phase>: …"), which the registry shim records with phase "report"). The 2.0
+  // Containment: one ctx.report("error", "[<name>] <phase>: …"), which the player records with phase "report"). The 2.0
   // form is accepted only for the cases below that are meant to throw (CONTAINED), never in general.
   const thrown = (x, tag, phase) => x.tag === tag && ((x.phase === phase && x.kind === 'exception') ||
     (x.phase === 'report' && x.code === 'error' && x.msg.startsWith('[' + tag.slice(2) + '] ' + phase + ': ')));
@@ -166,7 +166,10 @@ try {
   for (const t of comps) {
     const s = r.seen.find((x) => x.tag === t), e = r.errs.find((x) => x.tag === t);
     ok(s && s.box && s.text.includes('<' + t + '>'), `${t}: shows the inline placeholder`);
-    ok(e && e.phase === 'data', `${t}: reported in DECK.componentErrors before mount (${e && e.kind}${e && e.why ? ' ' + e.why : ''})`);
+    // 1.x: the player checks the shape (phase "data"). 2.x: the part checks its own data before its mount and reports it
+    // (spec §6.1 Data shapes; base: ctx.report("data" | "attr", "[<name>] data (<kind>): …")); the player does not validate
+    const own = e && e.phase === 'report' && ['data', 'attr'].includes(e.code) && e.msg.startsWith(`[${t.slice(2)}] data (`);
+    ok(e && (e.phase === 'data' || own), `${t}: reported in DECK.componentErrors before mount (${e && (e.phase === 'report' ? e.code + ': ' + e.msg.slice(0, 60) : e.kind + (e.why ? ' ' + e.why : ''))})`);
   }
   // m-hissan：計算にならない式（途中で終わる、答えが負になるひき算）は、段階を数えるところで札を出し、式を言う
   const hs = r.seen.filter((x) => x.id === 'w-hissan-expr' || x.id === 'w-hissan-neg'), he = r.errs.filter((x) => keyOf(x) === 's-hissan' && thrown(x, 'm-hissan', 'steps'));

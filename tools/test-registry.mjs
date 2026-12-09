@@ -6,7 +6,7 @@
 //      gets the text-equivalent fallback; an element is defined once (the first version keeps the name); egatariParts has
 //      only define; base and expr load through the registry, and expr is tools/expr.js
 //   2. in a browser, on a deck built by the pinned Studio (tools/studio.json): a test element part extending
-//      base.MotionElement is driven by DECK's seek loop through the shim's bridge, with the 2.0 ctx (lang, slides, slide key,
+//      base.MotionElement is driven by Studio's own registry and player (the shim's bridge with an older Studio), with the 2.0 ctx (lang, slides, slide key,
 //      preview, entered, go, report) and no ctx.deck; layout(ctx) is called and followed by a render; a failing element
 //      part shows its text equivalent and nothing else on the slide is affected
 //   node tools/test-registry.mjs [work dir]
@@ -226,9 +226,12 @@ fs.writeFileSync(path.join(work, 'deck.html'), `<!DOCTYPE html>
 </div></body></html>
 `);
 const out = path.join(work, 'deck.out.html');
-try { S.build(path.join(work, 'deck.html'), out); ok(true, 'build the deck with the pinned Studio'); } catch (e) { ok(false, 'build: ' + String(e.stderr || e.message)); }
+// with the 1.x catalogue (the deck uses no library part; the probes come after the build), and Studio's own registry
+// (kit/parts-registry.js) in place of the shim when Studio has one: then its own player drives the parts
+const REAL = S.catalogue && fs.existsSync(path.join(S.dir, 'kit', 'parts-registry.js'));
+try { S.build(path.join(work, 'deck.html'), out, { catalogue: '1' }); ok(true, 'build the deck with the pinned Studio'); } catch (e) { ok(false, 'build: ' + String(e.stderr || e.message)); }
 const html = fs.readFileSync(out, 'utf8'), end = html.lastIndexOf('</body>');
-const inject = [SHIM, read('components/shape/index.js'), read('components/base/index.js'), PROBE, FAILING, THROWING].map((s) => `<script>\n${s}\n</script>\n`).join('');
+const inject = [REAL ? fs.readFileSync(path.join(S.dir, 'kit', 'parts-registry.js'), 'utf8') : SHIM, read('components/shape/index.js'), read('components/base/index.js'), PROBE, FAILING, THROWING].map((s) => `<script>\n${s}\n</script>\n`).join('');
 fs.writeFileSync(out, html.slice(0, end) + inject + html.slice(end));
 const browser = await S.browser.launch();
 try {
@@ -236,9 +239,16 @@ try {
   const errors = [], warns = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); if (m.type() === 'warning') warns.push(m.text()); });
-  await page.goto(S.browser.fileUrl(out) + '?mode=video');
+  // Studio's player does not follow ctx.go in video (spec §9.1A: a link is the viewer's action): talk there
+  const MODE = REAL ? 'talk' : 'video';
+  await page.goto(S.browser.fileUrl(out) + (REAL ? '' : '?mode=video'));
   await page.waitForFunction(() => window.DECK && DECK.ready, null, { timeout: 15000 });
-  const r = await page.evaluate(async () => {
+  const r = await page.evaluate(async (REAL) => {
+    // the shim's records, or Studio's own (spec §6.1/§8.4: ctx.report → DECK.componentReports; a registry failure →
+    // DECK.componentErrors with phase "define" and egatariParts.status().failed)
+    const SH = window.EGATARI_PARTS_SHIM;
+    const reports = () => SH ? SH.reports() : [...DECK.componentReports, ...DECK.componentErrors.filter((x) => x.phase === 'define')];
+    const failures = () => SH ? SH.failures() : egatariParts.status().failed.map((f) => ({ key: f.name + '@' + f.version, code: f.reason }));
     const p = document.getElementById('probe');
     const i = DECK.slides.findIndex((s) => s.id === 's-probe');
     DECK.seek(0, 0, Infinity);
@@ -250,11 +260,16 @@ try {
     p.style.height = '140px';
     await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
     await new Promise((res) => setTimeout(res, 50));
+    // Studio's player calls layout when the slide becomes current (spec §8.4 Layout; the shim on the part's own size change)
+    if (REAL) { DECK.go(0, 0, false); DECK.go(i, 2, false); DECK.seek(i, 2, Infinity); }
     const log2 = JSON.parse(JSON.stringify(p._log.slice(log1.length)));
     const text = p.querySelector('text') && p.querySelector('text').textContent, other = getComputedStyle(document.getElementById('other')).opacity;
-    const vis = [p._ctx.visited('s-first'), p._ctx.visited('s-probe'), p._ctx.visited('nowhere')];
-    p._ctx.go('s-probe');
-    vis.push(p._ctx.visited('s-probe'));
+    // a slide not shown yet: s-probe for the shim (it counts the slides DECK went to), s-throw for Studio's player (it counts the
+    // slides it drew, s-probe among them)
+    const notYet = REAL ? 's-throw' : 's-probe';
+    const vis = [p._ctx.visited('s-first'), p._ctx.visited(notYet), p._ctx.visited('nowhere')];
+    p._ctx.go(notYet);
+    vis.push(p._ctx.visited(notYet));
     const went = p._ctx.go('s-first');
     const pos = DECK.state();
     const f = document.getElementById('failing'), dp = document.getElementById('dep');
@@ -263,22 +278,27 @@ try {
       fail: { box: !!f.querySelector('.m-error'), text: (f.querySelector('.m-error') || {}).textContent, script: !!f.querySelector('script') },
       dep: { box: !!dp.querySelector('.m-error'), text: (dp.querySelector('.m-error') || {}).textContent }, depReport: DECK.componentErrors.find((x) => x.tag === 'm-c2dep') || null,
       other,
-      reports: EGATARI_PARTS_SHIM.reports(), errs: DECK.componentErrors.map((x) => ({ tag: x.tag, kind: x.kind, code: x.code })), failures: EGATARI_PARTS_SHIM.failures(), bridged: EGATARI_PARTS_SHIM.bridged() };
-  });
+      reports: reports(), errs: DECK.componentErrors.map((x) => ({ tag: x.tag, kind: x.kind, code: x.code, given: x.given })), failures: failures(), bridged: SH ? SH.bridged() : true };
+  }, REAL);
   ok(errors.length === 0, 'no exception or console error' + (errors.length ? ': ' + errors[0] : ''));
   ok(r.bridged && r.inComps && !r.failInComps, 'the 2.0 part is one of DECK\'s components on its slide (bridged); the failed one is not');
   ok(r.max === 2, `the slide's steps come from the part (max ${r.max})`);
-  ok(r.log1[0][0] === 'mount' && r.log1[0][1] === 'entered,go,instant,lang,live,mode,preview,report,reset,slide,slides,visited', `mount gets the 2.0 ctx and no deck (${r.log1[0][1]})`);
+  // the members of spec §8.4's table (answer and extend from Studio's player; cast only under the cast extension)
+  const CTX = REAL ? 'answer,extend,go,lang,live,mode,preview,report,slide,slides,visited' : 'entered,go,instant,lang,live,mode,preview,report,reset,slide,slides,visited';
+  ok(r.log1[0][0] === 'mount' && r.log1[0][1] === CTX, `mount gets the 2.0 ctx and no deck (${r.log1[0][1]})`);
   const renders = r.log1.filter((x) => x[0] === 'render');
-  ok(renders.length >= 3 && renders.every((x) => x[3] === 's-probe' && x[4] === 'video' && x[5] === false && x[7] === 'en' && x[8] === false && x[9] === 3), 'render gets slide = the key, mode, preview, lang from <html lang>, slides, and no ctx.deck');
+  ok(renders.length >= 3 && renders.every((x) => x[3] === 's-probe' && x[4] === MODE && x[5] === false && x[7] === 'en' && x[8] === false && x[9] === 3), 'render gets slide = the key, mode, preview, lang from <html lang>, slides, and no ctx.deck');
   ok(renders[0][6] === true && renders.slice(1).every((x) => x[6] === false), 'entered is true on the first render after entering the slide, false after');
   ok(renders.some((x) => x[1] === 1 && x[2] === 0.2) && renders.some((x) => x[1] === 2 && x[2] === 'inf'), 'DECK\'s seek loop drives render(k, t)');
   ok(r.text === 'hello k=2', 'the part draws with base.el / base.mtext and reads props');
-  ok(r.reports.filter((x) => x.tag === 'm-c2probe' && x.code === 'probe').length === 1 && r.errs.some((x) => x.tag === 'm-c2probe' && x.kind === 'report' && x.code === 'probe'), 'ctx.report reaches DECK.componentErrors');
-  const probeReps = r.reports.filter((x) => x.tag === 'm-c2probe').map((x) => [x.code, x.slide, x.key]);
+  // a code outside spec §8.4's vocabulary is an error to quality checks (Studio records it as "error" with the code given)
+  const codeOf = (x) => x.given || x.code;
+  ok(r.reports.filter((x) => x.tag === 'm-c2probe' && codeOf(x) === 'probe').length === 1 && r.errs.some((x) => x.tag === 'm-c2probe' && x.kind === 'report' && codeOf(x) === 'probe' && (!REAL || x.code === 'error')), 'ctx.report reaches DECK.componentErrors' + (REAL ? ' (an unknown code as error)' : ''));
+  const probeReps = r.reports.filter((x) => x.tag === 'm-c2probe').map((x) => [codeOf(x), x.slide, x.key]);
   ok(JSON.stringify(probeReps) === JSON.stringify([['probe-mount', r.i, 's-probe'], ['probe', r.i, 's-probe']]),
     `a report's record has the slide's index and key, also when reported during mount (before DECK.slides is set) (${JSON.stringify(probeReps)})`);
-  ok(r.log2.length >= 2 && r.log2[0][0] === 'layout' && r.log2[0][1] === 's-probe' && r.log2[1][0] === 'render' && r.log2[1][1] === 2, 'a size change calls layout(ctx) and then render at the last (k, t)');
+  const lay = r.log2.findIndex((x) => x[0] === 'layout');
+  ok(lay >= 0 && r.log2[lay][1] === 's-probe' && r.log2.slice(lay + 1).some((x) => x[0] === 'render' && x[1] === 2), REAL ? 'the slide becoming current calls layout(ctx) and then render at (k, t)' : 'a size change calls layout(ctx) and then render at the last (k, t)');
   ok(r.went === true && r.pos.slide === 1, 'ctx.go(slideKey) moves the deck');
   ok(JSON.stringify(r.vis) === '[true,false,false,true]', `ctx.visited(slideKey) is DECK.visited as a boolean: shown slide true, not yet shown false, unknown false, true after going there (${JSON.stringify(r.vis)})`);
   ok(r.frozen && r.slides.map((s) => s.key + ':' + s.title + ':' + s.steps + ':' + s.concl).join() === 's-first:First:1:true,s-probe:Probe:2:false,s-throw:Throw:3:false' && r.slides.every((s) => Object.keys(s).join() === 'key,title,steps,concl'),
@@ -286,10 +306,12 @@ try {
   ok(r.fail.box && r.fail.text === 'the text equivalent of the failing part' && r.fail.script, 'a failing element part shows its text equivalent (aria-label) and keeps its data');
   ok(r.failures.some((x) => x.key === 'c2fail@0.0.1' && x.code === 'factory'), 'its failure is recorded');
   ok(r.other === '1', 'the rest of the slide still steps (the data-step item is shown at step 2)');
-  ok(warns.some((w) => /c2fail@0\.0\.1: factory: its factory threw probe failure; it is not defined/.test(w)), 'and warned on the console');
-  ok(r.dep.box && r.dep.text === 'a part whose library failed' && r.depReport && r.depReport.code === 'error' && r.depReport.phase === 'registry' && /^\[c2dep\] c2dep@0\.0\.1 is not defined \(dependency: requires c2badlib@0\.0\.1, which failed \(factory: its factory threw TypeError: library probe failure\)\)$/.test(r.depReport.msg),
-    `a dependant of a library part whose factory threw shows its text equivalent and has its own report in DECK.componentErrors (${r.depReport && r.depReport.msg})`);
-  const failRecs = r.reports.filter((x) => x.phase === 'registry' && x.code === 'error').map((x) => [x.tag, x.slide, x.key]);
+  ok(warns.some((w) => REAL ? /c2fail@0\.0\.1: factory \(factory threw: probe failure\)/.test(w) : /c2fail@0\.0\.1: factory: its factory threw probe failure; it is not defined/.test(w)), 'and warned on the console');
+  const depOk = REAL ? r.depReport && r.depReport.phase === 'define' && r.depReport.reason === 'dependency' && /^c2dep@0\.0\.1: dependency/.test(r.depReport.msg)
+    : r.depReport && r.depReport.code === 'error' && r.depReport.phase === 'registry' && /^\[c2dep\] c2dep@0\.0\.1 is not defined \(dependency: requires c2badlib@0\.0\.1, which failed \(factory: its f/.test(r.depReport.msg);
+  ok(r.dep.box && r.dep.text === 'a part whose library failed' && depOk,
+    `a dependant of a library part whose factory threw shows its text equivalent and has its own record in DECK.componentErrors (${r.depReport && r.depReport.msg})`);
+  const failRecs = r.reports.filter((x) => REAL ? x.phase === 'define' : x.phase === 'registry' && x.code === 'error').map((x) => [x.tag, x.slide, x.key]);
   ok(failRecs.length === 2 && failRecs.every((x) => x[1] === r.i && x[2] === 's-probe'),
     `a registry failure's record has its slide's index and key, also when made before DECK lists the slides (${JSON.stringify(failRecs)})`);
 
@@ -309,8 +331,9 @@ try {
       out[id] = { steps: c.steps, box: !!box, text: box ? box.textContent : null, failure: box && box.getAttribute('data-part-failure'), boxes: c.querySelectorAll('.m-error').length,
         x: c._x || 0, m: c._m || 0, svg: !!c.querySelector('svg'), r: c._r || 0 };
     }
-    const reps = EGATARI_PARTS_SHIM.reports().filter((x) => x.tag === 'm-c2throw').map((x) => x.code + ' ' + x.msg);
-    const named = EGATARI_PARTS_SHIM.reports().filter((x) => x.tag === 'm-c2named' || x.tag === 'x-c2bare').map((x) => x.msg);
+    const all = window.EGATARI_PARTS_SHIM ? EGATARI_PARTS_SHIM.reports() : DECK.componentReports;
+    const reps = all.filter((x) => x.tag === 'm-c2throw').map((x) => x.code + ' ' + x.msg);
+    const named = all.filter((x) => x.tag === 'm-c2named' || x.tag === 'x-c2bare').map((x) => x.msg);
     return { i, max, out, reps, named, deckExceptions: DECK.componentErrors.filter((x) => x.tag === 'm-c2throw' && x.kind === 'exception').length,
       other3: getComputedStyle(document.getElementById('other3')).opacity };
   });

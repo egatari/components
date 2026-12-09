@@ -1,4 +1,4 @@
-// m-keyboard's lecture preview in a browser (pinned Egatari Studio): with ctx.preview (or ctx.mode === "lecture") the keys
+// m-keyboard's lecture preview in a browser (pinned Egatari Studio): with ctx.preview (the player's preview) the keys
 // of later steps are drawn faint without the dot, at the theme's --preview-opacity read with getComputedStyle (0.45 only
 // when the variable is missing); without preview they are not drawn; keys lit in the current step stay fully lit.
 //   node tools/test-keyboard-preview.mjs [work dir]
@@ -33,8 +33,11 @@ try {
     root.setProperty('--preview-opacity', '0.3');
     el.render(1, Infinity, { preview: true });
     const set = { f: op(65), g: op(67) };
-    el.render(1, Infinity, { mode: 'lecture' });
+    // the player's own preview (its lecture mode, DECK.togglePreview) reaches the part as ctx.preview (spec §8.4)
+    const si = DECK.slides.findIndex((s) => s._comps && s._comps.includes(el));
+    DECK.togglePreview(); DECK.seek(si, 1, Infinity);
     const lecture = op(65);
+    DECK.togglePreview(); DECK.seek(si, 1, Infinity);
     el.render(1, Infinity, {});
     const none = op(65);
     root.removeProperty('--preview-opacity');
@@ -45,7 +48,7 @@ try {
   ok(r.theme.d5[0] === r.theme.f[0], 'keys of every later step are faint');
   ok(r.theme.g[0] === 1 && r.theme.g[1] === 1, 'a key lit now stays fully lit with its dot');
   ok(Math.abs(r.set.f[0] - 0.3) < 1e-3 && r.set.f[1] === 0, '--preview-opacity: 0.3 is read from the theme (' + r.set.f[0] + ')');
-  ok(Math.abs(r.lecture[0] - 0.3) < 1e-3, 'ctx.mode === "lecture" (older players) previews too');
+  ok(Math.abs(r.lecture[0] - 0.3) < 1e-3, 'the player\'s preview (DECK.togglePreview) previews too (' + r.lecture[0] + ')');
   ok(r.none[0] === 0 && r.none[1] === 0, 'without preview later keys are not drawn');
   ok(errors.length === 0, 'no page error' + (errors.length ? ': ' + errors[0] : ''));
 } finally { await b.close(); }

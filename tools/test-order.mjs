@@ -1,11 +1,11 @@
 // m-order: an ordering question (Egatari spec §8.4 "Viewer input", ctx.answer, questions), built with the pinned Egatari
-// Studio through the registry shim.
+// Studio from the test catalogue.
 //   1. the class declares static questions = ["q"], interactive, viewerInput and preview "none"
 //   2. the start order: without start, rotated by one (no card in its place); a given start is used; a start that is not a
 //      permutation, or is the right order, is reported (data) and the rotated order used
 //   3. keyboard: Space picks up, ↑ ↓ move (announced), Space drops, Esc puts it back; the slide does not move; Tab follows
-//      the cards on screen; keyboard-only answering reaches the answer step and reports it
-//   4. ctx.answer (set on the part as mount would keep it; the pinned Studio passes none): arriving without a move → none;
+//      the cards on screen; ordered by keyboard, the answer step reports it (→ out of the part: #162)
+//   4. ctx.answer from the player (deck:answer): arriving without a move → none;
 //      after a move → once; a re-render of the same step → none; back and arriving again → again; values
 //   5. pointer: dragging a card moves it
 //   6. the answer step: cards in the right order, ✓ where the viewer had them right, "あなた：n 番目" elsewhere, the result
@@ -50,7 +50,20 @@ try {
     await page.evaluate(() => {
       window.__r = (c, k, t, ctx) => { let p = Object.getPrototypeOf(c); while (p && !Object.prototype.hasOwnProperty.call(p, 'render')) p = Object.getPrototypeOf(p); return p.render.call(c, k, t, ctx); };
       window.__ans = [];
-      window.__rec = (c) => { c._answer = (...a) => window.__ans.push(a); };
+      // a move to step k: within the slide by the viewer's step moves (DECK.next / DECK.prev, not a jump: viewer input stays,
+      // spec §8.4 Viewer input); to another slide by DECK.go (a jump: entering, input reset)
+      window.__to = (i, k) => {
+        const at = () => DECK.state();
+        if (at().slide - 1 !== i) { DECK.go(i, k, false); return; }
+        for (let n = 0; n < 64 && at().step !== k; n++) { if (at().step < k) DECK.next(); else DECK.prev(); }
+      };
+      // the player's ctx.answer (spec §8.4) reaches the page as deck:answer {slideKey, index, id, correct, value?}: record this part's
+      window.__rec = (c) => {
+        const s = DECK.slides.find((x) => x._comps && x._comps.includes(c)), key = s._key, index = s._comps.indexOf(c);
+        if (window.__recFor) document.removeEventListener('deck:answer', window.__recFor);
+        window.__recFor = (e) => { const d = e.detail; if (d.slideKey === key && d.index === index) window.__ans.push('value' in d ? [d.id, d.correct, d.value] : [d.id, d.correct]); };
+        document.addEventListener('deck:answer', window.__recFor);
+      };
       // the y of each item's card (by item index), and the item index of each control in DOM order
       window.__y = (c) => c.cards.map((x) => +/translate\(0,([-\d.]+)\)/.exec(x.g.getAttribute('transform'))[1]);
       window.__dom = (c) => [...c.querySelectorAll('.od-card')].map((b) => c.cards.findIndex((x) => x.btn === b)).join();
@@ -64,7 +77,7 @@ try {
     const { page, errors } = await open(out);
     const r = await page.evaluate(() => {
       const a = DECK.slides[0]._comps[0], b = DECK.slides[1]._comps[0], C = a.constructor;
-      return { q: JSON.stringify(C.questions), i: C.interactive, v: C.viewerInput, p: C.preview, a: a.order().join(), b: b.order().join(), reports: EGATARI_PARTS_SHIM.reports().length };
+      return { q: JSON.stringify(C.questions), i: C.interactive, v: C.viewerInput, p: C.preview, a: a.order().join(), b: b.order().join(), reports: [...DECK.componentReports, ...DECK.componentErrors.filter((x) => x.phase === "define")].length };
     });
     ok(r.q === '["q"]' && r.i === true && r.v === true && r.p === 'none', 'static questions = ["q"], interactive, viewerInput, preview "none"');
     ok(r.a === '1,2,3,0', 'without start the cards are rotated by one, none in its place (' + r.a + ')');
@@ -81,7 +94,7 @@ try {
     ]);
     const { page } = await open(fx);
     await page.evaluate(() => { for (let i = 3; i >= 0; i--) DECK.go(i, 0, false); });
-    const r = await page.evaluate(() => ({ o: DECK.slides.map((s) => s._comps[0].order().join(' ')), rep: EGATARI_PARTS_SHIM.reports().map((x) => x.code + ' ' + x.msg) }));
+    const r = await page.evaluate(() => ({ o: DECK.slides.map((s) => s._comps[0].order().join(' ')), rep: [...DECK.componentReports, ...DECK.componentErrors.filter((x) => x.phase === "define")].map((x) => x.code + ' ' + x.msg) }));
     ok(r.o.join('|') === '1 2 3 0|1 2 3 0|1 2 3 0|1 0', 'a bad start (repeats, the right order, too short) falls back to the rotation; two items swap (' + r.o.join('|') + ')');
     ok(r.rep.length === 3 && r.rep.every((m) => /^data \[order\] start/.test(m)) && r.rep.some((m) => /already the right order/.test(m)), 'each bad start is reported as data (' + r.rep.join(' / ') + ')');
     await page.close();
@@ -90,7 +103,7 @@ try {
   // ---- 3. keyboard
   {
     const { page, errors } = await open(out);
-    await page.evaluate(() => { DECK.go(0, 0, false); __rec(DECK.slides[0]._comps[0]); });
+    await page.evaluate(() => { __to(0, 0); __rec(DECK.slides[0]._comps[0]); });
     // the card of item 0 is at position 4 (start 1,2,3,0)
     await card(page, 0, 0);
     await page.keyboard.press(' ');
@@ -109,13 +122,13 @@ try {
     await page.keyboard.press(' '); await page.keyboard.press('ArrowDown'); await page.keyboard.press('Escape');
     r = await page.evaluate(() => { const c = DECK.slides[0]._comps[0]; return { o: c.order().join(), say: c.say.textContent, held: c._held, s: DECK.state() }; });
     ok(r.o === '0,1,2,3' && r.held === null && r.say === '元の 3 番目に戻しました' && r.s.step === 0, 'Esc puts the card back where it was picked up (' + r.say + ')');
-    // Tab to the next card, then → (not holding) goes to the slide: the answer step
     await page.keyboard.press('Tab');
     const next = await page.evaluate(() => DECK.slides[0]._comps[0].cards.findIndex((x) => x.btn === document.activeElement));
     ok(next === 3, 'Tab goes to the next card on screen (got item ' + next + ')');
-    await page.keyboard.press('ArrowRight');
-    r = await page.evaluate(() => ({ s: DECK.state(), a: JSON.stringify(__ans) }));
-    ok(r.s.step === 1 && r.a === '[["q",true,"0,1,2,3"]]', 'keyboard only: ordered, then → reaches the answer step and reports it (' + r.a + ')');
+    // "→ while not holding a card goes to the slide" is not checked here: the spec forbids the player only the keys the field
+    // uses, and the Studio player ignores every key inside the part (#162 — the check comes back with its fix)
+    r = await page.evaluate(() => { __to(0, 1); return { s: DECK.state(), a: JSON.stringify(__ans) }; });
+    ok(r.s.step === 1 && r.a === '[["q",true,"0,1,2,3"]]', 'ordered by keyboard, the answer step reports it (step ' + r.s.step + ', ' + r.a + ')');
     await page.keyboard.press(' ');
     r = await page.evaluate(() => ({ held: DECK.slides[0]._comps[0]._held, dis: DECK.slides[0]._comps[0].cards[0].btn.getAttribute('aria-disabled') }));
     ok(r.held === null && r.dis === 'true', 'at the answer step the cards cannot be picked up');
@@ -128,18 +141,18 @@ try {
     const { page } = await open(out);
     const r = await page.evaluate(() => {
       const c = DECK.slides[0]._comps[0], o = {};
-      o.none0 = c._answer === null;
+      o.none0 = typeof c._answer === 'function';
       __rec(c);
-      DECK.go(0, 0, false); DECK.go(0, 1, false); o.nomove = __ans.length;
-      DECK.go(0, 0, false); c.move(0, 0); DECK.go(0, 1, false); o.once = __ans.length;     // 0,1,2,3 right
-      DECK.seek(0, 1, 0.3); DECK.seek(0, 1, Infinity); DECK.go(0, 2, false); DECK.go(0, 1, false); o.rerender = __ans.length;
-      DECK.go(0, 0, false); DECK.go(0, 1, false); o.again = __ans.length;
-      DECK.go(0, 0, false); c.move(1, 0); DECK.go(0, 1, false);                           // 1,0,2,3 wrong
-      DECK.go(0, 0, false); c.move(1, 1); c.move(1, 0); DECK.go(0, 1, false);             // moved back to where it was: still an answer
+      __to(0, 0); __to(0, 1); o.nomove = __ans.length;
+      __to(0, 0); c.move(0, 0); __to(0, 1); o.once = __ans.length;     // 0,1,2,3 right
+      DECK.seek(0, 1, 0.3); DECK.seek(0, 1, Infinity); __to(0, 2); __to(0, 1); o.rerender = __ans.length;
+      __to(0, 0); __to(0, 1); o.again = __ans.length;
+      __to(0, 0); c.move(1, 0); __to(0, 1);                           // 1,0,2,3 wrong
+      __to(0, 0); c.move(1, 1); c.move(1, 0); __to(0, 1);             // moved back to where it was: still an answer
       o.ans = JSON.stringify(__ans);
       return o;
     });
-    ok(r.none0, 'the pinned Studio passes no ctx.answer: the part keeps null');
+    ok(r.none0, 'the player passes ctx.answer: the part keeps it');
     ok(r.nomove === 0, 'arriving without having moved a card reports nothing');
     ok(r.once === 1 && r.rerender === 1 && r.again === 2, 'after a move: once on arrival, not on a re-render, again after going back');
     ok(r.ans === '[["q",true,"0,1,2,3"],["q",true,"0,1,2,3"],["q",false,"1,0,2,3"],["q",false,"1,0,2,3"]]', 'ctx.answer("q", correct, indices in the viewer\'s order) (' + r.ans + ')');
@@ -149,7 +162,7 @@ try {
   // ---- 5. pointer
   {
     const { page, errors } = await open(out);
-    await page.evaluate(() => DECK.go(0, 0, false));
+    await page.evaluate(() => __to(0, 0));
     const b = await page.evaluate(() => { const c = DECK.slides[0]._comps[0], r = c.cards[0].btn.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2, p: c.g.pitch * c.getBoundingClientRect().height / c.g.H }; });
     await page.mouse.move(b.x, b.y); await page.mouse.down();
     for (let s = 1; s <= 10; s++) await page.mouse.move(b.x, b.y - (b.p * 3) * s / 10);
@@ -167,8 +180,8 @@ try {
     const { page } = await open(out);
     const r = await page.evaluate(() => {
       const c = DECK.slides[1]._comps[0];   // start 2,4,0,3,1
-      DECK.go(1, 0, false); c.move(0, 0);     // 0,2,4,3,1: items 0 and 3 in place
-      DECK.go(1, 1, false); DECK.seek(1, 1, Infinity);
+      __to(1, 0); c.move(0, 0);     // 0,2,4,3,1: items 0 and 3 in place
+      __to(1, 1); DECK.seek(1, 1, Infinity);
       return { y: __y(c).map(Math.round).join(), slots: [0, 1, 2, 3, 4].map((p) => Math.round(c.slot(p))).join(),
         ticks: c.cards.map((x) => x.tick.getAttribute('opacity')).join(), yours: c.cards.map((x) => x.yours.textContent).join('|'),
         mark: c.markEl.textContent, say: c.say.textContent };
@@ -185,12 +198,12 @@ try {
     const { page } = await open(out);
     const r = await page.evaluate(() => {
       const c = DECK.slides[0]._comps[0], o = {};
-      DECK.go(0, 0, false); c.move(0, 0);
-      DECK.go(0, 1, false); DECK.go(0, 2, false); DECK.go(0, 0, false); o.kept = c.order().join() + '|' + __y(c).map(Math.round).join() + '|' + [0, 1, 2, 3].map((p) => Math.round(c.slot(p))).join();
+      __to(0, 0); c.move(0, 0);
+      __to(0, 1); __to(0, 2); __to(0, 0); o.kept = c.order().join() + '|' + __y(c).map(Math.round).join() + '|' + [0, 1, 2, 3].map((p) => Math.round(c.slot(p))).join();
       c._held = { item: 1, from: 1 };
       __r(c, 0, Infinity, { mode: 'talk', entered: false, reset: true }); o.reset = c.order().join() + '|' + c._held;
       __r(c, 0, Infinity, { mode: 'talk', entered: true }); o.entered = c.order().join() + '|' + c._moved;
-      c.move(0, 0); DECK.go(1, 0, false); DECK.go(0, 0, false); o.other = c.order().join();
+      c.move(0, 0); __to(1, 0); __to(0, 0); o.other = c.order().join();
       return o;
     });
     const [ord, ys, slots] = r.kept.split('|');
@@ -221,7 +234,7 @@ try {
   // ---- 9. print (the player draws every slide's final state for print; a step-0 render while printing draws the start order)
   {
     const { page } = await open(out);
-    await page.evaluate(() => { const c = DECK.slides[0]._comps[0]; DECK.go(0, 0, false); c.move(0, 0); c.move(1, 3); });   // 0,2,3,1
+    await page.evaluate(() => { const c = DECK.slides[0]._comps[0]; __to(0, 0); c.move(0, 0); c.move(1, 3); });   // 0,2,3,1
     await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
     await page.emulateMedia({ media: 'print' });
     let r = await page.evaluate(() => {
@@ -247,12 +260,12 @@ try {
   {
     const en = buildDeck('en', 'en', [slide(mord('style="height:400px"', { question: 'Smallest first', items: ['one', 'two', 'three'], note: 'Count up', labels: { correct: 'Well done!' } }))]);
     const { page, errors } = await open(en);
-    await page.evaluate(() => DECK.go(0, 0, false));
+    await page.evaluate(() => __to(0, 0));
     await card(page, 0, 0);
     await page.keyboard.press(' '); await page.keyboard.press('ArrowUp');
     const moved = await page.evaluate(() => DECK.slides[0]._comps[0].say.textContent);
     await page.keyboard.press('ArrowUp'); await page.keyboard.press(' ');
-    await page.evaluate(() => { DECK.go(0, 1, false); DECK.seek(0, 1, Infinity); });
+    await page.evaluate(() => { __to(0, 1); DECK.seek(0, 1, Infinity); });
     const r = await page.evaluate(() => { const c = DECK.slides[0]._comps[0]; return { mark: c.markEl.textContent, label: c.cards[0].btn.getAttribute('aria-label'), all: [...c.querySelectorAll('text')].map((t) => t.textContent).join(' ') + ' ' + c.say.textContent + ' ' + c.help.textContent }; });
     ok(moved === 'Moved to position 2', 'en: "Moved to position 2" (got ' + moved + ')');
     ok(r.mark === 'Well done!' && r.label === 'one, position 1 of 3', 'en: labels.correct overrides the mark; card labels in English (' + r.mark + ', ' + r.label + ')');
@@ -265,13 +278,13 @@ try {
   {
     const tate = buildDeck('tate', 'ja', [slide(mord('style="width:320px;height:300px"', { question: '順に並べよう', items: ['王の話を聞いて激怒する', '友を人質にして村へ帰る', '妹の結婚式を挙げる', '日没までに刑場へ着く'] }), 'layout-tate')]);
     const { page, errors } = await open(tate);
-    const r = await page.evaluate(() => ({ rep: EGATARI_PARTS_SHIM.reports().map((x) => x.code + ' ' + x.msg), wm: getComputedStyle(DECK.slides[0]._comps[0]).writingMode, parent: getComputedStyle(DECK.slides[0]._comps[0].parentElement).writingMode }));
+    const r = await page.evaluate(() => ({ rep: [...DECK.componentReports, ...DECK.componentErrors.filter((x) => x.phase === "define")].map((x) => x.code + ' ' + x.msg), wm: getComputedStyle(DECK.slides[0]._comps[0]).writingMode, parent: getComputedStyle(DECK.slides[0]._comps[0].parentElement).writingMode }));
     ok(r.parent.startsWith('vertical') && r.wm === 'horizontal-tb', 'in a vertical slide the part stays horizontal');
     ok(r.rep.length >= 1 && r.rep.every((m) => /^layout \[order\] .*vertically/.test(m)), 'too small in a vertical slide: ctx.report("layout", "[order] …") (' + r.rep.join(' / ') + ')');
     ok(errors.length === 0, 'tate: no console error' + (errors.length ? ': ' + errors[0] : ''));
     await page.close();
     const d = await open(out);
-    const demo = await d.page.evaluate(() => ({ rep: EGATARI_PARTS_SHIM.reports().length, wm: getComputedStyle(DECK.slides[1]._comps[0].parentElement).writingMode }));
+    const demo = await d.page.evaluate(() => ({ rep: [...DECK.componentReports, ...DECK.componentErrors.filter((x) => x.phase === "define")].length, wm: getComputedStyle(DECK.slides[1]._comps[0].parentElement).writingMode }));
     ok(demo.rep === 0 && demo.wm.startsWith('vertical'), 'the demo\'s vertical slide fits without a report');
     await d.page.close();
   }

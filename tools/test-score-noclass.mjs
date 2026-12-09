@@ -26,6 +26,19 @@ let srcOnly = 0;
 const unrendered = html.replace(/(<script type="application\/json">)([\s\S]*?)(<\/script>)/g, (all, a, j, b) => (srcOnly++ ? all : a + JSON.stringify({ abc: ABC }) + b));
 fs.writeFileSync(path.join(work, 'unrendered.html'), unrendered);
 S.build(path.join(work, 'unrendered.html'), path.join(work, 'out-unrendered.html'));
+// a Studio with the parts library 2.x is a producer and renders the abc (spec §6.2): take its output out of the built file, as a
+// file from a producer that left it out would come
+{
+  const f = path.join(work, 'out-unrendered.html');
+  let taken = 0;
+  const built = fs.readFileSync(f, 'utf8').replace(/(<script type="application\/json">)([\s\S]*?)(<\/script>)/g, (all, a, j, b) => {
+    let d; try { d = JSON.parse(j); } catch { return all; }
+    if (!d || d.abc !== ABC || !('abcSvg' in d)) return all;
+    taken++;
+    return a + JSON.stringify({ abc: ABC }) + b;
+  });
+  if (taken) fs.writeFileSync(f, built);
+}
 S.build(src, path.join(work, 'out-full.html'));
 S.build(path.join(work, 'bare.html'), path.join(work, 'out-bare.html'));
 
@@ -71,7 +84,7 @@ try {
     await p.waitForFunction(() => window.DECK && DECK.ready, null, { timeout: 15000 });
     const u = await p.evaluate(() => { const el = document.querySelector('m-score'); for (let k = 0; k <= 2; k++) DECK.seek(0, k, Infinity);
       return { steps: el.steps, pre: (el.querySelector('pre') || {}).textContent, svg: !!el.querySelector('svg'), err: !!el.querySelector('.m-error'), events: JSON.stringify(el.events(1)),
-        reports: (window.EGATARI_PARTS_SHIM ? EGATARI_PARTS_SHIM.reports() : []).map((r) => r.code + ': ' + r.msg) }; });
+        reports: [...DECK.componentReports, ...DECK.componentErrors.filter((x) => x.phase === "define")].map((r) => r.code + ': ' + r.msg) }; });
     await p.close();
     ok(u.pre === ABC && !u.svg && !u.err && u.steps === 0 && u.events === '[]', `abc not rendered at build time: its source as plain text, no drawing, no placeholder, 0 steps, no sound (${u.steps} steps)`);
     ok(u.reports.length === 1 && /^data: \[score\] abc not rendered at build time/.test(u.reports[0]), 'reported once as data' + (u.reports.length ? ': ' + u.reports.join(' | ') : ''));

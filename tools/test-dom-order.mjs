@@ -5,7 +5,7 @@
 // The components' DOM (outerHTML of every part on the slide: tags, attribute strings and text, byte for byte) must be equal.
 // No pixels and no tolerance: a stale attribute (one set by an earlier render and not set again) or a differently written
 // style string fails. Built with the pinned Egatari Studio (tools/studio.mjs).
-// Migrated parts (components 2.0: m-bars, m-menu, …) run through the registry shim, as the overlay serves them
+// Migrated parts (components 2.0: m-bars, m-menu, …) run from the test catalogue (tools/studio.mjs; through the registry shim with an older Studio)
 // (tools/studio.mjs, tools/parts.mjs c2Bundle); for them this also checks that the part is defined through the registry.
 //   node tools/test-dom-order.mjs [work folder] [--only name,name]
 import fs from 'node:fs';
@@ -49,8 +49,8 @@ try {
     await open(pages[0], 'talk');
     const meta = partMetas(ROOT)[name];
     if (meta && meta.element) {
-      const st = await pages[0].evaluate((key) => window.EGATARI_PARTS_SHIM ? EGATARI_PARTS_SHIM.status(key) : 'no registry', `${name}@${meta.version}`);
-      ok(st === 'ok', `m-${name}: ${name}@${meta.version} runs through the registry shim (${st})`);
+      const st = await pages[0].evaluate((key) => window.egatariParts && egatariParts.status ? (egatariParts.status().defined.includes(key) ? 'ok' : 'not defined') : 'no registry', `${name}@${meta.version}`);
+      ok(st === 'ok', `m-${name}: ${name}@${meta.version} is defined through Studio's registry (${st})`);
     }
     const slides = await pages[0].evaluate(() => DECK.slides.map((s, i) => ({ i, max: s._max, comps: s._comps.length })).filter((s) => s.comps > 0));
     const cases = [];

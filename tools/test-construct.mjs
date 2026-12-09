@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {harness, walk, close} from './stats-test-helpers.mjs';
-import {ROOT} from './studio.mjs';
+import {ROOT, studio} from './studio.mjs';
 import {c2Bundle} from './parts.mjs';
 
 const PB = {points: {A: [-3, 0], B: [3, 0]}, ops: [
@@ -128,9 +128,9 @@ for (const [label, data, attrs] of [['steps', PB, {}], ['inscribed', INS, {mode:
   const {el, reports} = make(PB, {}, {clientWidth: 600, clientHeight: 900});
   ok(reports.length === 0 && el.L.py > el.L.fh && el.L.px === 0, 'narrow element: the notes go under the figure');
 }
-// the browser check builds the demo in the work dir: put the part there through the registry shim (a new part is not in the
-// pinned Studio's copy of the library)
-if (!process.argv.includes('--node')) {
+// the browser check builds the demo in the work dir: with an older Studio (no parts library 2.x) put the part there through the
+// registry shim; a Studio with 2.x builds it from the test catalogue (tools/studio.mjs)
+if (!process.argv.includes('--node') && !(await studio()).catalogue) {
   const work = path.resolve(process.argv[2] || path.join(ROOT, 'components', 'construct', 'out', 'test'));
   fs.mkdirSync(path.join(work, 'components', 'construct'), {recursive: true});
   fs.writeFileSync(path.join(work, 'components', 'construct', 'index.js'), c2Bundle(ROOT, 'construct'));

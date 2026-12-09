@@ -1,4 +1,4 @@
-// The library part `cast-face` (handoff #148, spec extensions/cast.md §2.1), in a browser through the registry shim:
+// The library part `cast-face` (handoff #148, spec extensions/cast.md §2.1), in a browser through Studio's registry (the shim with an older Studio):
 //   1. defined through the registry, frozen; styles, expressions and eye states as in cast §2.1
 //   2. every style × expression × eye × mouth: the same state draws the same DOM whatever was drawn before (the player calls
 //      set from the time; video frames come in any order); features stay inside the head; eyes and mouth differ by state;
@@ -12,7 +12,6 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { ROOT, studio } from './studio.mjs';
-import { c2Bundle } from './parts.mjs';
 
 let fails = 0;
 const ok = (cond, msg) => { console.log((cond ? 'ok   ' : 'FAIL ') + msg); if (!cond) fails++; };
@@ -27,7 +26,7 @@ body{margin:0;background:var(--bg);font:14px sans-serif;color:var(--fg)}
 #sheet div{text-align:center} #sheet svg{width:96px;height:96px;display:block;margin:auto}
 .row{display:flex;gap:2px;justify-content:center} .row svg{width:48px!important;height:48px!important}
 </style></head><body><div id="sheet"></div>
-<script>${c2Bundle(ROOT, 'cast-face').replace(/<\/script/gi, '<\\/script')}</script></body></html>`);
+<script>${S.bundle('cast-face').replace(/<\/script/gi, '<\\/script')}</script></body></html>`);
 const b = await S.browser.launch();
 try {
   const page = await b.newPage({ viewport: { width: 900, height: 1000 } });
@@ -35,7 +34,7 @@ try {
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(S.browser.fileUrl(page0));
   const r = await page.evaluate(() => {
-    const F = EGATARI_PARTS_SHIM.get('cast-face', '1.0.1'), out = { frozen: Object.isFrozen(F) && Object.isFrozen(F.styles) && Object.isFrozen(F.expressions) && Object.isFrozen(F.eyes), styles: F.styles, expressions: F.expressions, eyes: F.eyes };
+    const F = egatariParts.get('cast-face@1.0.1'), out = { frozen: Object.isFrozen(F) && Object.isFrozen(F.styles) && Object.isFrozen(F.expressions) && Object.isFrozen(F.eyes), styles: F.styles, expressions: F.expressions, eyes: F.eyes };
     const host = document.createElement('div'); document.body.appendChild(host);
     const snap = (f) => f.el.outerHTML;
     const states = [];

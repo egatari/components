@@ -1,10 +1,10 @@
 // m-numeric: a question answered with a number (Egatari spec §8.4 "Viewer input", ctx.answer, questions), built with the
-// pinned Egatari Studio through the registry shim.
+// pinned Egatari Studio from the test catalogue.
 //   1. the class declares static questions = ["q"], interactive, viewerInput and preview "none"
 //   2. parsing: full-width digits, minus forms, decimals, digit separators, the unit (exactly) and white space; other text is
 //      not a number (the hint shows at step 0, not for an empty field)
 //   3. tolerance, and float error absorbed (0.1 + 0.2 for 0.3)
-//   4. ctx.answer (set on the part as mount would keep it; the pinned Studio passes none): arriving with no number → none;
+//   4. ctx.answer from the player (deck:answer): arriving with no number → none;
 //      with a number → once; a re-render of the same step → none; back and arriving again → again; right and wrong
 //   5. keyboard only: focus the field, type, Enter leaves it, the slide did not move; → arrives and reports
 //   6. the typed text persists within the slide; ctx.reset keeps it; ctx.entered and entering from another slide empty it;
@@ -48,7 +48,20 @@ try {
     await page.evaluate(() => {
       window.__r = (c, k, t, ctx) => { let p = Object.getPrototypeOf(c); while (p && !Object.prototype.hasOwnProperty.call(p, 'render')) p = Object.getPrototypeOf(p); return p.render.call(c, k, t, ctx); };
       window.__ans = [];
-      window.__rec = (c) => { c._answer = (...a) => window.__ans.push(a); };
+      // a move to step k: within the slide by the viewer's step moves (DECK.next / DECK.prev, not a jump: viewer input stays,
+      // spec §8.4 Viewer input); to another slide by DECK.go (a jump: entering, input reset)
+      window.__to = (i, k) => {
+        const at = () => DECK.state();
+        if (at().slide - 1 !== i) { DECK.go(i, k, false); return; }
+        for (let n = 0; n < 64 && at().step !== k; n++) { if (at().step < k) DECK.next(); else DECK.prev(); }
+      };
+      // the player's ctx.answer (spec §8.4) reaches the page as deck:answer {slideKey, index, id, correct, value?}: record this part's
+      window.__rec = (c) => {
+        const s = DECK.slides.find((x) => x._comps && x._comps.includes(c)), key = s._key, index = s._comps.indexOf(c);
+        if (window.__recFor) document.removeEventListener('deck:answer', window.__recFor);
+        window.__recFor = (e) => { const d = e.detail; if (d.slideKey === key && d.index === index) window.__ans.push('value' in d ? [d.id, d.correct, d.value] : [d.id, d.correct]); };
+        document.addEventListener('deck:answer', window.__recFor);
+      };
       window.__type = (c, s) => { c.field.value = s; c.field.dispatchEvent(new Event('input', { bubbles: true })); };
     });
     return { page, errors };
@@ -67,7 +80,7 @@ try {
       ['27cm', null], ['27 cm³ cm³', null], ['abc', null], ['2 7', null], ['27個', null], ['1.2.3', null], ['-', null], ['', null], ['27cm³cm³', null]];
     const got = await page.evaluate((cases) => {
       const c = DECK.slides[0]._comps[0];
-      DECK.go(0, 0, false);
+      __to(0, 0);
       return cases.map(([s]) => { __type(c, s); return [c.value(), +c.hintEl.getAttribute('opacity')]; });
     }, cases);
     const bad = cases.filter(([s, v], i) => got[i][0] !== v);
@@ -98,18 +111,18 @@ try {
     const { page } = await open(out);
     const r = await page.evaluate(() => {
       const c = DECK.slides[0]._comps[0], o = {};
-      o.none0 = c._answer === null;
+      o.none0 = typeof c._answer === 'function';
       __rec(c);
-      DECK.go(0, 0, false); DECK.go(0, 1, false); o.empty = __ans.length;           // arrive with no number
-      DECK.go(0, 0, false); __type(c, 'abc'); DECK.go(0, 1, false); o.text = __ans.length;   // not a number
-      DECK.go(0, 0, false); __type(c, '２７'); DECK.go(0, 1, false); o.once = __ans.length;
-      DECK.seek(0, 1, 0.3); DECK.seek(0, 1, Infinity); DECK.go(0, 2, false); DECK.go(0, 1, false); o.rerender = __ans.length;   // same part step (slide step 2 keeps k = 1)
-      DECK.go(0, 0, false); DECK.go(0, 1, false); o.again = __ans.length;
-      DECK.go(0, 0, false); __type(c, '28 cm³'); DECK.go(0, 1, false);
+      __to(0, 0); __to(0, 1); o.empty = __ans.length;           // arrive with no number
+      __to(0, 0); __type(c, 'abc'); __to(0, 1); o.text = __ans.length;   // not a number
+      __to(0, 0); __type(c, '２７'); __to(0, 1); o.once = __ans.length;
+      DECK.seek(0, 1, 0.3); DECK.seek(0, 1, Infinity); __to(0, 2); __to(0, 1); o.rerender = __ans.length;   // same part step (slide step 2 keeps k = 1)
+      __to(0, 0); __to(0, 1); o.again = __ans.length;
+      __to(0, 0); __type(c, '28 cm³'); __to(0, 1);
       o.ans = JSON.stringify(__ans);
       return o;
     });
-    ok(r.none0, 'the pinned Studio passes no ctx.answer: the part keeps null');
+    ok(r.none0, 'the player passes ctx.answer: the part keeps it');
     ok(r.empty === 0 && r.text === 0, 'arriving with an empty field or text that is not a number reports nothing');
     ok(r.once === 1 && r.rerender === 1, 'arriving with a number reports once; re-rendering the answer step does not report again');
     ok(r.again === 2, 'going back and arriving again reports again');
@@ -120,7 +133,7 @@ try {
   // ---- 5. keyboard only
   {
     const { page, errors } = await open(out);
-    await page.evaluate(() => { DECK.go(0, 0, false); __rec(DECK.slides[0]._comps[0]); });
+    await page.evaluate(() => { __to(0, 0); __rec(DECK.slides[0]._comps[0]); });
     await page.locator('m-numeric').first().locator('input').focus();
     await page.keyboard.type('2 7');
     await page.keyboard.press('Backspace'); await page.keyboard.press('Backspace');
@@ -154,11 +167,11 @@ try {
     const { page } = await open(out);
     const r = await page.evaluate(() => {
       const c = DECK.slides[0]._comps[0], o = {};
-      DECK.go(0, 0, false); __type(c, '30');
-      DECK.go(0, 1, false); DECK.go(0, 2, false); DECK.go(0, 0, false); o.kept = c._raw + '|' + c.field.value;
+      __to(0, 0); __type(c, '30');
+      __to(0, 1); __to(0, 2); __to(0, 0); o.kept = c._raw + '|' + c.field.value;
       __r(c, 0, Infinity, { mode: 'talk', entered: false, reset: true }); o.reset = c._raw;
       __r(c, 0, Infinity, { mode: 'talk', entered: true }); o.entered = c._raw + '|' + c.field.value;
-      __type(c, '30'); DECK.go(1, 0, false); DECK.go(0, 1, false); o.other = c._raw;
+      __type(c, '30'); __to(1, 0); __to(0, 1); o.other = c._raw;
       return o;
     });
     ok(r.kept === '30|30', 'the typed text survives steps forward and back on the slide');
@@ -184,7 +197,7 @@ try {
   // ---- 8. print
   {
     const { page } = await open(out);
-    await page.evaluate(() => { const c = DECK.slides[0]._comps[0]; DECK.go(0, 0, false); __type(c, '28'); DECK.go(0, 1, false); DECK.seek(0, 1, Infinity); });
+    await page.evaluate(() => { const c = DECK.slides[0]._comps[0]; __to(0, 0); __type(c, '28'); __to(0, 1); DECK.seek(0, 1, Infinity); });
     await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
     await page.emulateMedia({ media: 'print' });
     let r = await page.evaluate(() => { const c = DECK.slides[0]._comps[0]; return { shown: getComputedStyle(c.field).display, mark: +c.markEl.getAttribute('opacity'), ans: +c.ansEl.getAttribute('opacity') }; });
@@ -205,9 +218,9 @@ try {
     const { page, errors } = await open(en);
     const r = await page.evaluate(() => {
       const a = DECK.slides[0]._comps[0], b = DECK.slides[1]._comps[0];
-      DECK.go(0, 0, false); __type(a, 'x'); const hint = a.hintEl.textContent; __type(a, '23'); DECK.go(0, 1, false); DECK.seek(0, 1, Infinity);
+      __to(0, 0); __type(a, 'x'); const hint = a.hintEl.textContent; __type(a, '23'); __to(0, 1); DECK.seek(0, 1, Infinity);
       const wrong = a.markEl.textContent, line = a.ansEl.textContent, label = a.field.getAttribute('aria-label');
-      DECK.go(1, 0, false); __type(b, '4.5'); DECK.go(1, 1, false); DECK.seek(1, 1, Infinity);
+      __to(1, 0); __type(b, '4.5'); __to(1, 1); DECK.seek(1, 1, Infinity);
       return { hint, wrong, line, label, over: b.markEl.textContent, all: [...document.querySelectorAll('m-numeric text')].map((t) => t.textContent).join(' ') };
     });
     ok(r.hint === 'Enter a number' && r.wrong === '✗ Incorrect' && r.line === 'Answer: 24' && r.label === 'Answer', 'en: hint, mark, answer line and field label in English (' + JSON.stringify(r).slice(0, 160) + ')');
@@ -225,9 +238,9 @@ try {
       slide(mnum('style="height:360px"', q), 'layout-tate'),
     ]);
     const { page, errors } = await open(tate);
-    await page.evaluate(() => { DECK.go(1, 1, false); DECK.go(0, 0, false); });
+    await page.evaluate(() => { __to(1, 1); __to(0, 0); });
     const r = await page.evaluate(() => ({
-      reports: EGATARI_PARTS_SHIM.reports().map((x) => ({ key: x.key, code: x.code, msg: x.msg })),
+      reports: [...DECK.componentReports, ...DECK.componentErrors.filter((x) => x.phase === "define")].map((x) => ({ key: x.key, code: x.code, msg: x.msg })),
       wm: [0, 1].map((i) => getComputedStyle(DECK.slides[i]._comps[0]).writingMode),
       parent: getComputedStyle(DECK.slides[0]._comps[0].parentElement).writingMode,
     }));

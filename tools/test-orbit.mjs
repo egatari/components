@@ -1,4 +1,4 @@
-// m-orbit in a browser (pinned Studio, the part through the registry shim): the person on Earth turns with the Moon
+// m-orbit in a browser (pinned Studio, the part from the test catalogue): the person on Earth turns with the Moon
 //   1. a step between two positions with the same observer angle keeps the person still (start 1 → visit [2] with 8
 //      positions: both are held at evening, 90°)
 //   2. a step that passes position 0 (new moon) adds one full turn: 7 → 1 (270° → 450°) and 2 → 1 (90° → 450°)
@@ -14,8 +14,13 @@ let fails = 0;
 const ok = (cond, msg) => { console.log((cond ? 'ok   ' : 'FAIL ') + msg); if (!cond) fails++; };
 const S = await studio();
 const work = path.resolve(process.argv[2] || fs.mkdtempSync(path.join(os.tmpdir(), 'test-orbit-')));
-fs.mkdirSync(path.join(work, 'components', 'orbit'), { recursive: true });
-fs.writeFileSync(path.join(work, 'components', 'orbit', 'index.js'), c2Bundle(ROOT, 'orbit'));
+fs.mkdirSync(work, { recursive: true });
+// a Studio with the parts library 2.x builds it from the test catalogue (tools/studio.mjs); an older one gets it in the working
+// folder through the registry shim
+if (!S.catalogue) {
+  fs.mkdirSync(path.join(work, 'components', 'orbit'), { recursive: true });
+  fs.writeFileSync(path.join(work, 'components', 'orbit', 'index.js'), c2Bundle(ROOT, 'orbit'));
+}
 
 // [start, visit, expected observer angle at the start and at the end of step 1]
 const CASES = [[1, [2], 90, 90], [7, [1], 270, 450], [2, [1], 90, 450], [0, [3], 0, 135]];

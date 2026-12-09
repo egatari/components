@@ -129,8 +129,11 @@ const slides = [
 ];
 // a theme with colour ramps (spec §8.4): the default theme plus --ramp-1…5 (pale yellow → orange → dark violet, lightness monotone)
 const RAMP = ['#f7f3e3', '#f4c56a', '#e07b39', '#8e3b46', '#2b2350'];
+// a theme without ramps: the shipped themes have --ramp-1…5 since Studio 0.6.2x, so here they are cleared (initial: the
+// guaranteed-invalid value, so var(--ramp-k, …) takes its fallback), as in a theme from before ramps
+const NO_RAMP_CSS = `<style>:root{${[1, 2, 3, 4, 5].map((i) => `--ramp-${i}:initial !important`).join(';')}}</style>`;
 const deck = (theme) => `<!DOCTYPE html>
-<html lang="ja" data-theme="${theme.replace('+ramp', '')}"><head><meta charset="utf-8"><title>m-heatmap test</title>${theme.endsWith('+ramp') ? `<style>:root{${RAMP.map((c, i) => `--ramp-${i + 1}:${c}`).join(';')}}</style>` : ''}</head><body><div id="stage">
+<html lang="ja" data-theme="${theme.replace('+ramp', '')}"><head><meta charset="utf-8"><title>m-heatmap test</title>${theme.endsWith('+ramp') ? `<style>:root{${RAMP.map((c, i) => `--ramp-${i + 1}:${c}`).join(';')}}</style>` : NO_RAMP_CSS}</head><body><div id="stage">
 ${slides.map((b, i) => `<section class="slide noconcl" id="s-h${i}"><h2>ヒートマップ ${i}</h2><div class="body">${b}</div></section>`).join('\n')}
 </div></body></html>`;
 

@@ -31,13 +31,15 @@ try {
     const w = c.querySelector('.kb-aux');
     w.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     const o = { opened: shown() };
-    c.render(k, Infinity); o.sameKStays = shown();
+    // the player always passes a ctx (spec §8.4); this one has its fields, without reset
+    const CX = { mode: 'talk', preview: false, instant: false, reset: false, entered: false, lang: 'ja' };
+    c.render(k, Infinity, CX); o.sameKStays = shown();
     c.render(k, Infinity, {}); o.emptyCtxStays = shown();
     c.render(k, Infinity, { reset: false }); o.resetFalseStays = shown();
     c.render(k, Infinity, { mode: 'talk', instant: true }); o.otherCtxStays = shown();
     c.render(k, Infinity, { reset: true }); o.resetCloses = !shown() && c._open === null;
     w.dispatchEvent(new MouseEvent('click', { bubbles: true })); o.reopened = shown();
-    c.render(k + 1, Infinity); o.otherKCloses = !shown();
+    c.render(k + 1, Infinity, CX); o.otherKCloses = !shown();
     return o;
   });
   ok(r.opened, 'a click on an auxiliary verb opens its card');

@@ -10,7 +10,7 @@
 //      Notices), the markers, and "_license" as the block's first member, equal to the published one
 //   5. the recorded subset: {keys, sha256}: sha256 is the identity hash of the subset code as written; an editor applying
 //      the same keys to its own trusted full copy gets the same bytes and hash; a changed byte or a different key set does not
-//   6. in a browser (pinned Studio, the part through the registry shim): the あさ lesson draws exactly the same DOM with the
+//   6. Studio's own subset (a Studio with the parts library 2.x) is the reference producer's, byte for byte; in a browser: the あさ lesson draws exactly the same DOM with the
 //      subset part as with the full part, at every step; a character the subset left out (う) is drawn plainly and reported
 //      once as data, no exception
 //   7. the subset size for あさ and for the part's demo
@@ -162,17 +162,34 @@ ok(P10.at(-1) === '<q>in-plaintext</q> &amp;\n' || P10.at(-1) === '<q>in-plainte
 // 6
 const S = await studio();
 const work = path.resolve(process.argv[2] || fs.mkdtempSync(path.join(os.tmpdir(), 'test-subset-')));
-const bundle = c2Bundle(ROOT, 'kakijun');
-ok(bundle.split(full).length === 2, 'the test bundle carries the full part once');
-const build = (which, code, src) => {
-  const dir = path.join(work, which);
-  fs.mkdirSync(path.join(dir, 'components', 'kakijun'), { recursive: true });
-  fs.writeFileSync(path.join(dir, 'deck.html'), src);
-  fs.writeFileSync(path.join(dir, 'components', 'kakijun', 'index.js'), bundle.split(full).join(code));
+let decks;
+if (S.catalogue) {
+  // Studio with the parts library 2.x is a producer and subsets the part itself (spec §6.2): its subset of the あさ lesson (with
+  // the same narration) must be byte for byte the reference producer's (tools/subset-produce.mjs). The full part and the
+  // あさ subset over a lesson that uses う are then the same built file with the code or the text exchanged, as a file from
+  // another producer would come
+  const dir = path.join(work, 'subset');
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, 'deck.html'), LESSON);
+  fs.writeFileSync(path.join(dir, 'narration.md'), NARR);
   S.build(path.join(dir, 'deck.html'), path.join(dir, 'deck.out.html'));
-  return path.join(dir, 'deck.out.html');
-};
-const decks = { full: build('full', full, LESSON), subset: build('subset', r.code, LESSON), missing: build('missing', r.code, LESSON.replace('text="あさ"', 'text="あう"')) };
+  const html = fs.readFileSync(path.join(dir, 'deck.out.html'), 'utf8');
+  ok(html.split(r.code).length === 2 && !html.includes(full), "Studio's own subset of the あさ lesson is the reference producer's, byte for byte (and the full part is not written)");
+  const write = (which, text) => { const f = path.join(work, which + '.out.html'); fs.writeFileSync(f, text); return f; };
+  decks = { full: write('full', html.split(r.code).join(full)), subset: path.join(dir, 'deck.out.html'), missing: write('missing', html.replace('text="あさ"', 'text="あう"')) };
+} else {
+  const bundle = c2Bundle(ROOT, 'kakijun');
+  ok(bundle.split(full).length === 2, 'the test bundle carries the full part once');
+  const build = (which, code, src) => {
+    const dir = path.join(work, which);
+    fs.mkdirSync(path.join(dir, 'components', 'kakijun'), { recursive: true });
+    fs.writeFileSync(path.join(dir, 'deck.html'), src);
+    fs.writeFileSync(path.join(dir, 'components', 'kakijun', 'index.js'), bundle.split(full).join(code));
+    S.build(path.join(dir, 'deck.html'), path.join(dir, 'deck.out.html'));
+    return path.join(dir, 'deck.out.html');
+  };
+  decks = { full: build('full', full, LESSON), subset: build('subset', r.code, LESSON), missing: build('missing', r.code, LESSON.replace('text="あさ"', 'text="あう"')) };
+}
 const b = await S.browser.launch();
 try {
   const play = async (file) => {
@@ -186,7 +203,7 @@ try {
       const el = document.querySelector('m-kakijun'), doms = [];
       for (let k = 0; k <= el.steps; k++) for (const t of [0.3, Infinity]) { DECK.seek(0, k, t); doms.push(el.outerHTML); }
       return { doms, steps: el.steps, plain: [...el.querySelectorAll('text')].map((t) => t.textContent).filter((s) => s === 'う').length,
-        reports: EGATARI_PARTS_SHIM.reports().map((x) => x.code + ': ' + x.msg) };
+        reports: [...DECK.componentReports, ...DECK.componentErrors.filter((x) => x.phase === "define")].map((x) => x.code + ': ' + x.msg) };
     });
     await p.close();
     return { ...out, errors };

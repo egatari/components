@@ -119,13 +119,17 @@ export function partDeclarations(js, filename = 'index.js') {
 // order, then the part. Studio writes every component's code into one script after deck.js, so each piece is guarded: the
 // shim is written once per page and each part once (by name@version), whatever other migrated parts the page also uses.
 // Never shipped: tools/release.mjs packs components/<name>/index.js itself.
-export function c2Bundle(root, name) {
+// opts.registry: the source of a real registry (Egatari Studio's kit/parts-registry.js, spec §6.1) to use instead of the shim,
+// for a page that is not a Studio deck (a library part on its own); each part is then guarded by the registry's own get().
+export function c2Bundle(root, name, opts = {}) {
   const metas = partMetas(root), read = (n) => fs.readFileSync(path.join(root, 'components', n, 'index.js'), 'utf8');
-  const shim = fs.readFileSync(path.join(root, 'tools', 'registry-shim.js'), 'utf8');
-  let out = `// TEST ONLY: ${name}@${metas[name].version} through the registry shim (tools/parts.mjs c2Bundle; not a release file)\n`;
-  out += `if (!globalThis.egatariParts) {\n${shim}\n}\n`;
+  const real = typeof opts.registry === 'string';
+  const reg = real ? opts.registry : fs.readFileSync(path.join(root, 'tools', 'registry-shim.js'), 'utf8');
+  let out = `// TEST ONLY: ${name}@${metas[name].version} through ${real ? "Studio's registry" : 'the registry shim'} (tools/parts.mjs c2Bundle; not a release file)\n`;
+  out += real ? `${reg}\n` : `if (!globalThis.egatariParts) {\n${reg}\n}\n`;
   for (const n of requiresClosure(name, metas)) {
-    out += `// ---- part ${n}@${metas[n].version}\nif (!EGATARI_PARTS_SHIM.status(${JSON.stringify(`${n}@${metas[n].version}`)})) {\n${read(n)}\n}\n`;
+    const key = JSON.stringify(`${n}@${metas[n].version}`);
+    out += `// ---- part ${n}@${metas[n].version}\nif (!${real ? `egatariParts.get(${key})` : `EGATARI_PARTS_SHIM.status(${key})`}) {\n${read(n)}\n}\n`;
   }
   return out;
 }

@@ -1,4 +1,4 @@
-// m-cards in a browser (pinned Studio, the part through the registry shim), beyond the demo:
+// m-cards in a browser (pinned Studio, the part from the test catalogue), beyond the demo:
 //   1. accessibility: the svg is role=list, each card role=listitem with an aria-label of badge, title and text; icons and
 //      arrows are aria-hidden
 //   2. a text that does not fit is cut with … (the last line) and reported once as layout, naming the card; the rest fit
@@ -17,8 +17,13 @@ let fails = 0;
 const ok = (cond, msg) => { console.log((cond ? 'ok   ' : 'FAIL ') + msg); if (!cond) fails++; };
 const S = await studio();
 const work = path.resolve(process.argv[2] || fs.mkdtempSync(path.join(os.tmpdir(), 'test-cards-')));
-fs.mkdirSync(path.join(work, 'components', 'cards'), { recursive: true });
-fs.writeFileSync(path.join(work, 'components', 'cards', 'index.js'), c2Bundle(ROOT, 'cards'));
+fs.mkdirSync(work, { recursive: true });
+// a Studio with the parts library 2.x builds it from the test catalogue (tools/studio.mjs); an older one gets it in the working
+// folder through the registry shim
+if (!S.catalogue) {
+  fs.mkdirSync(path.join(work, 'components', 'cards'), { recursive: true });
+  fs.writeFileSync(path.join(work, 'components', 'cards', 'index.js'), c2Bundle(ROOT, 'cards'));
+}
 
 const cards = (attrs, data) => `<m-cards ${attrs}><script type="application/json">${JSON.stringify(data)}</script></m-cards>`;
 const LONG = '店に来た人の困りごとを 5 分で聞き取り、聞いたことを 1 枚の紙にまとめて、週に 1 回、担当の 3 人で話し合ってから、1 週間以内に答えを返す。答えられないときは、その理由と次の連絡の日を伝える';
@@ -52,7 +57,7 @@ try {
         missing: [...svg.querySelectorAll('[data-missing]')].map((g) => g.getAttribute('data-missing')),
         arrows: [...svg.querySelectorAll('path[aria-hidden=true]')].filter((p) => !p.closest('g.icon')).map((p) => p.getAttribute('d')) });
     });
-    return { res, reports: EGATARI_PARTS_SHIM.reports().map((x) => x.code + ': ' + x.msg) };
+    return { res, reports: [...DECK.componentReports, ...DECK.componentErrors.filter((x) => x.phase === "define")].map((x) => x.code + ': ' + x.msg) };
   });
   const [a, g, g5] = r.res;
   // 1

@@ -17,6 +17,9 @@ const S = await studio();
 const THEMES = ['default', 'kokugo', 'business', 'default+ramp'];
 const RAMP = ['#f7f3e3', '#f4c56a', '#e07b39', '#8e3b46', '#2b2350'];
 const RAMP_CSS = `<style>:root{${RAMP.map((c, i) => `--ramp-${i + 1}:${c}`).join(';')}}</style>`;
+// a theme without ramps: the shipped themes have --ramp-1…5 since Studio 0.6.2x (themes default 1.5.0 …), so here they are cleared
+// (initial: the guaranteed-invalid value, so var(--ramp-k, …) takes its fallback), as in a theme from before ramps
+const NO_RAMP_CSS = `<style>:root{${RAMP.map((_, i) => `--ramp-${i + 1}:initial !important`).join(';')}}</style>`;
 const DL = 0.08, EVEN = 0.02, CR = 3;
 const names = process.argv.slice(2).length ? process.argv.slice(2) : fs.readdirSync(path.join(ROOT, 'components')).filter((n) => {
   const f = path.join(ROOT, 'components', n, 'index.js');
@@ -39,7 +42,7 @@ for (const name of names) for (const theme of THEMES) for (const kind of ['demo'
   fs.mkdirSync(path.dirname(src), { recursive: true });
   const html = kind === 'demo' ? fs.readFileSync(path.join(S.compDir(name), 'demo.html'), 'utf8') : extra(name);
   const themed = html.replace(/(<html[^>]*\sdata-theme=")[^"]*"/, `$1${theme.replace('+ramp', '')}"`);
-  fs.writeFileSync(src, theme.endsWith('+ramp') ? themed.replace('</head>', RAMP_CSS + '</head>') : themed);
+  fs.writeFileSync(src, themed.replace('</head>', (theme.endsWith('+ramp') ? RAMP_CSS : NO_RAMP_CSS) + '</head>'));
   S.build(src, out);
   const p = await b.newPage({ viewport: { width: 1280, height: 720 } });
   const warns = [];

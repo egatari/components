@@ -4,7 +4,7 @@
 //   3. a lesson naming chart-bar-popular and user keeps those (and the "_notice"), not chart-bar; the subset is small
 //   3b. the word files (<lang>.json, #160): en.json from Tabler's tags; ja.json the core icons, each a known name with
 //      distinct words; a wrong version, an unknown name or repeated words are refused
-//   4. in a browser through the registry shim, with the subset code: svg() draws each path of the data with stroke
+//   4. in a browser through Studio's registry (the shim with an older Studio), with the subset code: svg() draws each path of the data with stroke
 //      currentColor, 2 units, round caps and joins, aria-hidden, scaled to size; "+" and "*" paths are filled; an unknown
 //      name draws the dashed placeholder and calls `missing` once (with the closest carried names for a typo); the value is frozen
 //   node tools/test-icons.mjs [work dir]
@@ -13,7 +13,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { ROOT, studio } from './studio.mjs';
-import { c2Bundle, partDeclarations } from './parts.mjs';
+import { partDeclarations } from './parts.mjs';
 import { produce, blockOf } from './subset-produce.mjs';
 import { wordErrors, PIN } from './icons-import.mjs';
 
@@ -58,7 +58,7 @@ const work = path.resolve(process.argv[2] || fs.mkdtempSync(path.join(os.tmpdir(
 fs.mkdirSync(work, { recursive: true });
 const page0 = path.join(work, 'icons.html');
 fs.writeFileSync(page0, `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"></head><body><svg id="s" width="200" height="100"></svg>
-<script>${c2Bundle(ROOT, 'icons').split(full).join(r.code).replace(/<\/script/gi, '<\\/script')}</script></body></html>`);
+<script>${S.bundle('icons').split(full).join(r.code).replace(/<\/script/gi, '<\\/script')}</script></body></html>`);
 const b = await S.browser.launch();
 try {
   const page = await b.newPage();
@@ -66,14 +66,14 @@ try {
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(S.browser.fileUrl(page0));
   const out = await page.evaluate(() => {
-    const I = EGATARI_PARTS_SHIM.get('icons', '1.0.0'), s = document.getElementById('s'), msgs = [];
+    const I = egatariParts.get('icons@1.0.0'), s = document.getElementById('s'), msgs = [];
     const g = I.svg('chart-bar-popular', { x: 10, y: 20, size: 48, cls: 'term' });
     s.appendChild(g);
     const u = I.svg('chart-bar', { size: 30, missing: (m) => msgs.push(m) });
     s.appendChild(u);
     I.svg('usr', { missing: (m) => msgs.push(m) });
     const bb = g.getBBox();
-    return { status: EGATARI_PARTS_SHIM.status('icons@1.0.0'), frozen: Object.isFrozen(I), names: I.names(), paths: [...g.querySelectorAll('path')].map((p) => p.getAttribute('d')),
+    return { status: (egatariParts.status().defined.includes('icons@1.0.0') ? 'ok' : undefined), frozen: Object.isFrozen(I), names: I.names(), paths: [...g.querySelectorAll('path')].map((p) => p.getAttribute('d')),
       style: g.getAttribute('style'), transform: g.getAttribute('transform'), aria: g.getAttribute('aria-hidden'), cls: g.getAttribute('class'),
       stroke: getComputedStyle(g.querySelector('path')).stroke, bw: bb.width, missing: u.getAttribute('data-missing'), rects: u.querySelectorAll('rect').length, upaths: u.querySelectorAll('path').length, msgs,
       has: [I.has('user'), I.has('chart-bar'), I.has('_notice')], near: I.near('chart-bar-populr') };
@@ -89,10 +89,10 @@ try {
   // filled paths ("+" and "*")
   const filled = names.filter((n) => data[n].some((d) => d[0] === '*')).slice(0, 1).concat(names.filter((n) => data[n].some((d) => d[0] === '+')).slice(0, 1));
   const fcode = produce(full, [filled.join(' ')]).code;
-  fs.writeFileSync(page0, `<!DOCTYPE html><html><head><meta charset="utf-8"></head><body><svg id="s"></svg><script>${c2Bundle(ROOT, 'icons').split(full).join(fcode)}</script></body></html>`);
+  fs.writeFileSync(page0, `<!DOCTYPE html><html><head><meta charset="utf-8"></head><body><svg id="s"></svg><script>${S.bundle('icons').split(full).join(fcode)}</script></body></html>`);
   const p2 = await b.newPage();
   await p2.goto(S.browser.fileUrl(page0));
-  const st = await p2.evaluate((ns) => ns.map((n) => [...EGATARI_PARTS_SHIM.get('icons', '1.0.0').svg(n).querySelectorAll('path')].map((p) => p.getAttribute('style') || '')), filled);
+  const st = await p2.evaluate((ns) => ns.map((n) => [...egatariParts.get('icons@1.0.0').svg(n).querySelectorAll('path')].map((p) => p.getAttribute('style') || '')), filled);
   ok(st[0].includes('fill:currentColor;stroke:none;') && st[1].includes('fill:currentColor;'), `filled paths: ${filled.join(', ')}`);
 } finally { await b.close(); }
 

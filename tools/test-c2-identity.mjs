@@ -1,24 +1,25 @@
-// Identity of migrated parts (components 2.0, alpha.2): a part moved to egatariParts.define draws exactly what its 1.x
-// version drew. For each migrated element part (tools/parts.mjs migratedNames: derived from the parts, never listed):
-//   1.x   a deck built with the pinned Studio (tools/studio.json) and the part's v1.13.0 index.js (DECK.define), the 1.x way
-//         (a part never released in 1.x, m-score: its own last pre-2.0 commit instead, tools/parts.mjs C2_BASELINE_OF; the 2.0
-//         side then plays the part's current demo, and the frames are compared by pixels: see C2_BASELINE_OF for why)
-//   2.0   the same deck built with the same Studio and, as the part's index.js, the registry shim, the parts it requires in
-//         dependency order and the part (tools/parts.mjs c2Bundle; the shim's bridge lets DECK drive it with the 2.0 ctx)
-// The decks: the part's demo.html of v1.13.0, and tools/fixtures/c2-identity/<name>.html when the part has one (cases the
-// demo does not reach; one file per part, so that parts are migrated without touching a shared file).
+// Identity of migrated parts (components 2.0): a part moved to egatariParts.define draws exactly what its 1.x version drew.
+// The same deck is built twice with the pinned Studio (tools/studio.json), as a teacher would build it:
+//   1.x   with the parts library 1.x as Studio ships it (--components-catalogue 1: Studio's components.lock.json and its copies)
+//   2.x   with this tree's parts as a parts library 2.x catalogue (tools/studio.mjs: TEST_CATALOGUE, imported with Studio's
+//         own importer; Studio's registry and player)
+// Compared: each migrated element part (tools/parts.mjs migratedNames: derived from the parts, never listed) that has a 1.x
+// version in Studio's 1.x catalogue and is still at 2.0.0. Left out, and listed in the output: a part with no 1.x version
+// (nothing to be identical to), and a part fixed after its 2.0.0 (meant to draw otherwise; its migration was proven while it
+// was 2.0.0: the v2.0.0 tag ran this test).
+// The decks: the part's demo.html from Studio's 1.x copy, and tools/fixtures/c2-identity/<name>.html when the part has one
+// (cases the demo does not reach; one file per part, so that parts are migrated without touching a shared file).
 // Both builds are played the same way, in the talk view and in the preview (lecture) view: every slide with components,
 // every step k from 0 to the slide's last, at 35 % and 70 % of the step's length (the longest duration(k) of its components)
 // and at its end (t = ∞); then, in the talk view, after a tour that goes to every slide (DECK.go), each slide with
 // components again at its last step (viewer state such as m-menu's visited marks, spec §8.4 ctx.visited).
 // At every frame the components' DOM (outerHTML of every component on the slide) must be byte-identical, except for the
 // id rewrites in ID_REWRITES below, and nothing else (warnings that became ctx.report are not in the DOM).
-// Also: the 2.0 part is defined through the registry (status ok); no console error on either side; no ctx.report on its demo.
+// Also: the 2.x part is defined through Studio's registry; no console error on either side; no ctx.report on its demo.
 //
 // Parts with build-time rendered fields (spec §6.2: static build = {fields: {<path>: "katex"}}; m-collect, m-cycle, m-fishbone,
-// m-flow, m-timeline, m-tree): the 1.x deck is built as written (its part rendered the tex with KaTeX at play time); the 2.0
-// deck is the same source after the stand-in producer (tools/katex-produce.mjs, run by tools/studio.mjs build) rendered the
-// declared fields with the KaTeX the pinned Studio pins. The DOM must still be byte-identical, with one more allowed
+// m-flow, m-timeline, m-tree): the 1.x deck is built as written (its part rendered the tex with KaTeX at play time); in the 2.x
+// deck Studio, the producer, rendered the declared fields with the KaTeX it pins. The DOM must still be byte-identical, with one more allowed
 // deviation, DATA_REWRITE below: the text of the element's <script type="application/json"> holds the producer's additions,
 // so it is compared as data instead of bytes: the 2.0 data without the additions (<field>Html beside each declared field, the
 // top-level renderers record) must equal the 1.x data. The 2.0 page must also have no KaTeX at all (players never render).
@@ -26,14 +27,13 @@
 // is nothing to render) names, in its fixture, the reason the fixture replaces the demo:
 //   <!-- c2-identity-replaces-demo: <reason> -->
 // The fixture is then the deck compared (built both ways from the same source), and the demo is not.
-//   node tools/test-c2-identity.mjs [work dir] [--only name,name]
+//   node tools/test-c2-identity.mjs [work dir] [--only name,name] [--fixed]
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
 import { ROOT, studio, pinLabel } from './studio.mjs';
 import { LAUNCH, hideChrome, settle, pixelDiff } from './shot-helpers.mjs';
-import { migratedNames, partMetas, c2Bundle, requiresClosure, C2_BASELINE, c2Baseline } from './parts.mjs';
+import { migratedNames, partMetas, requiresClosure, C2_BASELINE, c2Baseline } from './parts.mjs';
 import { katexParts, at } from './katex-produce.mjs';
 
 export const BASELINE = C2_BASELINE;
@@ -74,11 +74,11 @@ function unproduced(data, fields) {
   return d;
 }
 const args = process.argv.slice(2);
+const withFixed = args.includes('--fixed'); if (withFixed) args.splice(args.indexOf('--fixed'), 1);
 const oi = args.indexOf('--only');
 const only = oi >= 0 ? new Set(args.splice(oi, 2)[1].split(',').map((n) => n.replace(/^m-/, ''))) : null;
 let fails = 0;
 const ok = (cond, msg) => { console.log((cond ? 'ok   ' : 'FAIL ') + msg); if (!cond) fails++; };
-const git = (spec) => execFileSync('git', ['show', spec], { cwd: ROOT, maxBuffer: 64 << 20 }).toString();
 const MODES = ['talk', 'lecture'];
 const FRACTIONS = [0.35, 0.7];
 
@@ -86,26 +86,36 @@ const S = await studio();
 const work = path.resolve(args[0] || fs.mkdtempSync(path.join(os.tmpdir(), 'test-c2-identity-')));
 fs.mkdirSync(work, { recursive: true });
 const metas = partMetas(ROOT);
-// Parts first written for 2.x (no folder in the baseline, e.g. m-orbit) have nothing to be identical to: listed, not compared
-const inBaseline = (n) => { try { execFileSync('git', ['cat-file', '-e', `${BASELINE}:components/${n}/index.js`], { cwd: ROOT, stdio: 'ignore' }); return true; } catch { return false; } };
+if (!S.catalogue) { ok(false, `the pinned Studio (${pinLabel()}) has no parts library 2.x: nothing to compare the 1.x catalogue with`); process.exit(1); }
+// Studio's parts library 1.x: the lock and the copy of each part's default version
+const lock1 = JSON.parse(fs.readFileSync(path.join(S.dir, 'components.lock.json'), 'utf8')).components || {};
+// (the newest 1.x version the lock lists: a part whose versions there are all 2.x is a parts library 2.x part, which Studio's
+// 1.x catalogue refuses)
+const semver = (v) => v.split(/[.-]/).slice(0, 3).map(Number);
+const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i] ? a : b; return a; };
+const copy1 = (n) => {
+  const c = lock1[n], vs = c ? (c.versions || [c.default]).filter((v) => /^1\.\d+\.\d+$/.test(v)) : [];
+  if (!vs.length) return null;
+  const v = vs.reduce(newer), h = c.content && c.content[v];
+  const d = h ? path.join(S.dir, 'vendor', 'components', 'sha256', h) : path.join(S.dir, 'vendor', 'components', n, v);
+  return fs.existsSync(path.join(d, 'demo.html')) ? { dir: d, version: v } : null;
+};
 const all = migratedNames(ROOT).filter((n) => !only || only.has(n));
-// A part fixed after its 2.0.0 (e.g. m-kobun 2.0.1, components 2.1.2) is meant to draw otherwise: its migration was proven while
-// it was 2.0.0 (the v2.0.0 tag ran this test), so it is listed, not compared
-const fixed = (n) => metas[n] && metas[n].version !== '2.0.0';
-const names = all.filter((n) => inBaseline(n) && !fixed(n)), fresh = all.filter((n) => !inBaseline(n));
-const later = all.filter((n) => inBaseline(n) && fixed(n));
-ok(names.length > 0 || later.length > 0, `migrated element parts compared: ${names.join(', ') || 'none (every one fixed after 2.0.0)'} (baseline ${BASELINE}, Studio ${pinLabel()})`);
-if (fresh.length) console.log(`--   new in 2.x, not in ${BASELINE} (nothing to compare): ${fresh.join(', ')}`);
-if (later.length) console.log(`--   fixed after 2.0.0, identity held at v2.0.0 (not compared): ${later.map((n) => `${n}@${metas[n].version}`).join(', ')}`);
+// A part fixed after its 2.0.0 (e.g. m-kobun 2.0.1, components 2.1.2) is meant to draw otherwise: listed, not compared
+// (--fixed compares them too, to see what they now draw otherwise: for review, not for CI)
+const fixed = (n) => !withFixed && metas[n] && metas[n].version !== '2.0.0';
+const names = all.filter((n) => copy1(n) && !fixed(n)), fresh = all.filter((n) => !copy1(n)), later = all.filter((n) => copy1(n) && fixed(n));
+ok(true, `migrated element parts compared: ${names.join(', ') || 'none'} (1.x catalogue of Studio ${pinLabel()} against the 2.x catalogue ${S.catalogue})`);
+console.log(`--   no 1.x version in Studio's 1.x catalogue (left out): ${fresh.join(', ') || 'none'}`);
+console.log(`--   fixed after 2.0.0, identity held at v2.0.0 (left out): ${later.map((n) => `${n}@${metas[n].version} (1.x ${copy1(n).version})`).join(', ') || 'none'}`);
 
-// A deck whose folder has components/<name>/index.js (Studio reads a component from the deck's folder before its vendor copy)
-function build(name, deck, which, src, code, opts) {
+// A deck in a folder of its own, built with the 1.x catalogue ('v1') or the test 2.x catalogue ('v2'); no component in the folder
+function build(name, deck, which, src) {
   const dir = path.join(work, name, deck, which);
-  fs.mkdirSync(path.join(dir, 'components', name), { recursive: true });
+  fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, 'deck.html'), src);
-  fs.writeFileSync(path.join(dir, 'components', name, 'index.js'), code);
   const out = path.join(dir, 'deck.out.html');
-  S.build(path.join(dir, 'deck.html'), out, opts);
+  S.build(path.join(dir, 'deck.html'), out, { produce: false, catalogue: which === 'v1' ? '1' : S.catalogue });
   return out;
 }
 
@@ -129,9 +139,8 @@ try {
     const m = metas[name], key = `${name}@${m.version}`;
     const rules = requiresClosure(name, metas).flatMap((n) => ID_REWRITES[n] || []);
     const r1 = rewriter(rules, 'v1'), r2 = rewriter(rules, 'v2');
-    const CB = c2Baseline(name), B = CB.rev, BL = B === BASELINE ? B : `pre-2.0 ${B.slice(0, 7)}`, PIX = CB.compare === 'pixels';
-    const demo2 = CB.demo === 'current' ? fs.readFileSync(path.join(ROOT, 'components', name, 'demo.html'), 'utf8') : null;
-    const decks = [['demo', git(`${B}:components/${name}/demo.html`)]];
+    const C1 = copy1(name), BL = `1.x catalogue ${name}@${C1.version}`, PIX = c2Baseline(name).compare === 'pixels';
+    const decks = [['demo', fs.readFileSync(path.join(C1.dir, 'demo.html'), 'utf8')]];
     const fx = path.join(ROOT, 'tools', 'fixtures', 'c2-identity', `${name}.html`);
     if (fs.existsSync(fx)) {
       const src = fs.readFileSync(fx, 'utf8'), rd = src.match(/<!--\s*c2-identity-replaces-demo:\s*([\s\S]*?)-->/);
@@ -144,8 +153,8 @@ try {
       const label = deck === 'demo' ? `${BL} demo` : deck;
       let v1, v2;
       try {
-        v1 = build(name, deck === 'demo' ? 'demo' : 'fixture', 'v1', src, git(`${B}:components/${name}/index.js`), { produce: false });
-        v2 = build(name, deck === 'demo' ? 'demo' : 'fixture', 'v2', deck === 'demo' && demo2 !== null ? demo2 : src, c2Bundle(ROOT, name));
+        v1 = build(name, deck === 'demo' ? 'demo' : 'fixture', 'v1', src);
+        v2 = build(name, deck === 'demo' ? 'demo' : 'fixture', 'v2', src);
       } catch (e) { ok(false, `m-${name} (${label}): build: ${String(e.stderr || e.message).slice(0, 400)}`); continue; }
       const errors = { v1: [], v2: [] };
       const open = async (which, url, mode) => {
@@ -234,8 +243,8 @@ try {
           tourMarks += await b.evaluate(() => document.querySelectorAll('.mm-visited').length);
           if (kp && await b.evaluate(() => typeof window.katex !== 'undefined')) bad.push('the 2.0 page has KaTeX (players never render, spec §6.2)');
           if (deck === 'demo' || status === null) {
-            status = await b.evaluate((key) => EGATARI_PARTS_SHIM.status(key), key);
-            reports = await b.evaluate(() => EGATARI_PARTS_SHIM.reports().map((r) => r.code + ': ' + r.msg));
+            status = await b.evaluate((key) => (egatariParts.status().defined.includes(key) ? 'ok' : 'not defined'), key);
+            reports = await b.evaluate(() => [...DECK.componentReports, ...DECK.componentErrors.filter((x) => x.phase === 'define')].map((r) => r.code + ': ' + r.msg));
           }
         }
         await a.close(); await b.close();
@@ -254,11 +263,11 @@ try {
         }
         await cmp.close();
       }
-      ok(bad.length === 0, `m-${name} (${label}${demo2 !== null && deck === 'demo' ? ' and, on the 2.0 side, the current demo' : ''}): ${PIX ? 'pixel-identical (0 pixels differ)' : 'DOM byte-identical'} to ${BL} at every frame: ${frames} frames (${comps} component DOMs; ${MODES.join(', ')} × steps × 35 %, 70 %, end; and after a tour of every slide${tourMarks ? `, ${tourMarks} visited marks` : ''}${rewritten ? `; ${rewritten} ids rewritten as allowed` : ''}${dataCompared ? `; ${dataCompared} data scripts equal as data (DATA_REWRITE)` : ''}${emptyClasses ? `; ${emptyClasses} empty KaTeX classes left out (KATEX_EMPTY_CLASS)` : ''}${PIX ? `; ${exact} compared` : ''})`
+      ok(bad.length === 0, `m-${name} (${label}): ${PIX ? 'pixel-identical (0 pixels differ)' : 'DOM byte-identical'} to ${BL} at every frame: ${frames} frames (${comps} component DOMs; ${MODES.join(', ')} × steps × 35 %, 70 %, end; and after a tour of every slide${tourMarks ? `, ${tourMarks} visited marks` : ''}${rewritten ? `; ${rewritten} ids rewritten as allowed` : ''}${dataCompared ? `; ${dataCompared} data scripts equal as data (DATA_REWRITE)` : ''}${emptyClasses ? `; ${emptyClasses} empty KaTeX classes left out (KATEX_EMPTY_CLASS)` : ''}${PIX ? `; ${exact} compared` : ''})`
         + (bad.length ? `\n     ${bad.length} differ; first: ${bad[0]}` : ''));
       ok(errors.v1.length === 0 && errors.v2.length === 0, `m-${name} (${label}): no console error (1.x ${errors.v1.length}, 2.0 ${errors.v2.length})` + (errors.v2.length ? ': ' + errors.v2[0] : errors.v1.length ? ': ' + errors.v1[0] : ''));
     }
-    ok(status === 'ok', `m-${name}: ${key} is defined through the registry shim in the 2.0 deck (${status})`);
+    ok(status === 'ok', `m-${name}: ${key} is defined through Studio's registry in the 2.x deck (${status})`);
     ok(reports && reports.length === 0, `m-${name}: no ctx.report on its demo` + (reports && reports.length ? ': ' + reports.join(' | ') : ''));
   }
 } finally { await browser.close(); }

@@ -1,5 +1,5 @@
 // Components 2.0: valid data never reports. Every migrated element part's demo.html and every identity fixture
-// (tools/fixtures/c2-identity/*.html), built with the pinned Egatari Studio through the registry shim, must produce no
+// (tools/fixtures/c2-identity/*.html), built with the pinned Egatari Studio and this tree's parts (tools/studio.mjs), must produce no
 // ctx.report record at all (of any code, registry failures included) while it is played: every slide and step at t = 0.3 and
 // at its end, in the talk and lecture views, and after a tour of every slide; played once first and the fonts awaited, so
 // that parts which report measured sizes only once the fonts are loaded (m-syntax) see the same fonts on every run. A part that starts throwing on valid data is
@@ -79,7 +79,7 @@ try {
         play();
         for (let j = 0; j < DECK.slides.length; j++) { DECK.go(j, DECK.slides[j]._max, false); await new Promise((r) => setTimeout(r, 20)); }
         await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-        return EGATARI_PARTS_SHIM.reports().map((r) => ({ tag: r.tag, key: r.key, code: r.code, msg: r.msg }));
+        return [...DECK.componentReports, ...DECK.componentErrors.filter((x) => x.phase === "define")].map((r) => ({ tag: r.tag, key: r.key, code: r.code, msg: r.msg }));
       }, mode);
       await p.close();
       // each view is a fresh page, so its records are its own; both views must give the expected records

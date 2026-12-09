@@ -41,7 +41,8 @@ try {
     };
     return walk(c, 0);
   }, si);
-  const render = (si, k, t) => page.evaluate(([si, k, t]) => { DECK.seek(si, 0, 0); DECK.slides[si]._comps[0].render(k, t); }, [si, k, t]);
+  // through the player (render gets the player's ctx, spec §8.4; a part is never rendered without one)
+  const render = (si, k, t) => page.evaluate(([si, k, t]) => { DECK.seek(si, 0, 0); DECK.seek(si, k, t); }, [si, k, t]);
   // Pixels: the DOM is compared exactly (above); the shots only have to agree to antialiasing noise. The same DOM is not always rasterized to the same
   // bits (a few hundred edge pixels of strokes and text, up to about 30 levels, depending on what was painted before), so two shots are the same when no
   // 8 x 8 block of the two shots differs in its mean by more than TOL (single edge pixels may differ a lot on a software renderer; a block mean does not).

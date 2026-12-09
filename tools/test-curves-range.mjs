@@ -39,7 +39,7 @@ const run = async (b, name, body) => {
   await p.waitForFunction(() => window.DECK && DECK.ready, null, { timeout: 15000 });
   const reports = await p.evaluate(() => {
     DECK.slides.forEach((s, i) => { for (let k = 0; k <= s._max; k++) DECK.seek(i, k, Infinity); });
-    return (window.EGATARI_PARTS_SHIM ? EGATARI_PARTS_SHIM.reports() : []).map((r) => r.code + ': ' + r.msg);
+    return [...DECK.componentReports, ...DECK.componentErrors.filter((x) => x.phase === "define")].map((r) => r.code + ': ' + r.msg);
   });
   await p.close();
   return { reports, log };

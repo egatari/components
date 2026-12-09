@@ -81,7 +81,7 @@ try {
     await en.p.close();
     const ja = await open(deck('ja', co('device="tablet"', [{ x: 0.5, y: 0.5, text: 'x', gesture: 'pinch' }])));
     await look(ja.p, 0, 1);
-    const rep = await ja.p.evaluate(() => EGATARI_PARTS_SHIM.reports().map((x) => x.code + ' ' + x.msg));
+    const rep = await ja.p.evaluate(() => [...DECK.componentReports, ...DECK.componentErrors.filter((x) => x.phase === "define")].map((x) => x.code + ' ' + x.msg));
     ok(rep.some((r) => /^data \[callout\] callout 1: gesture "pinch" is not/.test(r)), 'an unknown gesture: data');
     ok(rep.some((r) => /^attr \[callout\] device="tablet" is not phone/.test(r)), 'an unknown device: attr');
     ok(en.errs.length === 0 && ja.errs.length === 0, 'no page errors');

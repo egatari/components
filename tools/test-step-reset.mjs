@@ -153,8 +153,10 @@ if (decks.kobun) {
 // Presenter view: with a card open on the main window, the presenter view's current frame is the declared rendering (m-kobun, slide 1 step 2)
 if (decks.kobun) {
   const ref = await b.newPage({ viewport: { width: 1280, height: 720 } });
-  // the pinned Studio's presenter frame is view=follow as written (Player 1.5.0 later always previews; Studio's copy then adds preview=1)
-  await ref.goto(fileUrl(decks.kobun) + '?view=follow');
+  // the presenter frame as the pinned Studio writes it: view=follow, and preview=1 where its presenter always previews (Player 1.5.0;
+  // kit/presenter.js)
+  const FOLLOW = /view=follow&preview=1/.test(fs.readFileSync(path.join(S.dir, 'kit', 'presenter.js'), 'utf8')) ? '?view=follow&preview=1' : '?view=follow';
+  await ref.goto(fileUrl(decks.kobun) + FOLLOW);
   await ready(ref);
   await ref.addStyleTag({ content: HIDE });
   await goTo(ref, 0, 2);

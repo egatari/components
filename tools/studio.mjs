@@ -12,8 +12,9 @@
 //   - later Studio reads them from vendor/components/<name>/<version>/ with components.lock.json; the overlay then
 //     writes version "0.0.0-test" and makes it the default in the lock
 // Migrated element parts (2.0 parts with an element, e.g. m-bars): the pinned Studio has no parts registry, so the overlay
-// writes, as their index.js, the registry shim with the parts they require and the part itself (tools/parts.mjs c2Bundle).
-// The 1.x tests then build, play and check them through the shim's bridge to DECK. Library parts are not overlaid.
+// writes, as their index.js, the registry shim with the parts they require and the part itself (tools/parts.mjs c2Bundle),
+// and the tests play them through the shim's bridge to DECK; library parts are not overlaid. A Studio with the parts
+// library 2.x gets this tree as a real catalogue instead (overlay2 below), and the tests use its own registry and player.
 // Build-time rendering (spec §6.2): the pinned Studio does not render parts' declared fields yet, so build() first runs the
 // stand-in producer (tools/katex-produce.mjs) on the deck when it uses a migrated part with katex fields, writing the result to
 // <deck>.produced.html beside it (same folder, so relative files resolve) and building that. build(src, out, {produce: false})
@@ -101,8 +102,10 @@ export function contentHash(files) {
 // built with --components-catalogue TEST_CATALOGUE; the 1.x catalogue stays as Studio ships it (its real 1.x versions).
 // The two lock files and vendor/ are restored to Studio's commit first, so an earlier test catalogue never lingers; the import is
 // skipped when the catalogue already there has the same manifest sha256.
-export const TEST_CATALOGUE = `${JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version.replace(/-.*$/, '')}-rc.999`;
+// (read when a Studio is overlaid, not on import: tools/gallery.mjs runs from a copy of tools/ with no package.json beside it)
+export const testCatalogue = () => `${JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version.replace(/-.*$/, '')}-rc.999`;
 async function overlay2(dir) {
+  const TEST_CATALOGUE = testCatalogue();
   const lock2File = path.join(dir, 'components2.lock.json');
   // tools/release.mjs in a process of its own (it imports this module)
   const rel = path.join(ROOT, '.studio-release', TEST_CATALOGUE);
@@ -169,7 +172,8 @@ function overlay(dir) {
 }
 
 let cached = null;
-// Returns {dir, layout, catalogue?, compDir(name), build(src, out, {produce, catalogue}), produced(src, dir), browser: {launch, fileUrl}}
+// Returns {dir, layout, catalogue?, compDir(name), build(src, out, {produce, catalogue}), produced(src, dir), bundle(name),
+// folder(src, work, {catalogue}), browser: {launch, fileUrl}}
 export async function studio() {
   if (cached) return cached;
   const dir = process.env.EGATARI_STUDIO ? path.resolve(process.env.EGATARI_STUDIO) : path.join(ROOT, '.studio');
@@ -191,7 +195,23 @@ export async function studio() {
   // catalogue: the parts library to build with: the test catalogue (default, when Studio has 2.x), or '1' for 1.x as shipped
   const build = (src, out, { produce = true, catalogue = s.catalogue } = {}) =>
     execFileSync(process.execPath, [path.join(dir, 'kit', 'build.mjs'), produce ? produced(src) : src, '-o', out, ...(catalogue ? ['--components-catalogue', catalogue] : [])], { stdio: 'pipe' });
-  cached = { ...s, build, produced, browser };
+  // bundle(name): a library or element part with the parts it requires, for a page that is not a Studio deck: through Studio's own
+  // registry (kit/parts-registry.js) when Studio has one, else the shim
+  const regFile = path.join(dir, 'kit', 'parts-registry.js');
+  const bundle = (name) => c2Bundle(ROOT, name, s.catalogue && fs.existsSync(regFile) ? { registry: fs.readFileSync(regFile, 'utf8') } : {});
+  // folder(src, work): a working folder as a teacher has it: src's folder copied to work (its out/ left out), with egatari.json
+  // naming the catalogue (kit/check.mjs reads it there; build gets it as --components-catalogue). Returns the copied deck's path.
+  const folder = (src, work, { catalogue = s.catalogue } = {}) => {
+    const from = path.dirname(path.resolve(src));
+    fs.mkdirSync(work, { recursive: true });
+    fs.cpSync(from, work, { recursive: true, filter: (f) => path.relative(from, f).split(path.sep)[0] !== 'out' });
+    if (catalogue) {
+      const cfg = path.join(work, 'egatari.json'), j = fs.existsSync(cfg) ? JSON.parse(fs.readFileSync(cfg, 'utf8')) : {};
+      fs.writeFileSync(cfg, JSON.stringify({ ...j, componentsCatalogue: catalogue }, null, 2) + '\n');
+    }
+    return path.join(work, path.basename(src));
+  };
+  cached = { ...s, build, produced, bundle, folder, browser };
   return cached;
 }
 

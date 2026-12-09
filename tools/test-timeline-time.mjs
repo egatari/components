@@ -46,7 +46,7 @@ try {
     const texts = [...e.querySelectorAll('text')].filter((t) => +(t.closest('g[opacity]') || t).getAttribute('opacity') !== 0).map((t) => t.textContent);
     return { texts, aria: e.getAttribute('aria-label'), today: !!e.querySelector('g.today') };
   }, i);
-  const reports = (p) => p.evaluate(() => EGATARI_PARTS_SHIM.reports().map((x) => x.code + ' ' + x.msg));
+  const reports = (p) => p.evaluate(() => [...DECK.componentReports, ...DECK.componentErrors.filter((x) => x.phase === "define")].map((x) => x.code + ' ' + x.msg));
 
   n = 0;
   const ja = build('ja', 'ja', [

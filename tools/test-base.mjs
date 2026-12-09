@@ -65,7 +65,7 @@ function make(Base, kind){
     cues(k){ return [0.5]; }
   };
 }
-var BASE = EGATARI_PARTS_SHIM.get("base", "1.3.0");
+var BASE = egatariParts.get("base@1.3.0");
 KINDS.forEach(function(kind, i){ customElements.define("x-d" + i, make(DECK.MotionElement, kind)); customElements.define("x-b" + i, make(BASE.MotionElement, kind)); });
 `;
 const S = await studio();
@@ -80,10 +80,12 @@ fs.writeFileSync(path.join(work, 'deck.html'), `<!DOCTYPE html>
 </div></body></html>
 `);
 const out = path.join(work, 'deck.out.html');
-S.build(path.join(work, 'deck.html'), out);
-// the shim and base after the deck's own scripts (deck.js), before the load event; tools/variant.js as the reference
+// with the 1.x catalogue: a 2.x-only deck gets the lean player (no DECK.MotionElement, DECK.clamp01, DECK.Plot, DECK.shape …),
+// and those are the reference here
+S.build(path.join(work, 'deck.html'), out, { catalogue: '1' });
+// Studio's registry (kit/parts-registry.js) and base after the deck's own scripts (deck.js), before the load event; tools/variant.js as the reference
 const html = fs.readFileSync(out, 'utf8'), end = html.lastIndexOf('</body>');
-const inject = [read('tools/registry-shim.js'), read('components/shape/index.js'), read('components/base/index.js'), read('tools/variant.js') + '\nwindow.VARIANT = VARIANT;', CLASSES].map((s) => `<script>\n${s}\n</script>\n`).join('');
+const inject = [fs.readFileSync(path.join(S.dir, 'kit', 'parts-registry.js'), 'utf8'), read('components/shape/index.js'), read('components/base/index.js'), read('tools/variant.js') + '\nwindow.VARIANT = VARIANT;', CLASSES].map((s) => `<script>\n${s}\n</script>\n`).join('');
 fs.writeFileSync(out, html.slice(0, end) + inject + html.slice(end));
 
 const browser = await S.browser.launch();
@@ -96,7 +98,7 @@ try {
   await page.goto(S.browser.fileUrl(out) + '?mode=video');
   await page.waitForFunction(() => window.DECK && DECK.ready, null, { timeout: 15000 });
   const r = await page.evaluate(() => {
-    const B = EGATARI_PARTS_SHIM.get('base', '1.3.0'), res = {};
+    const B = egatariParts.get('base@1.3.0'), res = {};
     res.keys = Object.keys(B);
     const same = (a, b) => Object.is(a, b);
     const host = document.getElementById('host');

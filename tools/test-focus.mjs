@@ -78,7 +78,7 @@ ${slide(fo(`<img src="${GIF}" alt="x" width="4000" height="3000">`, { views: [{ 
     S.build(src, out);
     const { p, errs } = await open(out);
     for (let i = 0; i < 5; i++) await p.evaluate((i) => DECK.seek(i, 1, Infinity), i);
-    const rep = await p.evaluate(() => EGATARI_PARTS_SHIM.reports().map((x) => x.code + ' ' + x.msg));
+    const rep = await p.evaluate(() => [...DECK.componentReports, ...DECK.componentErrors.filter((x) => x.phase === "define")].map((x) => x.code + ' ' + x.msg));
     ok(rep.some((r) => /^data \[focus\] put the picture in/.test(r)), 'no image: data');
     ok(rep.some((r) => /^data \[focus\] the <img> needs alt/.test(r)), 'no alt: data');
     ok(rep.some((r) => /^data \[focus\] view 1: a box reaches outside the picture/.test(r)), 'a box outside: data, clamped');

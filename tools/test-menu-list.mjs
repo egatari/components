@@ -54,7 +54,7 @@ try {
     await p.evaluate(() => DECK.go(4, 0, false));
     await p.click('#s-trouble m-menu a[href="#s-fix02"]');
     await p.waitForTimeout(300);
-    const at = await p.evaluate(() => { const n = +String(location.hash).replace(/^#/, '').split(':')[0]; return document.querySelectorAll('section.slide')[n - 1].id; });
+    const at = await p.evaluate(() => DECK.slides[DECK.state().slide - 1].id);   // the player's position (the URL fragment is a slide key or a number, by player)
     ok(at === 's-fix02', 'clicking a symptom card goes to its fix slide (' + at + ')');
     ok(errs.length === 0, 'demo: no page errors' + (errs.length ? ': ' + errs.join(' | ') : ''));
     await p.close();
@@ -74,7 +74,7 @@ try {
     const { p, errs } = await open(deck('ja', '<m-menu layout="list"><a href="#s-b" data-msg="通信に失敗しました">送れない</a><a href="#s-c">ほかのとき</a></m-menu><m-menu layout="table"><a href="#s-b">x</a></m-menu>'));
     const r = await look(p, 'm-menu');
     ok(r.aria === 'スライドへのリンク 2 件：「通信に失敗しました」と出たとき：送れない、ほかのとき', 'ja: spoken name (' + r.aria + ')');
-    const rep = await p.evaluate(() => EGATARI_PARTS_SHIM.reports().map((x) => x.code + ' ' + x.msg));
+    const rep = await p.evaluate(() => [...DECK.componentReports, ...DECK.componentErrors.filter((x) => x.phase === "define")].map((x) => x.code + ' ' + x.msg));
     const t = await look(p, 'm-menu[layout="table"]');
     ok(rep.some((x) => /^attr \[menu\] layout="table" is not grid or list; grid/.test(x)) && !t.list, 'an unknown layout: attr, drawn as the grid');
     ok(errs.length === 0, 'ja: no page errors' + (errs.length ? ': ' + errs.join(' | ') : ''));

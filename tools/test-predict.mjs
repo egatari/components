@@ -4,9 +4,10 @@
 //      toggle or deck:pos on the same slide keep them; ctx.reset keeps them (spec §8.4: it MUST NOT clear viewer input); entering
 //      from another slide or ctx.entered restores the author's (egatari-input); deck:pos alone does nothing (predict 2.0.0 listens
 //      to no player event: ctx.entered only)
-// predict 2.0.0 runs through the registry shim (tools/parts.mjs c2Bundle), which builds the 2.0 ctx itself (entered from the
-// slide the viewer is on, live null). A render with a hand-made ctx (entered, reset, live) calls the part's own render
-// (__r: the class's prototype method, below the shim's and base's instance wrappers).
+// The part comes from the test catalogue and Studio's player passes the ctx (tools/studio.mjs). Moves within the slide are the
+// viewer's step moves (__to: DECK.next / DECK.prev); DECK.go is a jump, which enters the slide (spec §8.4 entered). A render
+// with a hand-made ctx (entered, reset, live) calls the part's own render (__r: the class's prototype method, below base's
+// instance wrapper).
 //   3. ?mode=video: no buttons or fields, input() and clicks change nothing
 //   4. print (media emulation): no buttons shown, the author's counts as text; afterwards the screen keeps the viewer's counts
 //   5. the learner's own prediction: marked, kept into the answer step and told right or wrong there, reset on entering the slide
@@ -42,6 +43,16 @@ try {
     await page.evaluate(() => document.fonts.ready);
     // events from the first component, and a reader of what it shows
     await page.evaluate(() => {
+      // a move to step k: within the slide by the viewer's step moves (DECK.next / DECK.prev, not a jump: viewer input stays,
+      // spec §8.4 Viewer input); to another slide by DECK.go (a jump: entering, input reset)
+      window.__to = (i, k) => {
+        const at = () => DECK.state();
+        if (at().slide - 1 !== i) { DECK.go(i, k, false); return; }
+        for (let n = 0; n < 64 && at().step !== k; n++) { if (at().step < k) DECK.next(); else DECK.prev(); }
+      };
+      // the player's ctx.answer (spec §8.4) reaches the page as deck:answer {slideKey, index, id, correct, value?}: the first part's
+      window.__ans = [];
+      document.addEventListener('deck:answer', (e) => { const d = e.detail; if (d.slideKey === DECK.slides[0]._key && d.index === 0) window.__ans.push('value' in d ? [d.id, d.correct, d.value] : [d.id, d.correct]); });
       window.__ev = [];
       const c = DECK.slides[0]._comps[0];
       c.addEventListener('egatari-input', (e) => window.__ev.push(e.detail.counts));
@@ -55,7 +66,7 @@ try {
   // ---- 1. buttons, typed numbers, input()
   {
     const { page, errors, warns } = await open();
-    await page.evaluate(() => DECK.go(0, 1, false));
+    await page.evaluate(() => __to(0, 1));
     const comp = page.locator('m-predict').first();
     const w0 = await page.evaluate(() => __w(DECK.slides[0]._comps[0]));
     await comp.locator('.pd-ctl').nth(1).locator('button').nth(1).click();   // +1 on 軽い球
@@ -94,24 +105,24 @@ try {
     const { page } = await open();
     const r = await page.evaluate(() => {
       const c = DECK.slides[0]._comps[0], o = {};
-      DECK.go(0, 1, false); c.input(0, 30); c.input(1, 9);
+      __to(0, 1); c.input(0, 30); c.input(1, 9);
       __ev.length = 0;
-      DECK.go(0, 2, false); o.answer = c.counts().join(); o.answerShown = __shown(c).join();
-      DECK.go(0, 1, false); o.back = c.counts().join();
-      DECK.go(0, 1, false); o.same = c.counts().join();
-      DECK.go(0, 3, false); DECK.go(0, 2, false); o.fwd = c.counts().join();
+      __to(0, 2); o.answer = c.counts().join(); o.answerShown = __shown(c).join();
+      __to(0, 1); o.back = c.counts().join();
+      __to(0, 1); o.same = c.counts().join();
+      __to(0, 3); __to(0, 2); o.fwd = c.counts().join();
       __r(c, 2, 0.3, { mode: 'talk', entered: false }); o.frame = c.counts().join();
       o.evSameSlide = __ev.length;
       // autoplay toggled on and off, the presenter view connecting: deck:pos on the same slide
       document.dispatchEvent(new CustomEvent('deck:pos', { detail: { i: 0, k: 2 } }));
       document.dispatchEvent(new CustomEvent('deck:pos', { detail: { i: 0, k: 2, auto: true } }));
-      DECK.autoplay(true); DECK.autoplay(false); DECK.go(0, 2, false);
+      DECK.autoplay(true); DECK.autoplay(false); __to(0, 2);
       o.auto = c.counts().join(); o.evAuto = __ev.length;
       // another slide and back
-      DECK.go(1, 0, false); DECK.go(0, 2, false);
+      __to(1, 0); __to(0, 2);
       o.otherSlide = c.counts().join(); o.otherShown = __shown(c).join(); o.otherEv = __ev.map((x) => x.join());
       __ev.length = 0;
-      DECK.go(1, 0, false); DECK.go(0, 1, false); o.noDirtyEv = __ev.length;   // nothing changed: no event
+      __to(1, 0); __to(0, 1); o.noDirtyEv = __ev.length;   // nothing changed: no event
       c.input(0, 30); __ev.length = 0;
       __r(c, 1, Infinity, { mode: 'talk', entered: false, reset: true }); o.ctxReset = c.counts().join(); o.ctxResetEv = __ev.length;
       __r(c, 1, Infinity, { mode: 'talk', entered: false }); o.notEntered = c.counts().join();
@@ -157,7 +168,7 @@ try {
   // ---- 4. print: the author's counts; the screen keeps the viewer's
   {
     const { page } = await open();
-    await page.evaluate(() => { DECK.go(0, 2, false); const c = DECK.slides[0]._comps[0]; c.input(0, 30); c.choose(1); });
+    await page.evaluate(() => { __to(0, 2); const c = DECK.slides[0]._comps[0]; c.input(0, 30); c.choose(1); });
     await page.evaluate(() => { window.dispatchEvent(new Event('beforeprint')); });
     await page.emulateMedia({ media: 'print' });
     let r = await page.evaluate(() => {
@@ -178,18 +189,18 @@ try {
   // ---- 5. the learner's prediction
   {
     const { page } = await open();
-    await page.evaluate(() => DECK.go(0, 1, false));
+    await page.evaluate(() => __to(0, 1));
     const comp = page.locator('m-predict').first();
     await comp.locator('.pd-pick').nth(0).click();
     let r = await page.evaluate(() => { const c = DECK.slides[0]._comps[0]; return { dot: c.rows.map((x) => x.dot.getAttribute('opacity')).join(), pressed: c.rows[0].pick.getAttribute('aria-pressed'), say: c.say.textContent }; });
     ok(r.dot === '1,0,0' && r.pressed === 'true' && /重い球/.test(r.say), 'a click on a choice marks it as my prediction (and announces it)');
-    await page.evaluate(() => DECK.go(0, 2, false));
+    await page.evaluate(() => __to(0, 2));
     r = await page.evaluate(() => { const c = DECK.slides[0]._comps[0]; return { dot: c.rows.map((x) => x.dot.getAttribute('opacity')).join(), note: c.noteEl.textContent }; });
     ok(r.dot === '1,0,0' && /^予想ははずれ/.test(r.note), 'the prediction made at step 1 is kept and told wrong at the answer step');
     await comp.locator('.pd-pick').nth(2).click();
     r = await page.evaluate(() => { const c = DECK.slides[0]._comps[0]; return { note: c.noteEl.textContent, say: c.say.textContent }; });
     ok(/^予想は当たり/.test(r.note) && /当たり/.test(r.say), 'a right prediction is told right');
-    await page.evaluate(() => { DECK.go(1, 0, false); DECK.go(0, 2, false); });
+    await page.evaluate(() => { __to(1, 0); __to(0, 2); });
     r = await page.evaluate(() => { const c = DECK.slides[0]._comps[0]; return { dot: c.rows.map((x) => x.dot.getAttribute('opacity')).join(), note: c.noteEl.textContent }; });
     ok(r.dot === '0,0,0' && !/^予想/.test(r.note), 'the prediction is dropped on entering the slide from another slide');
     await page.close();
@@ -200,22 +211,22 @@ try {
   //      with a guess reports it once; again after going back; nothing without a guess or on a re-render of the same step
   {
     const { page } = await open();
-    await page.evaluate(() => DECK.go(0, 1, false));
+    await page.evaluate(() => __to(0, 1));
     const comp = page.locator('m-predict').first();
     await comp.locator('.pd-pick').nth(0).click();
-    await page.evaluate(() => DECK.go(0, 2, false));
-    let r = await page.evaluate(() => { const c = DECK.slides[0]._comps[0]; return { none: c._answer === null, dot: c.rows[0].dot.getAttribute('opacity') }; });
-    ok(r.none && r.dot === '1', 'without ctx.answer the answer step works as before and nothing is reported');
-    await page.evaluate(() => { const c = DECK.slides[0]._comps[0]; window.__ans = []; c._answer = (...a) => window.__ans.push(a); DECK.go(0, 1, false); });
+    await page.evaluate(() => __to(0, 2));
+    let r = await page.evaluate(() => { const c = DECK.slides[0]._comps[0]; return { has: typeof c._answer === 'function', dot: c.rows[0].dot.getAttribute('opacity') }; });
+    ok(r.has && r.dot === '1', 'the player passes ctx.answer; the answer step shows the guess');
+    await page.evaluate(() => { window.__ans = []; __to(0, 1); });
     await comp.locator('.pd-pick').nth(2).click();                 // the right guess, at step 1: not yet
     const n1 = await page.evaluate(() => window.__ans.length);
-    await page.evaluate(() => { DECK.go(0, 2, false); DECK.seek(0, 2, 0.3); DECK.seek(0, 2, Infinity); });   // arrive, then re-render
-    await page.evaluate(() => DECK.go(0, 1, false));
+    await page.evaluate(() => { __to(0, 2); DECK.seek(0, 2, 0.3); DECK.seek(0, 2, Infinity); });   // arrive, then re-render
+    await page.evaluate(() => __to(0, 1));
     await comp.locator('.pd-pick').nth(1).click();                 // a wrong guess
-    await page.evaluate(() => DECK.go(0, 2, false));               // arrive again
-    await page.evaluate(() => DECK.go(0, 1, false));
+    await page.evaluate(() => __to(0, 2));               // arrive again
+    await page.evaluate(() => __to(0, 1));
     await comp.locator('.pd-pick').nth(1).click();                 // taken back
-    await page.evaluate(() => DECK.go(0, 2, false));               // arrive without a guess
+    await page.evaluate(() => __to(0, 2));               // arrive without a guess
     r = await page.evaluate(() => JSON.stringify(window.__ans));
     ok(n1 === 0 && r === '[["q",true,"同時"],["q",false,"軽い球"]]', 'ctx.answer("q", correct, label) once on reaching the answer step with a guess, again after going back, not without one (' + r + ')');
     // predict 2.3.0 (spec §8.4 questions): the class declares the one id it answers, so players count it before the slide is shown
@@ -229,7 +240,7 @@ try {
     const { page } = await open();
     const r = await page.evaluate(() => {
       const c = DECK.slides[1]._comps[0], o = {};   // poll="p1" in the demo
-      DECK.go(1, 1, false);
+      __to(1, 1);
       const live = (v) => ({ poll: (id) => (id === 'p1' ? v : null) });
       __r(c, 1, Infinity, { mode: 'talk', live: live([3, 4, 5, 6]) });
       o.shown = __shown(c).join(); o.label = +c.liveEl.getAttribute('opacity'); o.ctl = c.rows.every((x) => x.ctl.style.display === 'none');
@@ -254,7 +265,7 @@ try {
   // ---- 7. keyboard
   {
     const { page } = await open();
-    await page.evaluate(() => DECK.go(0, 1, false));
+    await page.evaluate(() => __to(0, 1));
     const comp = page.locator('m-predict').first();
     const f = comp.locator('.pd-num').nth(0);
     await f.focus();
@@ -276,7 +287,7 @@ try {
   // ---- 8. digits typed into the field (Studio #69)
   {
     const { page } = await open();
-    await page.evaluate(() => DECK.go(0, 1, false));
+    await page.evaluate(() => __to(0, 1));
     const f = page.locator('m-predict').first().locator('.pd-num').nth(0);
     await f.focus(); await f.selectText();
     await page.keyboard.type('3'); await page.keyboard.press('Enter');
@@ -288,20 +299,20 @@ try {
   // ---- 9. real clicks: touch, next step, answer step (the pinned Studio passes ctx.reset to the touched part on each step entry)
   {
     const { page, errors } = await open();
-    await page.evaluate(() => DECK.go(0, 1, false));
+    await page.evaluate(() => __to(0, 1));
     const comp = page.locator('m-predict').first();
     await comp.locator('.pd-ctl').nth(0).locator('button').nth(1).click();   // +1 on 重い球
     await comp.locator('.pd-pick').nth(0).click();                           // my prediction: 重い球 (wrong)
     const read = () => page.evaluate(() => { const c = DECK.slides[0]._comps[0]; return { counts: c.counts().join(), shown: __shown(c).join(), dot: c.rows.map((x) => x.dot.getAttribute('opacity')).join(), note: c.noteEl.textContent, pos: DECK.state().step }; });
     const a = await read();
-    await page.evaluate(() => DECK.go(0, 2, false));
+    await page.evaluate(() => __to(0, 2));
     const b = await read();
-    await page.evaluate(() => DECK.go(0, 1, false));
+    await page.evaluate(() => __to(0, 1));
     const c = await read();
     ok(a.counts === '18,2,11' && a.dot === '1,0,0', 'real clicks at step 1: +1 and the prediction are set');
     ok(b.pos === 2 && b.counts === '18,2,11' && b.shown === '18人,2人,11人' && b.dot === '1,0,0' && /^予想ははずれ/.test(b.note), 'real clicks: the answer step keeps the count and the prediction, told wrong');
     ok(c.counts === '18,2,11' && c.dot === '1,0,0', 'real clicks: going back to step 1 keeps them');
-    await page.evaluate(() => { DECK.go(1, 0, false); DECK.go(0, 2, false); });
+    await page.evaluate(() => { __to(1, 0); __to(0, 2); });
     const d = await read();
     ok(d.counts === AUTHOR.join() && d.dot === '0,0,0' && !/^予想/.test(d.note), 'real clicks: a jump to another slide and back clears them');
     ok(errors.length === 0, 'real clicks: no console error' + (errors.length ? ': ' + errors[0] : ''));
@@ -321,6 +332,13 @@ try {
       await page.goto(S.browser.fileUrl(filePath));
       await page.waitForFunction(() => window.DECK && DECK.ready, null, { timeout: 15000 });
       await page.evaluate(() => document.fonts.ready);
+      await page.evaluate(() => {   // as in open() above
+        window.__to = (i, k) => {
+          const at = () => DECK.state();
+          if (at().slide - 1 !== i) { DECK.go(i, k, false); return; }
+          for (let n = 0; n < 64 && at().step !== k; n++) { if (at().step < k) DECK.next(); else DECK.prev(); }
+        };
+      });
       return { page, errors };
     };
     const buildDeck = (name, lang, slideHtml) => {
@@ -334,7 +352,7 @@ try {
     const enOut = buildDeck('lang-en', 'en', mpredict('unit="people" poll="p1" style="height:440px"', enData));
     {
       const { page, errors } = await openAt(enOut);
-      await page.evaluate(() => DECK.go(0, 1, false));
+      await page.evaluate(() => __to(0, 1));
       const comp = page.locator('m-predict').first();
       await comp.locator('.pd-pick').nth(0).click();   // guess "Heavy" (wrong: the answer is "Same")
       let r = await page.evaluate(() => {
@@ -358,7 +376,7 @@ try {
       ok(r.say === 'My guess: Heavy', 'en: picking a choice announces it in English (got ' + r.say + ')');
       const jp = /[぀-ヿ一-鿿]/;
       ok(![r.ok, r.live, r.pick, r.ctl, r.field, r.minus, r.plus, r.say, r.allText].some((s) => jp.test(s)), 'en: no Japanese anywhere in the SVG text or the UI aria-labels');
-      await page.evaluate(() => DECK.go(0, 2, false));
+      await page.evaluate(() => __to(0, 2));
       r = await page.evaluate(() => ({ note: DECK.slides[0]._comps[0].noteEl.textContent }));
       ok(/^Wrong\. /.test(r.note), 'en: a wrong guess is told "Wrong. " at the answer step (got ' + JSON.stringify(r.note) + ')');
       ok(errors.length === 0, 'en: no console error' + (errors.length ? ': ' + errors[0] : ''));
@@ -368,7 +386,7 @@ try {
     // ja: the default (demo.html, no override) still shows 「✓ 正解」 and 「投票の結果」
     {
       const { page, errors } = await openAt(out);
-      await page.evaluate(() => DECK.go(1, 0, false));
+      await page.evaluate(() => __to(1, 0));
       const r = await page.evaluate(() => ({
         ok: DECK.slides[0]._comps[0].rows[DECK.slides[0]._comps[0].data.answer].ok.textContent,
         live: DECK.slides[1]._comps[0].liveEl.textContent,
@@ -387,7 +405,7 @@ try {
       const r = await page.evaluate(() => {
         const c = DECK.slides[0]._comps[0], el = c.rows[c.data.answer].ok;
         const box = c.getBoundingClientRect(), okBox = el.getBoundingClientRect();
-        return { ok: el.textContent, fits: okBox.right <= box.right + 1, reports: EGATARI_PARTS_SHIM.reports().map((x) => x.code + ': ' + x.msg) };
+        return { ok: el.textContent, fits: okBox.right <= box.right + 1, reports: [...DECK.componentReports, ...DECK.componentErrors.filter((x) => x.phase === "define")].map((x) => x.code + ': ' + x.msg) };
       });
       ok(r.ok === 'これが正解！', 'labels.correct overrides the default mark (got ' + r.ok + ')');
       ok(r.fits, 'labels.correct: the overriding mark stays inside the element');

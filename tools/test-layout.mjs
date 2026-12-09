@@ -1,7 +1,7 @@
 // layout(ctx) (spec §8.4 Layout; design G1) in m-timer and m-predict, built with the pinned Egatari Studio. The player calls
 // layout on laid-out size changes, font loading and when the slide shows, then renders again. Studio scales the stage only
 // with a transform, so a part's box changes only when the page lays it out anew (a column next to text whose fonts finish
-// decoding after mount). The pinned Studio does not call layout yet, so the test calls it with a hand-made ctx:
+// decoding after mount). Checks 1–3 call it with a hand-made ctx; check 4 sees the player's own calls:
 //   1. the same size (spec 0bb840d: a player MAY call layout on every resize or each time the slide becomes current; a call at
 //      an unchanged size MUST be harmless): five calls with instant true and entered false, with focus on a control (m-predict:
 //      the count field with its caret; m-timer: the +1 min button), change nothing (no mutation in the part), keep viewer input,
@@ -12,8 +12,8 @@
 //      clock shows it); m-predict: focus on a control comes back to the rebuilt control in the same row and place (the field with
 //      its caret), m-timer: its ±1 min buttons are moved, not rebuilt, so a focused button keeps focus
 //   3. a box of size 0 (display:none): layout keeps the last drawing
-//   4. the test shim (tools/registry-shim.js) calls layout by itself when the laid-out size changes, not when only the stage's
-//      transform changes
+//   4. a stage scaled by a transform leaves the drawing as it is; when the slide becomes current again after the part's box
+//      changed, the player calls layout (instant true, entered false) and the part draws at its new size
 //   node tools/test-layout.mjs [work folder]
 import fs from 'node:fs';
 import os from 'node:os';
@@ -85,14 +85,18 @@ try {
       o.reports = reports.slice();
       // 3. size 0
       const svg1 = c.querySelector('svg'); c.style.display = 'none'; c.layout(ctx); o.hidden = c.querySelector('svg') === svg1; c.style.display = 'block';
-      // 4. the shim's own calls
-      await frame(); await frame();   // the observer's notifications for the size changes above
-      let calls = 0; const lay = c.layout; c.layout = function (x) { calls++; return lay.call(this, x); };
+      // 4. the player's own calls (spec §8.4 Layout): a stage scaled by a transform is not a new size (the drawing stays at the
+      // part's own size); each time the slide becomes current the player calls layout (instant, not entered) and renders again
+      await frame(); await frame();
+      const ctxs = []; const lay = c.layout; c.layout = function (x) { ctxs.push({ instant: x && x.instant, entered: x && x.entered }); return lay.call(this, x); };
       const stage = c.closest('.slide').parentElement, tf = stage.style.transform;
+      const w0 = +c.querySelector('svg').getAttribute('width');
       stage.style.transform = (tf || '') + ' scale(0.9)'; await frame(); await frame();
-      o.scaled = calls; stage.style.transform = tf; await frame();
-      c.style.width = '780px'; await frame(); await frame();
-      o.resized = { calls: calls - o.scaled, svgW: +c.querySelector('svg').getAttribute('width'), W: c.clientWidth };
+      o.scaled = { svgW: +c.querySelector('svg').getAttribute('width'), w0 }; stage.style.transform = tf; await frame();
+      c.style.width = '780px'; await frame();
+      const si = DECK.slides.findIndex((x) => x._comps && x._comps.includes(c)), at = DECK.state();
+      DECK.go(si === 0 ? 1 : 0, 0, false); await frame(); DECK.go(si, at.step, false); await frame(); await frame();
+      o.resized = { calls: ctxs.length, ctx: ctxs.every((x) => x.instant === true && x.entered === false), svgW: +c.querySelector('svg').getAttribute('width'), W: c.clientWidth };
       c.layout = lay;
       return o;
     }, name);
@@ -108,8 +112,8 @@ try {
     for (const f of r.focus) ok(f.before === f.after && (!f.caret || f.caret[0] === f.caret[1]), `${name}: focus on ${f.before} comes back after layout (${f.after}${f.caret ? `, caret ${f.caret.join('→')}, value ${f.value}` : ''})`);
     ok(r.reports.every((x) => x.startsWith(`size [${name}] `)), `${name}: layout reports with ctx, size code and prefix only (${r.reports.length}${r.reports.length ? ': ' + r.reports.join(' | ') : ''})`);
     ok(r.hidden, `${name}: layout in a box of size 0 keeps the drawing`);
-    ok(r.scaled === 0, `${name}: the shim does not call layout when only the stage is scaled (${r.scaled} call(s))`);
-    ok(r.resized.calls >= 1 && r.resized.svgW === r.resized.W, `${name}: the shim calls layout when the laid-out size changes (${r.resized.calls} call(s), svg ${r.resized.svgW} for ${r.resized.W})`);
+    ok(r.scaled.svgW === r.scaled.w0, `${name}: a stage scaled by a transform leaves the drawing at the part's own size (svg ${r.scaled.svgW}, was ${r.scaled.w0})`);
+    ok(r.resized.calls >= 1 && r.resized.ctx && r.resized.svgW === r.resized.W, `${name}: the player calls layout (instant, not entered) when the slide becomes current, and the part draws at its new size (${r.resized.calls} call(s), svg ${r.resized.svgW} for ${r.resized.W})`);
     ok(!errors.length, `${name}: no page errors${errors.length ? ': ' + errors.join(' | ') : ''}`);
     await page.close();
   }

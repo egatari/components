@@ -28,9 +28,11 @@ fs.writeFileSync(path.join(work, 'deck.html'), `<!DOCTYPE html>
 </div></body></html>
 `);
 const out = path.join(work, 'deck.out.html');
-S.build(path.join(work, 'deck.html'), out);
+// with the 1.x catalogue: a 2.x-only deck gets the lean player (no DECK.MotionElement, DECK.clamp01, DECK.Plot, DECK.shape …),
+// and those are the reference here
+S.build(path.join(work, 'deck.html'), out, { catalogue: '1' });
 const html = fs.readFileSync(out, 'utf8'), end = html.lastIndexOf('</body>');
-const inject = ['tools/registry-shim.js', 'components/shape/index.js', 'components/base/index.js', 'components/plot/index.js'].map((f) => `<script>\n${read(f)}\n</script>\n`).join('');
+const inject = [path.join(S.dir, 'kit', 'parts-registry.js'), ...['components/shape/index.js', 'components/base/index.js', 'components/plot/index.js'].map((f) => path.join(ROOT, f))].map((f) => `<script>\n${fs.readFileSync(f, 'utf8')}\n</script>\n`).join('');
 fs.writeFileSync(out, html.slice(0, end) + inject + html.slice(end));
 
 const PREFIX = partMeta(read('components/plot/index.js')).name + '-' + partMeta(read('components/plot/index.js')).version.replace(/\./g, '-') + '-';
@@ -43,7 +45,7 @@ try {
   await page.goto(S.browser.fileUrl(out) + '?mode=video');
   await page.waitForFunction(() => window.DECK && DECK.ready, null, { timeout: 15000 });
   const r = await page.evaluate(([PREFIX, PV]) => {
-    const P = EGATARI_PARTS_SHIM.get('plot', PV).Plot, host = document.getElementById('host');
+    const P = egatariParts.get('plot@' + PV).Plot, host = document.getElementById('host');
     const n0 = P.n;
     const OPTS = [
       { xr: [0, 10], yr: [0, 1] },
@@ -86,7 +88,7 @@ try {
     // the raw clipPath id (kept for the id checks below) is compared after normalising, in svg and clip
     const cmp = (x) => JSON.stringify(x.map(({ id, ...rest }) => rest));
     return { n: a.length, same: cmp(a) === cmp(b), firstDiff: a.findIndex((x, i) => cmp([x]) !== cmp([b[i]])), a0: a[1], b0: b[1],
-      ids: [b[0].id, b[1].id, b[b.length - 1].id], n0, n1: P.n, deckIds: [a[0].id, a[a.length - 1].id], d0, frozenPlot: Object.isFrozen(EGATARI_PARTS_SHIM.get('plot', PV)), prefixed, unprefixed };
+      ids: [b[0].id, b[1].id, b[b.length - 1].id], n0, n1: P.n, deckIds: [a[0].id, a[a.length - 1].id], d0, frozenPlot: Object.isFrozen(egatariParts.get('plot@' + PV)), prefixed, unprefixed };
   }, [PREFIX, partMeta(read('components/plot/index.js')).version]);
   console.log(`(reference: ${pinLabel()} kit/deck.js DECK.Plot)`);
   ok(errors.length === 0, 'no exception or console error' + (errors.length ? ': ' + errors[0] : ''));
