@@ -5,7 +5,7 @@
 //                 at a time, text and entities) and what it drops (elements with their subtree, attributes, style
 //                 declarations, URL-valued attributes, comments), with the list of what it dropped; texFrame without rendered
 //                 output shows the source as text and reports once ("… not rendered at build time")
-//   3. corpus     KaTeX's builder corpus (tools/katex-corpus.mjs: every formula of KaTeX 0.19.0's support_table.md and
+//   3. corpus     KaTeX's builder corpus (tools/katex-corpus.mjs: every formula of KaTeX 0.19.1's support_table.md and
 //                 supported.md, and Egatari's \hlE \hlT \hlM \htmlId \htmlData \htmlClass \morph), rendered with the
 //                 producer's options (tools/katex-produce.mjs) as htmlAndMathml (the default) and as html, read through the
 //                 reader. The drops the spec documents as losses (EXPECTED_LOSSES: \color, \textcolor, the errorColor of

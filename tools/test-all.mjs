@@ -32,7 +32,7 @@
 //      katex-produce  the stand-in producer of build-time tex (spec §6.2): KaTeX = the pinned Studio's, deterministic bytes, the
 //                     renderers record once at the top of the data, <field>Html beside each declared field (tools/test-katex-produce.mjs)
 //      markup-reader  components/markup-reader admits exactly egatari-spec's schema/rendered-markup-1.json (pinned in tools/spec.json),
-//                     drops and reports the rest, reads KaTeX's html as katex.render drew it; KaTeX 0.19.0's documented corpus
+//                     drops and reports the rest, reads KaTeX's html as katex.render drew it; KaTeX 0.19.1's documented corpus
 //                     read with nothing dropped, else each gap listed for the spec (tools/test-markup-reader.mjs)
 //      c2-identity    each migrated element part (2.0, e.g. m-bars, m-menu) draws byte-identical DOM to its v1.13.0 version on the
 //                     v1.13.0 demo, through the registry shim: every step at 35 %, 70 % and its end, talk and preview views,

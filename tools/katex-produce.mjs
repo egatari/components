@@ -3,7 +3,7 @@
 // it renders each declared field of the element's data (its child <script type="application/json">) with the KaTeX that the
 // pinned Studio pins (tools/studio.json → .studio/package-lock.json; KATEX_VERSION below must equal it), adds the result beside
 // the field (<field>Html: "tex" → "texHtml") and records the renderer once at the top level of the data:
-//   renderers: {katex: {version: "0.19.0", options: {output, displayMode, throwOnError, strict, trust}}}
+//   renderers: {katex: {version: "0.19.1", options: {output, displayMode, throwOnError, strict, trust}}}
 // (spec §6.2 Render; the same record belongs in the part's index.components entry, which the producer writes, not this tool).
 // Options are the build's (Studio's kit/core/build-core.mjs): strict "ignore", the trusted commands \htmlClass \htmlId
 // \htmlData (spec §8.0) and the macros of §8.0: \hlE \hlT \hlM, \morph, then macros.tex in the deck's folder and
@@ -20,9 +20,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { migratedNames, partClass } from './parts.mjs';
 
 export const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
-// The KaTeX version the pinned Studio (tools/studio.json, 03eaf06) locks; checked against .studio/package-lock.json and the
+// The KaTeX version the pinned Studio (tools/studio.json) locks; checked against .studio/package-lock.json and the
 // loaded module, so that a Studio pin moved without this line fails loudly
-export const KATEX_VERSION = '0.19.0';
+export const KATEX_VERSION = '0.19.1';
 export const TRUSTED = ['\\htmlClass', '\\htmlData', '\\htmlId'];
 export const BASE_OPTIONS = Object.freeze({ displayMode: false, throwOnError: true, strict: 'ignore', trust: TRUSTED });
 

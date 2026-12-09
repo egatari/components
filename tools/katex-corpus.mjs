@@ -16,10 +16,10 @@ import { KATEX_VERSION } from './katex-produce.mjs';
 
 export const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 export const DOCS = {
-  'docs/support_table.md': 'f1c3be4ff8d7ba05165f442469024ab42f47d3e884b9bcbc94da91f21f9b3464',
-  'docs/supported.md': '03cbca5bbd3ca50592af97f5daa31e4c401b798d0d847eb3285d7109a15a05c1',
+  'docs/support_table.md': 'c96f4387c87b00fd85da08772cbd7c2f9b5e7860188045c5562490001b1fcf16',
+  'docs/supported.md': 'c288894ea2422cd6e1b1cec7ced0adac3b00ae3f8795e203a10ace4a82effc69',
 };
-// Formulas the docs show out of context, which KaTeX 0.19.0 refuses on their own (not a reader question)
+// Formulas the docs show out of context, which KaTeX 0.19.1 refuses on their own (not a reader question)
 export const REFUSED_IN_DOCS = new Set(['\\begingroup a}', 's\\hspace7ex k']);
 // The docs define \VERT for | inside table cells ($\gdef\VERT{|}$ at the top of support_table.md)
 export const DOC_MACROS = { '\\VERT': '|' };
