@@ -22,8 +22,9 @@ jobs:
   # Browser: Studio's kit/browser.mjs tries CHROME_PATH, then Google Chrome, then Microsoft Edge, then Playwright's Chromium.
   test:
     runs-on: ${{ matrix.os }}
-    # macOS runs the browser tests slowest: over 50 minutes on 2026-10-27, 88 on 2026-11-20, then over 90 (run 44739069476)
-    timeout-minutes: 130
+    # macOS runs the browser tests slowest: over 50 minutes on 2026-10-27, 88 on 2026-11-20, then over 90 (run 44739069476),
+    # 115 on 2026-12-08 (run 48065126355); with the real 2.x catalogue (#157) it passed 130 (run 48266547006)
+    timeout-minutes: 180
     strategy:
       fail-fast: false
       matrix:

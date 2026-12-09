@@ -27,6 +27,8 @@ try {
     await page.goto(S.browser.fileUrl(out));
     await page.waitForFunction(() => window.DECK && DECK.ready, null, { timeout: 15000 });
     await page.evaluate(() => document.fonts.ready);
+    // the player's own toolbar and its first-time hint ("…ツールバーが出ます", kit/tools.js) fade over the slide's bottom: not the part's pixels
+    await page.addStyleTag({ content: '.deck-tools{display:none!important}' });
   };
   // a canonical text of the component's DOM: tag, sorted attributes, text, children (the stale attributes show up here)
   const dump = (si) => page.evaluate((si) => {

@@ -212,15 +212,18 @@ const TESTS = [
 const oi = process.argv.indexOf('--only');
 const only = oi >= 0 ? new Set(process.argv[oi + 1].split(',')) : null;
 const failed = [];
+const out = (s) => { const b = Buffer.from(s); for (let o = 0; o < b.length;) { try { o += fs.writeSync(1, b, o); } catch (e) { if (e.code !== 'EAGAIN') throw e; } } };
 for (const [name, args] of TESTS) {
   if (only && !only.has(name)) continue;
   const t0 = Date.now();
   const r = spawnSync(process.execPath, args, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
   const ok = r.status === 0;
   const secs = ((Date.now() - t0) / 1000).toFixed(1);
-  console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} (${secs}s)`);
-  if (!ok || process.env.CI) process.stdout.write((r.stdout || '') + (r.stderr || ''));
+  // written synchronously: the loop never yields, so an asynchronous pipe write (stdout on Linux and macOS) would wait until the
+  // end and be cut off by process.exit (CI logs ended mid-line, without the failures)
+  out(`${ok ? 'ok  ' : 'FAIL'} ${name} (${secs}s)\n`);
+  if (!ok || process.env.CI) out((r.stdout || '') + (r.stderr || ''));
   if (!ok) failed.push(name);
 }
-console.log(failed.length ? `\nFAIL: ${failed.join(', ')}\nscreenshots: ${tmp}` : `\nOK (screenshots: ${tmp})`);
+out(failed.length ? `\nFAIL: ${failed.join(', ')}\nscreenshots: ${tmp}\n` : `\nOK (screenshots: ${tmp})\n`);
 process.exit(failed.length ? 1 : 0);
