@@ -86,6 +86,13 @@ export function pinLabel() {
   return PIN.tag ? `${PIN.tag} (${short})` : `${PIN.ref || 'commit'}@${short}`;
 }
 
+// Studio's content hash of a part's folder (tools/components-update.mjs contentHash): sha256 of the JSON array of
+// [relative path, sha256 of the file's bytes], sorted by path, plus LF
+const sha = (b) => createHash('sha256').update(b).digest('hex');
+export function contentHash(files) {
+  return sha(JSON.stringify([...files].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0).map(([p, b]) => [p, sha(b)])) + '\n');
+}
+
 function overlay(dir) {
   const names = componentNames(), migrated = new Set(migratedNames(ROOT));
   // the code Studio reads for a component: its index.js, or for a migrated part the shim bundle
@@ -103,18 +110,30 @@ function overlay(dir) {
     // Studio with vendored components
     const lock = JSON.parse(fs.readFileSync(lockFile, 'utf8'));
     lock.components ||= {};
+    // Studio from v0.6.2x keeps each copy at vendor/components/sha256/<content hash>/ (the lock's "content" per version);
+    // earlier Studio at vendor/components/<name>/<version>/
+    const byContent = Object.values(lock.components).some((c) => c && c.content);
+    const where = {};
     for (const name of names) {
-      copy(name, path.join(dir, 'vendor', 'components', name, TEST_VERSION));
+      const c = lock.components[name] ||= { default: TEST_VERSION, versions: [], sha256: {}, ...(byContent ? { content: {} } : {}) };
+      if (byContent) {
+        const files = new Map(componentFiles(name).map((f) => [f, f === 'index.js' ? codeOf(name) : fs.readFileSync(path.join(ROOT, 'components', name, f))]));
+        const hash = contentHash(files), dest = path.join(dir, 'vendor', 'components', 'sha256', hash);
+        if (!fs.existsSync(dest)) copy(name, dest);
+        c.content = { ...(c.content || {}), [TEST_VERSION]: hash };
+        where[name] = dest;
+      } else {
+        copy(name, where[name] = path.join(dir, 'vendor', 'components', name, TEST_VERSION));
+      }
       const code = normalizeEol(codeOf(name));
       const sha = createHash('sha256').update(code).digest('hex'), crlf = createHash('sha256').update(toCrlf(code)).digest('hex');
-      const c = lock.components[name] ||= { default: TEST_VERSION, versions: [], sha256: {} };
       c.default = TEST_VERSION;
       if (!c.versions.includes(TEST_VERSION)) c.versions.push(TEST_VERSION);
       c.sha256 = { ...c.sha256, [TEST_VERSION]: sha };
       if (c.crlfSha256) c.crlfSha256 = { ...c.crlfSha256, [TEST_VERSION]: crlf };
     }
     fs.writeFileSync(lockFile, JSON.stringify(lock, null, 2) + '\n');
-    return { dir, layout: 'vendor', compDir: (name) => path.join(dir, 'vendor', 'components', name, TEST_VERSION) };
+    return { dir, layout: byContent ? 'vendor-sha256' : 'vendor', compDir: (name) => where[name] };
   }
   // Studio with components/ in the repository: replace them all (components removed here must not linger)
   const base = path.join(dir, 'components');
