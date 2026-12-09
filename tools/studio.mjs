@@ -93,6 +93,32 @@ export function contentHash(files) {
   return sha(JSON.stringify([...files].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0).map(([p, b]) => [p, sha(b)])) + '\n');
 }
 
+// Studio with the parts library 2.x (components2.lock.json, v0.6.2x): this repository's parts become a test catalogue the way
+// a teacher's Studio gets a release. tools/release.mjs makes the release assets (manifest.json and the tarball) for
+// TEST_CATALOGUE into .studio-release/, and Studio's own importer (tools/components2-update.mjs --from … --default) checks the
+// tarball against the manifest, every file against its sha256, each index.js against the lock, and writes
+// vendor/components/sha256/<content hash>/, vendor/components-2/manifest-<version>.json and components2.lock.json. Decks are
+// built with --components-catalogue TEST_CATALOGUE; the 1.x catalogue stays as Studio ships it (its real 1.x versions).
+// The two lock files and vendor/ are restored to Studio's commit first, so an earlier test catalogue never lingers; the import is
+// skipped when the catalogue already there has the same manifest sha256.
+export const TEST_CATALOGUE = `${JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version.replace(/-.*$/, '')}-rc.999`;
+async function overlay2(dir) {
+  const lock2File = path.join(dir, 'components2.lock.json');
+  // tools/release.mjs in a process of its own (it imports this module)
+  const rel = path.join(ROOT, '.studio-release', TEST_CATALOGUE);
+  fs.rmSync(rel, { recursive: true, force: true });
+  run(process.execPath, [path.join(ROOT, 'tools', 'release.mjs'), TEST_CATALOGUE, '--out', rel], ROOT);
+  const msha = createHash('sha256').update(fs.readFileSync(path.join(rel, 'manifest.json'))).digest('hex');
+  const now = JSON.parse(fs.readFileSync(lock2File, 'utf8')), cat = now.catalogues && now.catalogues[TEST_CATALOGUE];
+  if (!(cat && cat.manifestSha256 === msha && now.default === TEST_CATALOGUE)) {
+    run('git', ['checkout', '--quiet', 'HEAD', '--', 'components.lock.json', 'components2.lock.json'], dir);
+    run('git', ['clean', '-fdq', '--', 'vendor/components', 'vendor/components-2'], dir);
+    run(process.execPath, [path.join(dir, 'tools', 'components2-update.mjs'), 'v' + TEST_CATALOGUE, '--from', rel, '--default'], dir);
+  }
+  const lock2 = JSON.parse(fs.readFileSync(lock2File, 'utf8')), content = lock2.catalogues[TEST_CATALOGUE].content;
+  return { dir, layout: `catalogue ${TEST_CATALOGUE}`, catalogue: TEST_CATALOGUE, compDir: (name) => path.join(dir, 'vendor', 'components', 'sha256', content[name]) };
+}
+
 function overlay(dir) {
   const names = componentNames(), migrated = new Set(migratedNames(ROOT));
   // the code Studio reads for a component: its index.js, or for a migrated part the shim bundle
@@ -143,14 +169,15 @@ function overlay(dir) {
 }
 
 let cached = null;
-// Returns {dir, layout, compDir(name), build(src, out, {produce}), produced(src, dir), browser: {launch, fileUrl}}
+// Returns {dir, layout, catalogue?, compDir(name), build(src, out, {produce, catalogue}), produced(src, dir), browser: {launch, fileUrl}}
 export async function studio() {
   if (cached) return cached;
   const dir = process.env.EGATARI_STUDIO ? path.resolve(process.env.EGATARI_STUDIO) : path.join(ROOT, '.studio');
   if (!process.env.EGATARI_STUDIO) fetchStudio(dir);
-  const s = overlay(dir);
+  const s = fs.existsSync(path.join(dir, 'components2.lock.json')) ? await overlay2(dir) : overlay(dir);
   const browser = await import(pathToFileURL(path.join(dir, 'kit', 'browser.mjs')).href);
-  const K = await katexOf(), parts = katexParts();
+  // a Studio with the 2.x catalogue renders the parts' declared fields itself (spec §6.2): no stand-in producer
+  const K = s.catalogue ? null : await katexOf(), parts = s.catalogue ? {} : katexParts();
   // The deck as the producer would build it: src itself, or <deck>.produced.html beside it (in dir, when given: a folder with
   // the same files, e.g. the overlaid copy of a component, so that nothing is written into components/)
   const produced = (src, dir = null) => {
@@ -161,8 +188,9 @@ export async function studio() {
     fs.writeFileSync(out, r.html);
     return out;
   };
-  const build = (src, out, { produce = true } = {}) =>
-    execFileSync(process.execPath, [path.join(dir, 'kit', 'build.mjs'), produce ? produced(src) : src, '-o', out], { stdio: 'pipe' });
+  // catalogue: the parts library to build with: the test catalogue (default, when Studio has 2.x), or '1' for 1.x as shipped
+  const build = (src, out, { produce = true, catalogue = s.catalogue } = {}) =>
+    execFileSync(process.execPath, [path.join(dir, 'kit', 'build.mjs'), produce ? produced(src) : src, '-o', out, ...(catalogue ? ['--components-catalogue', catalogue] : [])], { stdio: 'pipe' });
   cached = { ...s, build, produced, browser };
   return cached;
 }

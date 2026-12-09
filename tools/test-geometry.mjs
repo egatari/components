@@ -3,7 +3,7 @@
 // data-part (box, edge, label, mark; the contract is the header of kit/core/geometry-check.mjs). handoff #45: the parts that
 // draw boxes and lines mark them, and their demos must show no geo* warning. "info" findings (a haloed label over a line) are
 // listed and do not fail.
-// The pinned Studio (tools/studio.json "commit") is older than the check, so the two pure modules are taken from the Studio
+// The two pure modules are taken from the Studio
 // commit "geometryCommit" (fetched into .studio-geometry/, read with git show) and run in the page built by the pinned Studio.
 //   node tools/test-geometry.mjs [work dir] [name …]
 import fs from 'node:fs';

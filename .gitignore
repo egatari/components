@@ -9,3 +9,4 @@ data/kana/font
 .spec/
 .katex-docs/
 .studio-geometry/
+.studio-release/
