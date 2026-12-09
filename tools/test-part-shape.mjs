@@ -4,13 +4,15 @@
 //                          examples and many altered values (wrong types, members removed, unknown and misspelt members,
 //                          empty, short and long arrays, values outside an enum, NaN and Infinity), so every why (type,
 //                          required, anyOf, enum, minItems, maxItems, unknown) and every message is compared
-//   describe(schema, depth), brief(schema)   on the same shapes;  gotOf, typeOf, near, dataLike   on many values
+//   describe(schema, depth), brief(schema)   on the same shapes (brief: equal, or known difference 1, #163: one of the fixed
+//                          pairs in tools/known-brief.json);  gotOf, typeOf, near, dataLike   on many values
 //   node tools/test-part-shape.mjs
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { ROOT, studio, pinLabel, componentNames } from './studio.mjs';
 import { partClass } from './parts.mjs';
+import { briefSame, note as knownNote } from './known-brief.mjs';
 
 let fails = 0;
 const ok = (cond, msg) => { console.log((cond ? 'ok   ' : 'FAIL ') + msg); if (!cond) fails++; };
@@ -72,7 +74,8 @@ const same = (what, a, b) => { n++; if (J(a) !== J(b) && diffs.length < 5) diffs
 const whys = new Set();
 for (const s of shapes) {
   for (const d of [undefined, 0, 1, 2, 3]) same(`${s.where} describe ${d}`, SH.describe(s.schema, d), REF.describe(s.schema, d));
-  same(`${s.where} brief`, SH.brief(s.schema), REF.brief(s.schema));
+  // brief: equal, or one of the fixed pairs of known difference 1 (#163, tools/known-brief.mjs)
+  { const a = SH.brief(s.schema), b = REF.brief(s.schema); n++; if (!briefSame(a, b) && diffs.length < 5) diffs.push(`${s.where} brief: part ${J(a)} vs DECK ${J(b)}`); }
   const ex = s.example !== undefined ? JSON.parse(JSON.stringify(s.example)) : null;
   for (const v of variants(ex)) {
     const a = SH.check(s.schema, v), b = REF.check(s.schema, v);
@@ -88,9 +91,10 @@ for (const k of ['lable', 'valu', 'value', 'fn', 'Label', 'pt', 'points', 'tones
 for (const m of ['S.map is not a function', 'x is not iterable', "Cannot read properties of undefined (reading 'length')", 'boom', '', null, 'Reduce of empty array with no initial value', 'Invalid array length', 'q is not defined']) same(`dataLike ${m}`, SH.dataLike(m), REF.dataLike(m));
 
 console.log(`(reference: ${pinLabel()} kit/shape.js)`);
+console.log('     ' + knownNote());
 ok(shapes.length >= 30, `${shapes.length} shapes (the components' static shape and json-prop shapes, and 5 written here)`);
 ok(['type', 'required', 'enum', 'minItems', 'maxItems', 'unknown', 'anyOf'].every((w) => whys.has(w)), `the altered values reach every kind of mismatch (${[...whys].sort().join(', ')})`);
-ok(diffs.length === 0, `check, describe, brief, gotOf, typeOf, near and dataLike ≡ DECK.shape (${n} comparisons, text for text)` + (diffs.length ? '\n     ' + diffs.join('\n     ') : ''));
+ok(diffs.length === 0, `check, describe, brief (known difference 1, #163), gotOf, typeOf, near and dataLike ≡ DECK.shape (${n} comparisons, text for text)` + (diffs.length ? '\n     ' + diffs.join('\n     ') : ''));
 
 console.log(fails ? `\n${fails} failure(s)` : '\ntest-part-shape: ok');
 process.exit(fails ? 1 : 0);

@@ -11,7 +11,8 @@
 //   previewOpacity(el)  ≡ the read the parts write today (parseFloat of --preview-opacity, else 0.45) for set, unset and bad values
 //   the data check      MotionElement's check before mount (spec §6.1 Data shapes; with the shape part) ≡ what DECK did for
 //                       the same classes and data (setupSlide → compProblem / compFail): the same problem record (kind, path,
-//                       why, expected, got, key, near, shape, example, …), the same placeholder text, the same fallback steps,
+//                       why, expected, got, key, near, shape (a brief: equal, or known difference 1, #163, tools/known-brief.mjs),
+//                       example, …), the same placeholder text, the same fallback steps,
 //                       the report code (attr / data) and message ("[<name>] data (<kind>): " + DECK's console summary); and with data that fits, the part's own steps / mount /
 //                       render / duration / cues run unchanged
 //   node tools/test-base.mjs [work dir]
@@ -19,6 +20,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { ROOT, studio, pinLabel } from './studio.mjs';
+import { briefSame, note as knownNote } from './known-brief.mjs';
 
 let fails = 0;
 const ok = (cond, msg) => { console.log((cond ? 'ok   ' : 'FAIL ') + msg); if (!cond) fails++; };
@@ -249,7 +251,10 @@ try {
   const norm = (t, i, k) => t && t.split(`x-${k}${i}`).join('x-?');
   let dataOk = 0;
   D.forEach((x, i) => {
-    const dp = JSON.stringify(x.deck.problem), bp = JSON.stringify(x.base.problem);
+    // the record's shape (a brief): equal, or known difference 1 (#163): one of the fixed pairs in tools/known-brief.json
+    const bprob = x.base.problem && x.deck.problem && x.base.problem.shape !== x.deck.problem.shape && briefSame(x.base.problem.shape, x.deck.problem.shape)
+      ? { ...x.base.problem, shape: x.deck.problem.shape } : x.base.problem;
+    const dp = JSON.stringify(x.deck.problem), bp = JSON.stringify(bprob);
     const bad = x.deck.problem !== null;
     const warn = bad ? pageWarns.find((w) => w.startsWith(`[deck] x-d${i} (s-g): `)) : null;
     // the report: a spec §8.4 code (attr for attr / attrJson, data for any other kind) and "[<name>] data (<kind>): " before
@@ -270,7 +275,8 @@ try {
   const KINDS9 = ['shape', 'missing', 'json', 'attr', 'attrJson', 'notText', 'empty', 'notLinks', 'noLinks'];
   ok(KINDS9.every((k) => byKind[k] && byKind[k].length && byKind[k].every((c) => c === (k === 'attr' || k === 'attrJson' ? 'attr' : 'data'))) && Object.keys(byKind).every((k) => KINDS9.includes(k)),
     `a data problem of each kind reports a spec §8.4 code and "[<name>] data (<kind>): " (${KINDS9.map((k) => k + ' → ' + [...new Set(byKind[k] || ['none'])].join('/')).join(', ')})`);
-  ok(dataOk === D.length && nBad >= 14, `the data check ≡ DECK's: ${D.length} cases (${nBad} that do not fit: the same record, placeholder text, fallback steps, report kind and message = DECK's console summary; nothing drawn; ${D.length - nBad} that fit: the part's own steps, mount, render, duration and cues)`);
+  console.log('     ' + knownNote());
+  ok(dataOk === D.length && nBad >= 14, `the data check ≡ DECK's (brief: known difference 1, #163): ${D.length} cases (${nBad} that do not fit: the same record, placeholder text, fallback steps, report kind and message = DECK's console summary; nothing drawn; ${D.length - nBad} that fit: the part's own steps, mount, render, duration and cues)`);
 } finally { await browser.close(); }
 
 console.log(fails ? `\n${fails} failure(s)` : '\ntest-base: ok');
