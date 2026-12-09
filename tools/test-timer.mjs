@@ -127,11 +127,14 @@ try {
     r = await at10();
     ok(r.total === -60 && r.clock === '0:20', `−1 min twice: 0:20 (total ${r.total})`);
     await minus.focus(); await page.keyboard.press('+');
-    r = await page.evaluate(() => ({ clock: __c(0).clock.textContent, total: DECK.stepExtension(0, 1), step: DECK.state().step }));
-    ok(r.total === 0 && r.clock === '1:20' && r.step === 1, 'the + key on a focused button adds a minute (the slide does not move)');
-    await page.keyboard.press('-');
+    // the clock read at t = 10 s, as above (after the input the player draws again at its own position, which a slow runner has moved on)
+    r = await page.evaluate(() => ({ step: DECK.state().step }));
+    Object.assign(r, await at10());
+    ok(r.total === 0 && r.clock === '1:20' && r.step === 1, `the + key on a focused button adds a minute (the slide does not move; total ${r.total}, ${r.clock}, step ${r.step})`);
+    await minus.focus(); await page.keyboard.press('-');   // focus again: the seek to t = 10 s above leaves the focus on the page
     r = await page.evaluate(() => {
-      const c = __c(0), o = { clock: c.clock.textContent };
+      const c = __c(0), o = { focus: document.activeElement.tagName };
+      DECK.seek(0, 1, 10); o.clock = c.clock.textContent;
       __to(0, 2); __to(0, 1); DECK.seek(0, 1, 10); o.back = c.clock.textContent;   // step moves: the player passes ctx.reset to the touched part
       DECK.autoplay(true); DECK.autoplay(false); DECK.seek(0, 1, 10); o.auto = c.clock.textContent;
       // the part listens to no player event: deck:pos for another slide and back, without a render, resets nothing
@@ -144,7 +147,7 @@ try {
       DECK.seek(0, 1, 80); c.extend(-60); o.stop = c.clock.textContent + ' ' + DECK.stepExtension(0, 1);
       return o;
     });
-    ok(r.clock === '0:20', 'the − key: back to 0:20');
+    ok(r.clock === '0:20', `the − key: back to 0:20 (${r.clock}; focus on ${r.focus})`);
     ok(r.back === '0:20', 'the extension persists across steps on the same slide (and through ctx.reset on the step entry)');
     ok(r.auto === '0:20', 'an autoplay toggle does not reset it');
     ok(r.posIgnored === '0:20', 'deck:pos alone (no render with ctx.entered) does not reset');
