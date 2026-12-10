@@ -48,6 +48,7 @@ var TEXT = {
   }
 };
 var SEQ = 0;   // numbers the hidden help texts (aria-describedby ids), in mount order
+var HELP_ID = "order-2-0-1-help-";   // their ids: name and version, then SEQ (spec §6.1 Identifiers; two versions in one file do not share ids)
 var CSS_ID = "order-2-0-1-css";   // the style element this part writes, named with its name and version (spec §6.1 Identifiers)
 var CSS = [
   "m-order .od-say,m-order .od-help{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}",
@@ -113,7 +114,7 @@ return class extends base.MotionElement {
     this.appendChild(this.say);
     if (d.question) this.setAttribute("aria-label", d.question);
     if (!this.video){
-      this.help = document.createElement("div"); this.help.className = "od-help"; this.help.id = "od-help-" + (++SEQ);
+      this.help = document.createElement("div"); this.help.className = "od-help"; this.help.id = HELP_ID + (++SEQ);
       this.help.textContent = this.T.hold;
       this.appendChild(this.help);
     }

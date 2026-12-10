@@ -500,6 +500,11 @@ export function lint(root, warns = []) {
     for (const x of new Set(js.match(new RegExp(`["']${esc}-\\d+-\\d+-\\d+-`, 'g')) || [])) {
       if (x.slice(1) !== want) errs.push(`components/${n}/index.js: id prefix ${x.slice(1)} is not this part's version (${want}; spec §6.1 Identifiers)`);
     }
+    // an id set from a string that does not start with that prefix ("od-help-" + n): two versions in one file would share it.
+    // Only `.id = "…"` and setAttribute("id", "…") are seen; an id built from a name (CSS_ID, cid) is checked where the name gets its string
+    for (const mm of js.matchAll(/(?:\.id\s*=(?!=)|setAttribute\(\s*["']id["']\s*,)\s*["']([^"']*)["']/g)) {
+      if (!mm[1].startsWith(want)) errs.push(`components/${n}/index.js: id "${mm[1]}…" does not start with ${want} (spec §6.1 Identifiers: unique across parts and part versions)`);
+    }
   }
   return errs;
 }
