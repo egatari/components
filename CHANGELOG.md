@@ -4,6 +4,15 @@ Versions follow [README.md § Releases and versions](README.md#releases-and-vers
 
 ## Unreleased
 
+### Later (candidates, not in this release)
+
+- `m-compare` `by="row"`; an "outside every set" region for `m-venn`; planned-vs-actual bars for `m-timeline`
+- `m-fieldmap`: a short leader line from a number that was moved up or down to its box (with two or three boxes on one row a number can sit beside another row)
+
+## 2.27.0 - 2026-12-10
+
+One patch bump for every 2.0 part before GA: shape and base as Studio v0.6.26 (#163), keys as spec §8.4 (#162), READMEs in Studio's words (#160), ids with the part's own version (#177). Evaluated by standards.
+
 ### Changed
 
 - **Keys follow spec §8.4 (handoff #162): a part marks the keys it acts on and stops none.** `m-numeric` 2.0.1, `m-order` 2.0.1, `m-predict` 2.3.1, `m-scroll` 2.0.1, `m-timer` 2.0.8 and `m-kobun` 2.0.5 call `preventDefault()` on exactly the keys their scripts act on and no longer call `stopPropagation()` on any key, so a key a part leaves alone (→ to go on) reaches the player. The fields of `m-numeric` and `m-predict` now mark Enter and Esc (they leave the field); `m-order` marks only Space, Enter and, while a card is held, ↑ ↓ Esc (before, every key but Tab). Space and Enter on a native button act once, in Chromium and in Firefox: `tools/test-keys.mjs` (CI also runs it in Firefox on Linux).
@@ -15,11 +24,6 @@ Versions follow [README.md § Releases and versions](README.md#releases-and-vers
 
 - The AI instruction packs change (README wording, #160): `node tools/pack-bytes.mjs --base v2.26.1` gives m-order +54, m-fieldmap +48, m-focus +30, m-contrast +24, m-menu +24, m-bars +6, m-fishbone +6, m-collect +3, m-flow −27, every other part +0. Eval B before the tag.
 - Every 2.0 part has a new patch version (shape 1.0.1 → base 1.3.1, #163). Where the player asks for a library part by version, `"base@1.3.0"` becomes `"base@1.3.1"`, `"shape@1.0.0"` becomes `"shape@1.0.1"`.
-
-### Later (candidates, not in this release)
-
-- `m-compare` `by="row"`; an "outside every set" region for `m-venn`; planned-vs-actual bars for `m-timeline`
-- `m-fieldmap`: a short leader line from a number that was moved up or down to its box (with two or three boxes on one row a number can sit beside another row)
 
 ## 2.26.1 - 2026-12-07
 
