@@ -9,6 +9,18 @@ Versions follow [README.md § Releases and versions](README.md#releases-and-vers
 - `m-compare` `by="row"`; an "outside every set" region for `m-venn`; planned-vs-actual bars for `m-timeline`
 - `m-fieldmap`: a short leader line from a number that was moved up or down to its box (with two or three boxes on one row a number can sit beside another row)
 
+## 2.27.2 - 2026-12-11
+
+A README trim asked for when Egatari Studio imported 2.27.1. No part's code changes.
+
+### Fixed
+
+- **Studio's free plan with the Japanese `tools` set no longer drops a part.** The wording of 2.27.0 (#160) made the Japanese pack 109 bytes too long for the 45 KB limit (46,080 bytes), so Studio's `test-new-deck` dropped `m-fishbone`. Four `tools` READMEs lose text said twice, without changing a term: `m-checklist` drops the bullet that repeated its summary and its caution (the marks are slide content and nothing is stored), `m-fieldmap` the example that repeated its summary and `labels`, `m-callout` the uses in its summary that its first line already gives, and `m-order`'s summary says "the learner moves the cards" once.
+
+### For Studio
+
+- `m-callout` 2.2.1, `m-checklist` 2.0.2, `m-fieldmap` 2.0.2 and `m-order` 2.0.1 keep their code (`index.js`, the same hash); only their READMEs change (changed without a version bump). Pack-visible bytes (`node tools/pack-bytes.mjs --base v2.27.1`): m-checklist −176, m-fieldmap −60, m-callout −42, m-order −24 (−302 in all), every other part +0.
+
 ## 2.27.1 - 2026-12-10
 
 A README fix found when Egatari Studio imported 2.27.0. No part's code changes.

@@ -5,7 +5,7 @@ version: 2.2.1
 series: common
 tier: specialized
 set: tools
-summary: 画面の画像に番号の丸を置き、引き出し線で横の説明につなぐ。ステップごとに 1 つずつ（研修・手引き・操作の説明）
+summary: 画面の画像に番号の丸を置き、引き出し線で横の説明につなぐ。ステップごとに 1 つずつ
 steps: 説明の step の最大（既定は説明 1 つ = 1 ステップ。per-step で n 個ずつ）
 purposes: process
 audiences: working-adult, general

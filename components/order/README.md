@@ -5,7 +5,7 @@ version: 2.0.1
 series: common
 tier: specialized
 set: tools
-summary: カードを正しい順に並べる問い。学習者がカードを動かし、答えのステップでカードが正しい順に動き、合っていたカードに ✓
+summary: 学習者がカードを正しい順に並べる問い。答えのステップでカードが正しい順に動き、合っていたカードに ✓
 steps: 0 問いとカード、1 答え
 purposes: predict, process
 props: size
