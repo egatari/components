@@ -4,6 +4,7 @@ The part's own versions (Egatari spec §6.1). Releases of the whole library are 
 
 ## 2.0.1 (components 2.27.0)
 
+- The style element it writes is named with this version (numeric-2-0-0-… → numeric-2-0-1-…; spec §6.1 Identifiers, handoff #177).
 - Keys (spec §8.4, handoff #162): Enter and Esc, which leave the field, are marked (`preventDefault`); no key is stopped any more (before, every key in the field was stopped from reaching the player).
 - Requires base 1.3.1 (shape 1.0.1: data problems describe each field's type, as Egatari Studio v0.6.26 does). The drawing does not change.
 

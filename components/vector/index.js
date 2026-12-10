@@ -164,7 +164,7 @@ return class extends base.MotionElement {
     if (this._aria === undefined) this._aria = this.getAttribute("aria-label");
     if (!this._aria) this.setAttribute("aria-label", allLines.map(function(t){ return t.replace(/\*/g, "").replace(/_(\d)/g, "$1"); }).join("; "));
     var svg = this.svg = D.el("svg", {viewBox: "0 0 " + W + " " + H, width: W, height: H, "aria-hidden": "true"}, this);
-    var id = "vector-2-0-0-clip" + (++clipN), defs = D.el("defs", {}, svg), cp = D.el("clipPath", {id: id}, defs);
+    var id = "vector-2-1-1-clip" + (++clipN), defs = D.el("defs", {}, svg), cp = D.el("clipPath", {id: id}, defs);
     D.el("rect", {x: ox, y: oy, width: pw, height: ph}, cp);
     var plane = D.el("g", {"clip-path": "url(#" + id + ")"}, svg);
     // 格子と軸

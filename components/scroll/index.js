@@ -11,7 +11,7 @@ egatariParts.define({name: "scroll", version: "2.0.1", requires: {base: "1.3.1"}
 "use strict";
 var base = deps.base;
 var LINE = 40;   // px per ↑ ↓; PageUp / PageDown move 0.9 of the frame
-var CSS_ID = "scroll-2-0-0-css";
+var CSS_ID = "scroll-2-0-1-css";
 var CSS = [
   "m-scroll{display:block;position:relative;overflow:hidden}",
   "m-scroll .sc-frame{position:relative;height:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;border:2px solid var(--line);border-radius:6px;box-sizing:border-box}",

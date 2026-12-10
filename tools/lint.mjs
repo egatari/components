@@ -493,6 +493,14 @@ export function lint(root, warns = []) {
     else if (metas[r].version !== v) errs.push(`components/${n}/index.js: requires ${r}@${v}, but components/${r} is ${metas[r].version}`);
   }
   try { dependencyOrder(metas); } catch (e) { if (!/not a part here/.test(e.message)) errs.push(e.message); }
+  // spec §6.1 Identifiers (handoff #177): an id or style-element id a part writes as "<name>-X-Y-Z-…" names its own version
+  for (const [n, m] of Object.entries(metas)) {
+    const js = strip(fs.readFileSync(path.join(base, n, 'index.js'), 'utf8')), want = `${n}-${m.version.replace(/\./g, '-')}-`;
+    const esc = n.replace(/[-]/g, '\\-');
+    for (const x of new Set(js.match(new RegExp(`["']${esc}-\\d+-\\d+-\\d+-`, 'g')) || [])) {
+      if (x.slice(1) !== want) errs.push(`components/${n}/index.js: id prefix ${x.slice(1)} is not this part's version (${want}; spec §6.1 Identifiers)`);
+    }
+  }
   return errs;
 }
 

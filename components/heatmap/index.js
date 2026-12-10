@@ -38,7 +38,7 @@ function clip(s, w, C){
 }
 var ON = function(v){ return /^(on|true|yes)$/i.test(String(v || "").trim()); };
 var TONES = ["term", "emph", "accent2"];
-var ID = "heatmap-2-1-3-";   // name and version of this part, dots replaced (spec §6.1 Identifiers)
+var ID = "heatmap-2-1-4-";   // name and version of this part, dots replaced (spec §6.1 Identifiers)
 var SEQ = 0;   // 凡例のグラデーションの id（ページの中で部品ごとに別。mount は 1 回だけ。このパーツだけの数え）
 return class extends base.MotionElement {
   static partName = "heatmap";   // the registry name (define meta name), for report prefixes

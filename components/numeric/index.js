@@ -38,7 +38,7 @@ var TEXT = {
     announce: function(v, mark, note){ return "Answer: " + v + ". " + (mark ? mark + ". " : "") + (note || ""); },
   }
 };
-var CSS_ID = "numeric-2-0-0-css";   // the style element this part writes, named with its name and version (spec §6.1 Identifiers)
+var CSS_ID = "numeric-2-0-1-css";   // the style element this part writes, named with its name and version (spec §6.1 Identifiers)
 var CSS = [
   "m-numeric .nm-say{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}",
   "m-numeric .nm-in{position:absolute;box-sizing:border-box;margin:0;padding:0 14px;font-weight:700;font-family:var(--font-cap,var(--font-sans,sans-serif));font-variant-numeric:tabular-nums;text-align:right;color:var(--fg);background:var(--bg);border:2px solid var(--term);border-radius:8px}",

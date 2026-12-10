@@ -9,7 +9,7 @@
 egatariParts.define({name: "curves", version: "2.4.1", requires: {base: "1.3.1", expr: "1.0.0", plot: "1.1.4"}, element: "m-curves"}, function(deps){
 "use strict";
 var base = deps.base, plot = deps.plot, expr = deps.expr;
-var ID = "curves-2-3-1-";   // name and version of this part, dots replaced (spec §6.1 Identifiers)
+var ID = "curves-2-4-1-";   // name and version of this part, dots replaced (spec §6.1 Identifiers)
 var count = 0;              // this part's own counter for its ids (deterministic: the order of mounting)
 // 線の名前（26px）の下付き・上付きの分の高さ（px）。base 1.1.0 で mtext の下付き・上付きは 24px 以上になり、下付きの字の下端は基線から
 // 添字の 0.75 倍まで、上付きの字の上端は 1.4 倍まで届く（Source Sans 3 で測った値。BIZ UDPGothic ではそれぞれ 0.5 倍と 1.2 倍）。

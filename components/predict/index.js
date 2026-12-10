@@ -53,7 +53,7 @@ var TEXT = {
     answerAnnounce: function(label, note){ return "Answer: " + label + (note ? ". " + note : ""); },
   }
 };
-var CSS_ID = "predict-2-1-1-css";   // the style element this part writes, named with its name and version (spec §6.1 Identifiers)
+var CSS_ID = "predict-2-3-1-css";   // the style element this part writes, named with its name and version (spec §6.1 Identifiers)
 var CSS = [
   "m-predict .pd-say{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}",
   "m-predict .pd-pick{position:absolute;background:transparent;border:0;border-radius:10px;cursor:pointer;padding:0;margin:0}",

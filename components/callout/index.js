@@ -84,7 +84,7 @@ return class extends base.MotionElement {
     if (phone){
       var rr = Math.min(dw, dh) * 0.08 + fp;
       D.el("rect", {x: (ix - fp).toFixed(1), y: (iy - fp).toFixed(1), width: (dw + 2 * fp).toFixed(1), height: (dh + 2 * fp).toFixed(1), rx: rr.toFixed(1), fill: "color-mix(in srgb,var(--fg) 82%,var(--bg))"}, gI);
-      var cp = "callout-2-2-0-clip-" + (++CLIPS);   // 画像の角を枠に合わせて丸める切り抜き（ページの中で一意）
+      var cp = "callout-2-2-1-clip-" + (++CLIPS);   // 画像の角を枠に合わせて丸める切り抜き（ページの中で一意）
       var defs = D.el("defs", {}, svg), clip = D.el("clipPath", {id: cp}, defs);
       D.el("rect", {x: ix.toFixed(1), y: iy.toFixed(1), width: dw.toFixed(1), height: dh.toFixed(1), rx: Math.max(0, rr - fp).toFixed(1)}, clip);
       D.el("image", {href: src, x: ix.toFixed(1), y: iy.toFixed(1), width: dw.toFixed(1), height: dh.toFixed(1), preserveAspectRatio: "none", "clip-path": "url(#" + cp + ")"}, gI);

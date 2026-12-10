@@ -105,7 +105,7 @@ return class extends base.MotionElement {
     if (this._aria === undefined) this._aria = this.getAttribute("aria-label");
     if (!this._aria) this.setAttribute("aria-label", (d.label ? d.label.replace(/[*]/g, "").replace(/[_^]/g, "") + "; " : "") + L.summary((d.path || []).length ? d.path.length - 1 : 0, pl.levels.map(num)));
     var svg = this.svg = D.el("svg", {viewBox: "0 0 " + W + " " + H, width: W, height: H, "aria-hidden": "true"}, this);
-    var cid = "contour-2-0-0-clip" + (++clipN);
+    var cid = "contour-2-0-2-clip" + (++clipN);
     D.el("rect", {x: px, y: py, width: pw, height: ph}, D.el("clipPath", {id: cid}, D.el("defs", {}, svg)));
     var plot = D.el("g", {"clip-path": "url(#" + cid + ")"}, svg);
     var gridG = D.el("g", {}, plot);

@@ -4,6 +4,7 @@ The part's own versions (Egatari spec §6.1). Releases of the whole library are 
 
 ## 2.3.1 (components 2.27.0)
 
+- The style element it writes is named with this version (predict-2-1-1-… → predict-2-3-1-…; spec §6.1 Identifiers, handoff #177).
 - Keys (spec §8.4, handoff #162): only + − ↑ ↓ (and ← → on the ±1 buttons) and, in the field, Enter and Esc are marked; no key is stopped any more (before, every key in the field). Space and Enter on a ±1 button stay the button's own click.
 - Requires base 1.3.1 (shape 1.0.1: data problems describe each field's type, as Egatari Studio v0.6.26 does). The drawing does not change.
 

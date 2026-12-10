@@ -46,7 +46,7 @@ try {
     S.build(path.join(ROOT, 'components', 'callout', 'demo.html'), out);
     const { p, errs } = await open(out);
     const end = await look(p, 2, 3);
-    ok(end.frame && /^url\(#callout-2-2-0-clip-\d+\)$/.test(end.img.clip || ''), 'phone: a frame, the image clipped to its rounded corners');
+    ok(end.frame && /^url\(#callout-\d+-\d+-\d+-clip-\d+\)$/.test(end.img.clip || ''), 'phone: a frame, the image clipped to its rounded corners');
     ok(end.img.x > 100, `phone: the image is centred in its area (x ${Math.round(end.img.x)})`);
     const [sw, lp, tap] = end.g;
     ok(sw.kind === 'swipe-up' && lp.kind === 'long-press' && tap.kind === 'tap', 'the three gestures are read');

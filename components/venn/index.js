@@ -15,7 +15,7 @@
 egatariParts.define({name: "venn", version: "2.1.1", requires: {base: "1.3.1"}, element: "m-venn"}, function(deps){
 "use strict";
 var base = deps.base;
-var ID = "venn-2-0-4-", count = 0;   // ids this part writes: its name and version, and a counter of its own (spec §6.1 Identifiers)
+var ID = "venn-2-1-1-", count = 0;   // ids this part writes: its name and version, and a counter of its own (spec §6.1 Identifiers)
 // 形の要素ごとに、書き直すと形が作り直される属性（render の終わりで使う）
 var SHAPE_GEOM = {rect: "width", circle: "r", ellipse: "rx", path: "d", line: "x1", polyline: "points", polygon: "points"};
 return class extends base.MotionElement {

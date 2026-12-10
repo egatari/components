@@ -184,7 +184,7 @@ return class extends base.MotionElement {
     var names = pl.classes.map(function(c){ return c.label || String(c.id); });
     if (!this._aria) this.setAttribute("aria-label", L.summary(names, d.points.length) + (pl.km ? "; " + L.kmeans(pl.km.length) : d.tree ? "; " + L.tree : pl.labels || d.voronoi ? "; " + L.regions : "") + ((d.sv || []).length ? "; " + L.sv + " " + d.sv.length : ""));
     var svg = this.svg = D.el("svg", {viewBox: "0 0 " + W + " " + H, width: W, height: H, "aria-hidden": "true"}, this);
-    var cid = "classify2d-2-0-0-clip" + (++clipN);
+    var cid = "classify2d-2-0-2-clip" + (++clipN);
     D.el("rect", {x: px, y: py, width: pw, height: ph}, D.el("clipPath", {id: cid}, D.el("defs", {}, svg)));
     var plot = D.el("g", {"clip-path": "url(#" + cid + ")"}, svg);
     // 層：領域 → ボロノイ → 決定木の葉 → 格子線 → 等高線 → 分割の線 → 点 → 輪 → 重心
