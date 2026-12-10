@@ -9,6 +9,18 @@ Versions follow [README.md § Releases and versions](README.md#releases-and-vers
 - `m-compare` `by="row"`; an "outside every set" region for `m-venn`; planned-vs-actual bars for `m-timeline`
 - `m-fieldmap`: a short leader line from a number that was moved up or down to its box (with two or three boxes on one row a number can sit beside another row)
 
+## 2.27.1 - 2026-12-10
+
+A README fix found when Egatari Studio imported 2.27.0. No part's code changes.
+
+### Fixed
+
+- **`m-flow`'s README named an old skill where Studio's AI pack keeps it.** 2.27.0 (#160) shortened "（motion-slides スキル §6「図を組み立てる」）" to "（motion-slides スキル §6）", which Studio's `make-llm-guide.mjs` no longer drops (it drops the form with 「…」), so Studio's `test-selfcontained` failed on the import. The line is gone. `tools/lint.mjs` now applies the same drop to every part's README and fails on a skill named in what is left.
+
+### For Studio
+
+- `m-flow` 2.2.1 keeps its code (`index.js`, the same hash); only its README changes (changed without a version bump). Pack-visible bytes (`node tools/pack-bytes.mjs --base v2.27.0`): m-flow −34, every other part +0.
+
 ## 2.27.0 - 2026-12-10
 
 One patch bump for every 2.0 part before GA: shape and base as Studio v0.6.26 (#163), keys as spec §8.4 (#162), READMEs in Studio's words (#160), ids with the part's own version (#177). Evaluated by standards.

@@ -506,6 +506,17 @@ export function lint(root, warns = []) {
       if (!mm[1].startsWith(want)) errs.push(`components/${n}/index.js: id "${mm[1]}…" does not start with ${want} (spec §6.1 Identifiers: unique across parts and part versions)`);
     }
   }
+  // Studio's AI pack and make skill carry each README outside llm: omit blocks, after dropping "（motion-slides スキル §N「…」）"
+  // (make-llm-guide.mjs). A skill named in what is left fails Studio's test-selfcontained (only its bundled skills, studio and
+  // make, may be named): v2.27.0 shipped m-flow's "（motion-slides スキル §6）" without the 「…」 the strip needs (fixed in 2.27.1)
+  for (const n of Object.keys(metas)) {
+    const f = path.join(base, n, 'README.md');
+    if (!fs.existsSync(f)) continue;
+    const t = packBody(fs.readFileSync(f, 'utf8').replace(/\n?（(?:motion-slides|egatari:make) スキル §\d+「[^」]*」）/g, ''));
+    for (const m of t.matchAll(/`?([a-z][a-z0-9]*(?:[-:][a-z0-9]+)+)`?\s?(?:スキル|skill)/g)) {
+      if (!['studio', 'make'].includes(m[1].replace(/^egatari(?:-studio)?:/, ''))) errs.push(`components/${n}/README.md: names the skill "${m[1]}" where Studio's AI pack keeps it (write it as （motion-slides スキル §N「…」）, which Studio drops, or in an llm: omit block)`);
+    }
+  }
   return errs;
 }
 
