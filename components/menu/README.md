@@ -3,7 +3,7 @@ name: m-menu
 version: 2.1.1
 series: common
 tier: standard
-summary: スライドへのリンクのカードを格子か 1 列に並べる（目次・単元の選び方・困ったとき（症状の札から対処のスライドへ））。カードは <a href="#<スライドの id>">、行ったスライドに「見た」の印
+summary: スライドへのリンクのカードを格子か 1 列に並べる（目次・単元の選び方・困ったとき（症状のカードから対処のスライドへ））。カードは <a href="#<スライドの id>">、行ったスライドに「見た」の印
 steps: ceil(カードの数 / per-step)（既定の per-step="0" なら 0：初めから全部）
 purposes: contents, process
 props: cols, layout, per-step, size, fade, stagger, visited
@@ -11,7 +11,7 @@ props: cols, layout, per-step, size, fade, stagger, visited
 
 目次、授業の単元の選び方、「どこから見るか」を選ばせる 1 枚に使う。
 <!-- llm: omit -->
-カードは子に書いたふつうのリンクで、パーツは見た目（格子・丸の字・副題・印）を整えるだけ。押したときの動きは実行系（`kit/deck.js`）が受け持つ
+カードは子に書いたふつうのリンクで、パーツは見た目（格子・丸の字・副題・印）を整えるだけ。押したときの動きはランタイム（`kit/deck.js`）が受け持つ
 （[format spec §9.1A](https://github.com/egatari/egatari-spec/blob/main/egatari-1.0.md#91a-links-to-slides)、`docs/contract.md` §9）。
 
 <!-- llm: end -->
@@ -25,7 +25,7 @@ props: cols, layout, per-step, size, fade, stagger, visited
 
 - 子の `<a href>` 1 つがカード 1 枚。`href` は `#<スライドの id>`（そのステップ 0）か `#<id>:<ステップのキー>`（`0`・`1`・… か `concl`）。id は `npm run ids` が付けたもの。中身（文字・`<b>` など）がカードの題になる
 - `data-icon`：題の左の丸に入れる短い字（`一`・`1`・`A` など。色は `--term`）。`data-sub`：題の下の副題（`--muted`）
-- 困ったとき：`layout="list"`（1 列の横に長い札）で症状ごとに札を並べ、`data-msg` に画面に出る文をそのまま書く（札の中に枠で出る）。対処のスライドの最後に一覧へ戻るリンク `<a href="#<一覧の id>">困ったときの一覧へ</a>`
+- 困ったとき：`layout="list"`（1 列の横に長いカード）で症状ごとにカードを並べ、`data-msg` に画面に出る文をそのまま書く（カードの中に枠で出る）。対処のスライドの最後に一覧へ戻るリンク `<a href="#<一覧の id>">困ったときの一覧へ</a>`
 <!-- llm: omit -->
 - ほかのファイルへのリンク（`other.ega.html#s-…`）はふつうのリンクで、カードの右下に「別のファイル」の印。そのファイルは Egatari ファイル（.ega.html）には入らない
 - 押すと：発表ではそのステップの最終状態へ、自動再生中ならそこから再生を続ける。行った先の左上に「戻る」（Backspace・Alt+←・ブラウザの戻る）

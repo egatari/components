@@ -24,6 +24,30 @@
       "pattern": "the pack does not match",
       "term": "instructions",
       "reason": "A CLI error: the pack is the release tarball (or its unpacked folder), not the AI instruction pack."
+    },
+    {
+      "file": "components/kpi/README.md",
+      "pattern": "試験導入",
+      "term": "software-test",
+      "reason": "試験導入 (a trial introduction of a product or measure, the demo's example), not a software test."
+    },
+    {
+      "file": "components/numeric/README.md",
+      "pattern": "試験には使わない",
+      "term": "software-test",
+      "reason": "試験 (a graded exam): the right/wrong is decided on the learner's device, so the part is not for exams; not a software test."
+    },
+    {
+      "file": "components/order/README.md",
+      "pattern": "試験には使わない",
+      "term": "software-test",
+      "reason": "試験 (a graded exam), as in m-numeric; not a software test."
+    },
+    {
+      "file": "components/scroll/README.md",
+      "pattern": "縦に送る図",
+      "term": "send",
+      "reason": "Quotes the part's default aria-label (code, read aloud); 送る is scrolling the figure, not sending (送信)."
     }
   ]
 }

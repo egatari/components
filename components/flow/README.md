@@ -3,14 +3,14 @@ name: m-flow
 version: 2.2.1
 series: common
 tier: standard
-summary: 流れ図の箱と矢印をステップごとに出して、図を組み立てる
+summary: 流れ図の箱と矢印をステップごとに出して、図を作り上げる
 steps: nodes と edges の step の最大
 purposes: process
 props: fade, draw, size, pulse-dur, pulse-n, label-gap, orient
 ---
 
 証明や手法の各ステップに合わせて箱と矢印を出し、文と図の対応を見せるときに使う
-（motion-slides スキル §6「図を組み立てる」）。
+（motion-slides スキル §6）。
 
 子の JSON：`{"nodes": [...], "edges": [...]}`。座標を書かなければ、パーツが箱を置く（向きは `orient`）。前の箱へ戻る辺と、箱にかかる辺は外側を回る。
 

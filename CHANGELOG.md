@@ -7,7 +7,13 @@ Versions follow [README.md § Releases and versions](README.md#releases-and-vers
 ### Changed
 
 - **Keys follow spec §8.4 (handoff #162): a part marks the keys it acts on and stops none.** `m-numeric` 2.0.1, `m-order` 2.0.1, `m-predict` 2.3.1, `m-scroll` 2.0.1, `m-timer` 2.0.8 and `m-kobun` 2.0.5 call `preventDefault()` on exactly the keys their scripts act on and no longer call `stopPropagation()` on any key, so a key a part leaves alone (→ to go on) reaches the player. The fields of `m-numeric` and `m-predict` now mark Enter and Esc (they leave the field); `m-order` marks only Space, Enter and, while a card is held, ↑ ↓ Esc (before, every key but Tab). Space and Enter on a native button act once, in Chromium and in Firefox: `tools/test-keys.mjs` (CI also runs it in Firefox on Linux).
+- **READMEs in the words of Studio v0.6.26's glossary (handoff #160).** About 120 places in the part READMEs, `README.ja.md` and `CONTRIBUTING.ja.md`: 組み立て → ビルド, 試験 → テスト, 実行系 → ランタイム, 写し → コピー or スクリーンショット, 約束事 → 規約, 字体 → フォント, and 札 → カード or ラベル (the glossary does not use 札 in any sense); 手元 and 下の帯 are reworded. `tools/test-terms.mjs` now runs Studio's checker at v0.6.26 (`termsCommit` = `aec1c4b`); four ordinary uses are on the allow list (試験 as an exam or a trial introduction, the default name 「縦に送る図」).
 - **shape 1.0.1 and base 1.3.1 (handoff #163): data problems read as the player's.** `shape` is copied again from Egatari Studio v0.6.26 (`kit/shape.js@aec1c4b`); the only change is `brief`, which now writes every field's type (`{groups:[{label?:str,value?:num},…]}`; 1.0.0: the names only). `base` 1.3.1 requires it, so the short shape in a data problem (`problem.shape`) is the same as in Studio's check. plot 1.1.4, code-core 1.0.2, markup-reader 1.0.4 and every element part require them (patch versions); nothing draws differently. `tools/test-part-shape.mjs` and `tools/test-base.mjs` again compare every field with the pinned Studio's `DECK.shape`, `brief` included (known difference 1 of #157 is gone).
+
+### For Studio
+
+- The AI instruction packs change (README wording, #160): `node tools/pack-bytes.mjs --base v2.26.1` gives m-order +54, m-fieldmap +48, m-focus +30, m-contrast +24, m-menu +24, m-bars +6, m-fishbone +6, m-collect +3, m-flow −27, every other part +0. Eval B before the tag.
+- Every 2.0 part has a new patch version (shape 1.0.1 → base 1.3.1, #163). Where the player asks for a library part by version, `"base@1.3.0"` becomes `"base@1.3.1"`, `"shape@1.0.0"` becomes `"shape@1.0.1"`.
 
 ### Later (candidates, not in this release)
 

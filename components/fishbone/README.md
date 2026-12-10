@@ -3,7 +3,7 @@ name: m-fishbone
 version: 2.1.3
 series: common
 tier: standard
-summary: 原因と結果の図（特性要因図・フィッシュボーン図）を、大骨 1 本ずつ組み立て、最後に結果（頭）を出す。座標は書かず、配置はパーツが決める
+summary: 原因と結果の図（特性要因図・フィッシュボーン図）を、大骨を 1 本ずつ足していき、最後に結果（頭）を出す。座標は書かず、配置はパーツが決める
 steps: 大骨の数 + 1（頭）。節と edges の step があればその最大
 purposes: cause-effect
 variants: fade, draw, grow

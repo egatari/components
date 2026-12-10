@@ -39,7 +39,7 @@ props: size, pos, build, yaku
 - 先のステップを薄く見せる表示（`ctx.preview`）：先のステップの記号・括弧・矢印・和訳を、テーマの `--preview-opacity`（なければ 0.45）で薄く見せる
 - 見せ方：`fade`（既定。フェード）・`draw`（下線・括弧・矢印を線として引く）。ステップの長さは同じ
 - 読める層：英文、要素、括弧、修飾、品詞、和訳を字で（画面にも印刷にも出ない）
-- 試験：`tools/test-syntax.mjs`
+- テスト：`tools/test-syntax.mjs`
 <!-- llm: end -->
 
 サンプルは `demo.html`（SVO と修飾する句、SVOC と品詞、関係代名詞の節）。
