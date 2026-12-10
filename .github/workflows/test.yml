@@ -52,6 +52,12 @@ jobs:
           # macOS: os.tmpdir() reads TMPDIR; under /var/folders the upload's glob hits an unreadable folder (EACCES) and uploads nothing
           TMPDIR: ${{ runner.temp }}
         run: npm test
+      # spec §8.4 Keys (handoff #162): a key a native button turns into a click acts once, also in Firefox (Space clicks on keyup there)
+      - name: Keys in Firefox (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          npm exec --yes -- playwright-core@1.64.1 install --with-deps firefox
+          KEYS_BROWSER=firefox node tools/test-keys.mjs
       - name: Upload screenshots on failure
         if: failure()
         uses: actions/upload-artifact@v7

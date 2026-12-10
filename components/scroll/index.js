@@ -63,7 +63,7 @@ return class extends base.MotionElement {
       var d = e.key === "ArrowUp" ? -LINE : e.key === "ArrowDown" ? LINE
         : e.key === "PageUp" ? -fr.clientHeight * 0.9 : e.key === "PageDown" ? fr.clientHeight * 0.9 : null;
       if (d === null) return;
-      e.preventDefault(); e.stopPropagation();
+      e.preventDefault();   // spec §8.4 Keys: marked, not stopped
       fr.scrollBy({top: d, behavior: "auto"});
     });
     // scroll events come later than the write, so a flag cannot tell the steps' scroll from the viewer's:

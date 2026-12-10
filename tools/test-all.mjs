@@ -63,6 +63,8 @@
 //      keyboard-preview m-keyboard's lecture preview: later keys faint at the theme's --preview-opacity, no dot (tools/test-keyboard-preview.mjs)
 //      score-noclass  m-score reads no abcjs class: the demo with every abcjs-* class stripped has the same steps, events, names and DOM (tools/test-score-noclass.mjs)
 //      timer          m-timer: duration = sec, the clock, ja/en strings and labels, ctx.extend buttons (fake), video, print (tools/test-timer.mjs)
+//      keys           spec §8.4 Keys: m-numeric, m-order, m-predict, m-scroll, m-timer, m-kobun mark exactly the keys they act on and stop
+//                     none; Space and Enter on a native button act once (tools/test-keys.mjs; CI also runs it in Firefox on Linux)
 //      overlap        m-flow / m-quad keep their own text apart: edge text off other lines and texts, opposite edges apart, quadrant names off points (tools/test-overlap.mjs)
 //      layout         m-timer / m-predict layout(ctx): nothing at the same size; a new size redraws in place and keeps viewer input (tools/test-layout.mjs)
 //  11. codetree-dom    m-codetree's DOM and pixels do not depend on the order of render calls (tools/test-codetree-dom.mjs)
@@ -175,6 +177,7 @@ const TESTS = [
   ['test-order', ['tools/test-order.mjs', path.join(tmp, 'order')]],
   ['test-construct', ['tools/test-construct.mjs', path.join(tmp, 'construct')]],
   ['test-timer', ['tools/test-timer.mjs', path.join(tmp, 'timer')]],
+  ['test-keys', ['tools/test-keys.mjs', path.join(tmp, 'keys')]],
   ['test-curves-range', ['tools/test-curves-range.mjs', path.join(tmp, 'curves-range')]],
   ['test-range-default', ['tools/test-range-default.mjs', path.join(tmp, 'range-default')]],
   ['test-geometry', ['tools/test-geometry.mjs', path.join(tmp, 'geometry')]],

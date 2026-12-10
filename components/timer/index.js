@@ -213,7 +213,7 @@ return class extends base.MotionElement {
       e.addEventListener("click", function(ev){ ev.stopPropagation(); self.extend(b[1]); if (ev.detail !== 0) e.blur(); });
       e.addEventListener("keydown", function(ev){
         var up = ev.key === "+", dn = ev.key === "-" || ev.key === "−";
-        if (up || dn){ ev.preventDefault(); ev.stopPropagation(); self.extend(up ? 60 : -60); }
+        if (up || dn){ ev.preventDefault(); self.extend(up ? 60 : -60); }
       });
       box.appendChild(e);
     });

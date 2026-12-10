@@ -282,12 +282,10 @@ return class extends base.MotionElement {
   revealed(){ return this._k !== undefined && this._k >= this.aStep; }
   key(e, i, field){
     var k = e.key, up = k === "+" || k === "ArrowUp" || (!field && k === "ArrowRight"), dn = k === "-" || k === "−" || k === "ArrowDown" || (!field && k === "ArrowLeft");
-    if (up || dn){ e.preventDefault(); e.stopPropagation(); this.bump(i, up ? 1 : -1); return; }
-    if (field){
-      // 欄の中のキー（数字・矢印・Space など）はスライドを動かさない。Esc で欄を出る
-      e.stopPropagation();
-      if (k === "Escape" || k === "Enter") e.target.blur();
-    }
+    // spec §8.4 Keys: mark (preventDefault) only the keys acted on here; the others propagate (in the field they are the field's
+    // own, which the player leaves alone; on the ±1 buttons Space and Enter stay the button's own click, not marked)
+    if (up || dn){ e.preventDefault(); this.bump(i, up ? 1 : -1); return; }
+    if (field && (k === "Escape" || k === "Enter")){ e.preventDefault(); e.target.blur(); }
   }
   emit(){ this.dispatchEvent(new CustomEvent("egatari-input", {bubbles: true, detail: {counts: this.counts()}})); }
   // 見る人の状態を捨てて作者の値に戻す。数を変えていたら知らせる

@@ -4,6 +4,7 @@ The part's own versions (Egatari spec §6.1). Releases of the whole library are 
 
 ## 2.0.1 (components 2.27.0)
 
+- Keys (spec §8.4, handoff #162): only the keys the part acts on are marked: Space and Enter, and ↑ ↓ Esc while a card is held (before, every key but Tab while a card was held); no key is stopped any more, so → and the other keys reach the player.
 - Requires base 1.3.1 (shape 1.0.1: data problems describe each field's type, as Egatari Studio v0.6.26 does). The drawing does not change.
 
 ## 2.0.0 (unreleased)

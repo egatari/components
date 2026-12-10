@@ -183,9 +183,9 @@ return class extends base.MotionElement {
         if (w.aux && w.aux.entry){
           we.classList.add("kb-aux"); we.tabIndex = 0; we.setAttribute("role", "button");
           we.setAttribute("aria-label", plainText(w) + "：助動詞「" + w.aux.base + "」" + w.aux.mean + "・" + w.aux.form + "形（押すと活用表）");
-          var open = function(e){ e.preventDefault(); e.stopPropagation(); self.toggle(li, wi); };
-          we.addEventListener("click", open);
-          we.addEventListener("keydown", function(e){ if (e.key === "Enter" || e.key === " "){ open(e); } });
+          we.addEventListener("click", function(e){ e.preventDefault(); e.stopPropagation(); self.toggle(li, wi); });
+          // a role="button" span: Enter and Space are this script's (spec §8.4 Keys: marked, not stopped)
+          we.addEventListener("keydown", function(e){ if (e.key === "Enter" || e.key === " "){ e.preventDefault(); self.toggle(li, wi); } });
         }
         L.words.push(W);
       });

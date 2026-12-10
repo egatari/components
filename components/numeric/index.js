@@ -172,9 +172,9 @@ return class extends base.MotionElement {
       f.value = this._raw;
       f.addEventListener("input", function(){ self._raw = f.value; self.redraw(); });
       // keys typed in the field never reach the slide; Enter and Esc leave the field
-      f.addEventListener("keydown", function(e){ e.stopPropagation(); if (e.key === "Enter" || e.key === "Escape") f.blur(); });
-      f.addEventListener("keyup", function(e){ e.stopPropagation(); });
-      f.addEventListener("keypress", function(e){ e.stopPropagation(); });
+      // spec §8.4 Keys: Enter and Esc leave the field (the keys this script acts on, so they are marked); the other keys are the
+      // field's own (an editable control: the player leaves them alone) and propagate as usual
+      f.addEventListener("keydown", function(e){ if (e.key === "Enter" || e.key === "Escape"){ e.preventDefault(); f.blur(); } });
       this.insertBefore(f, this.say);
     }
   }

@@ -202,7 +202,7 @@ return class extends base.MotionElement {
         if (self.help) b.setAttribute("aria-describedby", self.help.id);
         b.setAttribute("style", "left: " + cx + "px; width: " + cw + "px; height: " + ch + "px; top: " + self.slot(self.order().indexOf(j)) + "px;");
         b.addEventListener("keydown", function(e){ self.key(e, j); });
-        b.addEventListener("keyup", function(e){ if (self._k < 1) e.stopPropagation(); });
+        // Space and Enter are taken over in keydown (spec §8.4 Keys); the click they may still cause (Firefox: Space's keyup) does nothing
         b.addEventListener("click", function(e){ e.stopPropagation(); e.preventDefault(); });
         b.addEventListener("blur", function(){ if (self._held && self._held.item === j && !self._syncing) self.drop(false); });
         b.addEventListener("pointerdown", function(e){ self.grab(e, j); });
@@ -228,17 +228,18 @@ return class extends base.MotionElement {
     this.redraw();
     return true;
   }
+  // spec §8.4 Keys: mark (preventDefault) exactly the keys acted on: Space and Enter (take a card up, put it down), and while a
+  // card is held ↑ ↓ Esc; every other key is left alone and propagates to the player (→ goes on, Tab moves on)
   key(e, j){
     if (this._k === undefined || this._k >= 1) return;   // the answer is shown: keys go to the slide
     var k = e.key, h = this._held, T = this.T, lab = this.items[j].label;
     if (k === " " || k === "Spacebar" || k === "Enter"){
-      e.preventDefault(); e.stopPropagation();
+      e.preventDefault();
       if (h && h.item === j) this.drop(true);
       else { if (h) this.drop(false); this._held = {item: j, from: this.order().indexOf(j)}; this.redraw(); this.say.textContent = T.picked(lab, this._held.from + 1); }
       return;
     }
     if (!h || h.item !== j) return;
-    e.stopPropagation();
     if (k === "ArrowUp" || k === "ArrowDown"){
       e.preventDefault();
       var p = this.order().indexOf(j) + (k === "ArrowUp" ? -1 : 1);
@@ -248,7 +249,7 @@ return class extends base.MotionElement {
       this.move(j, h.from);
       this._held = null; this.redraw(); this.sync();
       this.say.textContent = T.back(h.from + 1);
-    } else if (k !== "Tab") e.preventDefault();
+    }
   }
   // put down the card held from the keyboard; announce when asked
   drop(tell){
