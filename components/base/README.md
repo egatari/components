@@ -1,16 +1,16 @@
 ---
 name: base
-version: 1.3.0
+version: 1.3.1
 kind: library
 summary: 2.0 の要素のパーツが使う土台（基底のクラス MotionElement と、SVG・時間・見せ方の補助）。データの形は mount の前に確かめる。作成者が直接は書かない
-requires: shape@1.0.0
+requires: shape@1.0.1
 ---
 
 A library part (Egatari spec §6.1): it defines no element. Element parts
-of components 2.0 require it as `requires: {base: "1.3.0"}` and receive what its factory returns:
+of components 2.0 require it as `requires: {base: "1.3.1"}` and receive what its factory returns:
 
 ```js
-egatariParts.define({name: "bars", version: "2.1.1", requires: {base: "1.3.0"}, element: "m-bars"},
+egatariParts.define({name: "bars", version: "2.1.2", requires: {base: "1.3.1"}, element: "m-bars"},
   ({base}) => class extends base.MotionElement { /* … */ });
 ```
 

@@ -2,6 +2,10 @@
 
 The part's own versions (Egatari spec §6.1). Releases of the whole library are in the repository's CHANGELOG.md.
 
+## 2.2.1 (components 2.27.0)
+
+- Requires base 1.3.1, markup-reader 1.0.4 (shape 1.0.1: data problems describe each field's type, as Egatari Studio v0.6.26 does). The drawing does not change.
+
 ## 2.2.0 (components 2.25.0)
 
 - Times of day: `when` and `end` may be `"HH:MM"` (`"9:30"`, `"13:00"`, up to `"24:00"`) for a day's schedule or timetable. The axis is ticked every 5 minutes to 6 hours, the finest step whose labels ("9:00") do not overlap; dates show as "9:30". A file must not mix times of day with dates or numbers: nodes of the other kind than the first are skipped and reported (`data`). `unit` is ignored with times of day (`attr`). `today="10:15"` draws the current-time line, labelled 今 / Now; a date `today` with times of day (or the reverse) is reported and not drawn. The spoken summary starts with 1 日の流れ / Schedule. Files without `"HH:MM"` draw as before.

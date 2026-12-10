@@ -2,6 +2,10 @@
 
 The part's own versions (Egatari spec §6.1). Releases of the whole library are in the repository's CHANGELOG.md.
 
+## 2.2.1 (components 2.27.0)
+
+- Requires base 1.3.1, plot 1.1.4 (shape 1.0.1: data problems describe each field's type, as Egatari Studio v0.6.26 does). The drawing does not change.
+
 ## 2.2.0 (components 2.16.0)
 
 - Marks what it draws for Studio's geometry check (R-geometry, spec §8.4): an earlier observation is a mark, the current one's dashed line an edge with its name as label, the readout panel a box with its names and values, and a grey curve's name a haloed label outside the curve. The drawing does not change.

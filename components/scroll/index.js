@@ -7,7 +7,7 @@
 // Video (ctx.mode "video") and print show the author's place for the step. Under prefers-reduced-motion the player gives
 // t = Infinity, so the frame jumps. The frame is cut on purpose (data-clip); the part draws nothing of its own.
 // Origin: a student of the lab made it inside a progress-report file (scroll 0.1.0); taken in for 2.17 (handoff #66).
-egatariParts.define({name: "scroll", version: "2.0.0", requires: {base: "1.3.0"}, element: "m-scroll"}, function(deps){
+egatariParts.define({name: "scroll", version: "2.0.1", requires: {base: "1.3.1"}, element: "m-scroll"}, function(deps){
 "use strict";
 var base = deps.base;
 var LINE = 40;   // px per ↑ ↓; PageUp / PageDown move 0.9 of the frame

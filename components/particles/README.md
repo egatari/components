@@ -1,7 +1,7 @@
 ---
 name: m-particles
 display: 粒子のモデル / Particle model
-version: 2.0.3
+version: 2.0.4
 series: academic
 tier: specialized
 set: science

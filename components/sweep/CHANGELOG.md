@@ -2,6 +2,10 @@
 
 The part's own versions (Egatari spec §6.1). Releases of the whole library are in the repository's CHANGELOG.md.
 
+## 2.2.1 (components 2.27.0)
+
+- Requires base 1.3.1, plot 1.1.4 (shape 1.0.1: data problems describe each field's type, as Egatari Studio v0.6.26 does). The drawing does not change.
+
 ## 2.2.0 (components 2.15.0)
 
 - When `yr` is not written (the default `[0, 10]`) and the line for a value goes outside it, the part reports it once per value with `ctx.report("range", …)` (a warning in Studio), with the values' range and the fix, as `m-curves` 2.3.1 does. A written `yr` that cuts a line is taken as intended. The drawing does not change.

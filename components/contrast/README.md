@@ -1,7 +1,7 @@
 ---
 name: m-contrast
 display: 対比の図 / Contrast figure
-version: 2.0.0
+version: 2.0.1
 series: academic
 tier: specialized
 set: univ

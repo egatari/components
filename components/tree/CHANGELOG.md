@@ -2,6 +2,10 @@
 
 The part's own versions (Egatari spec §6.1). Releases of the whole library are in the repository's CHANGELOG.md.
 
+## 2.2.1 (components 2.27.0)
+
+- Requires base 1.3.1, markup-reader 1.0.4 (shape 1.0.1: data problems describe each field's type, as Egatari Studio v0.6.26 does). The drawing does not change.
+
 ## 2.2.0 (components 2.19.0)
 
 - A node can have `dash: true`: its box is outlined dashed and not filled (a premise a study drops, something not yet there). Boxes without it draw as before. The README shows a contrast of premises (fictional) for positioning a study (handoff #71).

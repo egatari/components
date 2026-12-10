@@ -1,7 +1,7 @@
 ---
 name: m-contour
 display: 等高線 / Contour plot
-version: 2.0.1
+version: 2.0.2
 series: academic
 tier: specialized
 set: ml

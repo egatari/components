@@ -1,7 +1,7 @@
 ---
 name: m-fieldmap
 display: 欄の対応 / Field mapping
-version: 2.0.1
+version: 2.0.2
 series: common
 tier: specialized
 set: tools

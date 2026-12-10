@@ -2,6 +2,10 @@
 
 The part's own versions (Egatari spec §6.1). Releases of the whole library are in the repository's CHANGELOG.md.
 
+## 2.4.1 (components 2.27.0)
+
+- Requires base 1.3.1, plot 1.1.4 (shape 1.0.1: data problems describe each field's type, as Egatari Studio v0.6.26 does). The drawing does not change.
+
 ## 2.4.0 (components 2.20.0)
 
 - `xt` may hold text ticks (handoff #87): strings are placed at x = 1, 2, … in order, and `[x, "text"]` pairs at x (a number alone stays a number tick). The part draws those ticks itself, with plot's lines and positions; numeric `xt` draws as before.

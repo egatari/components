@@ -2,6 +2,10 @@
 
 The part's own versions (Egatari spec §6.1). Releases of the whole library are in the repository's CHANGELOG.md.
 
+## 2.1.1 (components 2.27.0)
+
+- Requires base 1.3.1, markup-reader 1.0.4 (shape 1.0.1: data problems describe each field's type, as Egatari Studio v0.6.26 does). The drawing does not change.
+
 ## 2.1.0 (components 2.16.0)
 
 - Marks what it draws for Studio's geometry check (R-geometry, spec §8.4): each target box is a box (`t1`, …) with its name, formula and value as its labels (a name under or over the box stands outside), and each chip left in place is a box (`c1`, …) with its label. The moving copies fade out, so they are not marked. The drawing does not change.

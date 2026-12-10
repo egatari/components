@@ -1,7 +1,7 @@
 ---
 name: m-scroll
 display: 縦に送る図 / Scrolling figure
-version: 2.0.0
+version: 2.0.1
 series: common
 tier: specialized
 set: tools

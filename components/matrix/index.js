@@ -17,7 +17,7 @@
 // labels, for Studio's geometry check (spec §8.4). Text is size px (≥ 24); when the table does not fit at 24 px the part
 // reports size with what it needs. Colours: grid --line, headers --fg bold, this work's frame --emph, notes, sources and
 // dashes --muted.
-egatariParts.define({name: "matrix", version: "2.1.0", requires: {base: "1.3.0"}, element: "m-matrix"}, function(deps){
+egatariParts.define({name: "matrix", version: "2.1.1", requires: {base: "1.3.1"}, element: "m-matrix"}, function(deps){
 "use strict";
 var base = deps.base;
 var T = {ja: {self: "本研究", note: "注", sep: "：", label: "表：", none: "該当なし", source: "出どころ"},

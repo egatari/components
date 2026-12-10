@@ -19,7 +19,7 @@
 // Video (ctx.mode "video"): no controls; step 1 moves the cards into the right order, no marks. Print: the author's state
 //   (no marks), controls hidden by @media print; the screen keeps the viewer's order afterwards.
 // Vertical slides: the part stays in horizontal writing; when the element is too small it reports "layout".
-egatariParts.define({name: "order", version: "2.0.0", requires: {base: "1.3.0"}, element: "m-order"}, function(deps){
+egatariParts.define({name: "order", version: "2.0.1", requires: {base: "1.3.1"}, element: "m-order"}, function(deps){
 "use strict";
 var base = deps.base;
 // UI text (ctx.lang: the document's language). labels.correct in the child JSON overrides `correct`

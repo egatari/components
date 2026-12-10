@@ -2,6 +2,10 @@
 
 The part's own versions (Egatari spec §6.1). Releases of the whole library are in the repository's CHANGELOG.md.
 
+## 2.2.1 (components 2.27.0)
+
+- Requires base 1.3.1, markup-reader 1.0.4 (shape 1.0.1: data problems describe each field's type, as Egatari Studio v0.6.26 does). The drawing does not change.
+
 ## 2.2.0 (unreleased)
 
 - Lays the boxes out itself when no node has any of `x`, `y`, `w`, `h` (handoff #103): AI authors that chose coordinates by hand let boxes overlap and drift. Ranks follow the longest path along the edges, in the direction of the new attribute `orient` (`right`, the default, or `down`; as in `m-tree` and `m-timeline`, not `dir`, the HTML text-direction attribute); the order within a rank comes from barycentre sweeps (ties keep data order); box sizes come from the estimated text width and line count at `size` (a diamond twice the width), shared across a rank; the free room is shared out evenly, with at least 40 px between boxes and room for edge text. If the boxes do not fit, the text is not shrunk and `layout` is reported, suggesting the other `orient` or fewer boxes. An edge that goes back in rank without `loop` is drawn as a loop (below for `right`, right for `down`, or the other side when a rank neighbour is in the way); a two-way pair stays two straight lines. An edge that skips ranks (a → c beside a → b → c) and whose straight line would cross a box runs outside the boxes with the loop routing (top for `right`, left for `down`, else the other side), with room kept for it; its label and pulse follow the path. With neither side free (both ends have rank neighbours on both sides) it stays straight and `layout` names it. Loops on one side take lanes, the shorter rank spans inside. Everything is deterministic.

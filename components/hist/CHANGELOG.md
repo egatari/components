@@ -2,6 +2,10 @@
 
 The part's own versions (Egatari spec §6.1). Releases of the whole library are in the repository's CHANGELOG.md.
 
+## 2.0.9 (components 2.27.0)
+
+- Requires base 1.3.1, plot 1.1.4 (shape 1.0.1: data problems describe each field's type, as Egatari Studio v0.6.26 does). The drawing does not change.
+
 ## 2.0.8 (components 2.26.0)
 
 - The bars sit on whole pixels (x, width, top and bottom rounded; they move by at most half a pixel). With fractional edges, Chrome drew a bar's edge differently once other steps had been shown (DOM identical), and Studio's call-order check (C-renderorder) failed on slow macOS CI on parts-showcase's histogram (handoff #146; 364 px before, 0 on the bars after, by `tools/probe-hist-order.mjs`).

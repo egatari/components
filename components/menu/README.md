@@ -1,6 +1,6 @@
 ---
 name: m-menu
-version: 2.1.0
+version: 2.1.1
 series: common
 tier: standard
 summary: スライドへのリンクのカードを格子か 1 列に並べる（目次・単元の選び方・困ったとき（症状の札から対処のスライドへ））。カードは <a href="#<スライドの id>">、行ったスライドに「見た」の印

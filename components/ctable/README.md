@@ -1,7 +1,7 @@
 ---
 name: m-ctable
 display: 計算して埋まる表 / Computed table
-version: 2.0.1
+version: 2.0.2
 series: academic
 tier: specialized
 set: univ

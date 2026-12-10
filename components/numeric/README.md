@@ -1,7 +1,7 @@
 ---
 name: m-numeric
 display: 数で答える問い / Numeric question
-version: 2.0.0
+version: 2.0.1
 series: common
 tier: specialized
 set: tools

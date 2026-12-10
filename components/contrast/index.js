@@ -12,7 +12,7 @@
 // (data-readable) gives the final state. Boxes and chips are data-part boxes and their texts labels (Studio's geometry
 // check). Text is size px (≥ 24); when the figure does not fit at 24 px the part reports size with what it needs.
 // Colours: earlier boxes --muted, unknown dashed --muted, this work --emph, chips --term, lines --line, notes --muted.
-egatariParts.define({name: "contrast", version: "2.0.0", requires: {base: "1.3.0"}, element: "m-contrast"}, function(deps){
+egatariParts.define({name: "contrast", version: "2.0.1", requires: {base: "1.3.1"}, element: "m-contrast"}, function(deps){
 "use strict";
 var base = deps.base;
 var T = {ja: {self: "本研究", answers: ["問い", "従来", null], assumptions: ["研究", "仮定", "得られること"], unknown: "不明",

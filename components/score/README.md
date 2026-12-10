@@ -1,6 +1,6 @@
 ---
 name: m-score
-version: 2.1.3
+version: 2.1.4
 series: music
 tier: specialized
 set: music

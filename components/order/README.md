@@ -1,7 +1,7 @@
 ---
 name: m-order
 display: 並べ替えの問い / Ordering question
-version: 2.0.0
+version: 2.0.1
 series: common
 tier: specialized
 set: tools

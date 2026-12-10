@@ -1,6 +1,6 @@
 ---
 name: shape
-version: 1.0.0
+version: 1.0.1
 kind: library
 summary: 2.0 のパーツのデータの形（static shape）を確かめる小さなライブラリ。base が使う。作成者が直接は書かない
 ---

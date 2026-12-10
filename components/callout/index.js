@@ -12,7 +12,7 @@
 // 指の操作（2.2.0）：callout の gesture（tap・double-tap・long-press・swipe-left・swipe-right・swipe-up・swipe-down）で、丸の場所に
 // 広がる輪（タップ）・満ちる輪（長押し）・動く点と矢印（スワイプ）。(k, t) だけで決まり、最後の姿（印刷）は輪か矢印が止まった形。
 // device="phone"：画像のまわりにスマートフォンの枠（角の丸い太い縁）。縦の写しに
-egatariParts.define({name: "callout", version: "2.2.0", requires: {base: "1.3.0"}, element: "m-callout"}, function(deps){
+egatariParts.define({name: "callout", version: "2.2.1", requires: {base: "1.3.1"}, element: "m-callout"}, function(deps){
 "use strict";
 var base = deps.base;
 var CLIPS = 0;   // スマートフォンの枠の切り抜きの id の番号（mount の順。同じファイルなら毎回同じ）

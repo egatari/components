@@ -1,5 +1,5 @@
 // m-mapping: outcomes → numerical values → a probability distribution.
-egatariParts.define({name: "mapping", version: "2.1.0", requires: {base: "1.3.0"}, element: "m-mapping"}, function(deps){
+egatariParts.define({name: "mapping", version: "2.1.1", requires: {base: "1.3.1"}, element: "m-mapping"}, function(deps){
 "use strict";
 var base = deps.base;
 var TEXT = {

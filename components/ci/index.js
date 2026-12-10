@@ -1,5 +1,5 @@
 // m-ci: repeated normal samples and known-sigma z confidence intervals.
-egatariParts.define({name: "ci", version: "2.0.3", requires: {base: "1.3.0", plot: "1.1.3"}, element: "m-ci"}, function(deps){
+egatariParts.define({name: "ci", version: "2.0.4", requires: {base: "1.3.1", plot: "1.1.4"}, element: "m-ci"}, function(deps){
 "use strict";
 var base = deps.base;
 var TEXT = {

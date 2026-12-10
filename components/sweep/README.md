@@ -1,6 +1,6 @@
 ---
 name: m-sweep
-version: 2.2.0
+version: 2.2.1
 series: academic
 tier: specialized
 set: math

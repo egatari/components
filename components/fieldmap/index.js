@@ -8,7 +8,7 @@
 // 画像は子の <img> 2 枚（src・alt・width・height）。1 枚目が写す元（書類）、2 枚目が写す先（画面）。組み立てが作業フォルダの画像を埋め込む。
 // from・to は [x, y, 幅, 高さ]：画像の幅と高さに対する割合（0〜1）。layout：row（既定。左に元、右に先）か col（上に元、下に先。縦の写し）
 // ステップ k で k 番目の組が出る：元の枠と番号 → 線 → 先の枠と番号。今の組は --emph、前の組は --term（線は --muted）。text は下の帯に今の組だけ
-egatariParts.define({name: "fieldmap", version: "2.0.1", requires: {base: "1.3.0"}, element: "m-fieldmap"}, function(deps){
+egatariParts.define({name: "fieldmap", version: "2.0.2", requires: {base: "1.3.1"}, element: "m-fieldmap"}, function(deps){
 "use strict";
 var base = deps.base;
 var BIG = 1048576;   // 埋め込んだ画像がこれ（1 MiB）より大きければ size で知らせる（m-callout と同じ）

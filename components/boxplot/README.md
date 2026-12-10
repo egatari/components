@@ -1,6 +1,6 @@
 ---
 name: m-boxplot
-version: 2.0.7
+version: 2.0.8
 series: academic
 tier: specialized
 set: stats

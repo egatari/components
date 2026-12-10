@@ -1,7 +1,7 @@
 ---
 name: m-matrix
 display: 比較の行列 / Comparison matrix
-version: 2.1.0
+version: 2.1.1
 series: academic
 tier: specialized
 set: univ

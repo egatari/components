@@ -6,7 +6,7 @@
 // invariant：ops は初めから全部描く。move の点を visit の位置へ 1 つずつ動かし、measure（角 1 つか、角の和）を動いている間も計算して出す。
 //   円の上の点（{"point": "P", "on": "circle1", "deg": 90}）は角度（度）で、ほかの点は座標で動く。前の位置は薄く残す（trail）。
 // 2.0（Egatari spec §6.1 の部品）：base の MotionElement・el・prog・lerp・textWidth だけを使い、プレイヤーのグローバルは使わない。
-egatariParts.define({name: "construct", version: "2.0.0", requires: {base: "1.3.0"}, element: "m-construct"}, function(deps){
+egatariParts.define({name: "construct", version: "2.0.1", requires: {base: "1.3.1"}, element: "m-construct"}, function(deps){
 "use strict";
 var base = deps.base;
 var DEG = Math.PI / 180, EPS = 1e-7;

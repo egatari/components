@@ -2,6 +2,10 @@
 
 The part's own versions (Egatari spec §6.1). Releases of the whole library are in the repository's CHANGELOG.md.
 
+## 2.0.8 (components 2.27.0)
+
+- Requires base 1.3.1 (shape 1.0.1: data problems describe each field's type, as Egatari Studio v0.6.26 does). The drawing does not change.
+
 ## 2.0.7
 
 - The number and unit stay inside the card (handoff #137: "852.1 M トークン" ran out of a 3-card row). When they are wider than

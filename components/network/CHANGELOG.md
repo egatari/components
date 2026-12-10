@@ -2,6 +2,10 @@
 
 The part's own versions (Egatari spec §6.1). Releases of the whole library are in the repository's CHANGELOG.md.
 
+## 2.2.1 (components 2.27.0)
+
+- Requires base 1.3.1 (shape 1.0.1: data problems describe each field's type, as Egatari Studio v0.6.26 does). The drawing does not change.
+
 ## 2.2.0 (components 2.15.0)
 
 - Marks what it draws for Studio's geometry check (R-geometry): each node's frame (the bottom one; the visited, candidate and current overlays are not measured) as a box with its name as a label, and each edge (not self-loops; heads left out) as `data-part="edge"` with its weight as a haloed label. The search tree and chosen edges, drawn over the same edges, are not marked. The drawing does not change.

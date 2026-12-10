@@ -1,8 +1,8 @@
 ---
 name: code-core
-version: 1.0.1
+version: 1.0.2
 kind: library
-requires: base@1.3.0
+requires: base@1.3.1
 summary: m-code と m-trace のコードの描き方（等幅の幅、色の役割、説明の折り返し、長い行の折り返し、ステップごとにスクロールする表示）。作成者が直接は書かない
 ---
 

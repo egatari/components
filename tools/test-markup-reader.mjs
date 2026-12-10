@@ -46,7 +46,7 @@ const page = await browser.newPage();
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 await page.goto(S.browser.fileUrl(page0));
-ok(await page.evaluate(() => (egatariParts.status().defined.includes('markup-reader@1.0.3') ? 'ok' : undefined)) === 'ok', 'markup-reader@1.0.3 is defined through the registry');
+ok(await page.evaluate(() => (egatariParts.status().defined.includes('markup-reader@1.0.4') ? 'ok' : undefined)) === 'ok', 'markup-reader@1.0.4 is defined through the registry');
 
 // ---- 2. cases: [markup, ns, expected outerHTML of the container's content, expected drops (substrings, in order)]
 const CASES = [
@@ -80,7 +80,7 @@ const CASES = [
   ['a</span>b', 'html', 'ab', ['an end tag </span> without its start']],
 ];
 const res = await page.evaluate((cases) => {
-  const MR = egatariParts.get('markup-reader@1.0.3');
+  const MR = egatariParts.get('markup-reader@1.0.4');
   return cases.map(([m, ns]) => { const d = document.createElement('div'); const drop = MR.read(m, d, ns); return { html: d.innerHTML, drop, ns: [...d.querySelectorAll('*')].map((e) => e.namespaceURI.split('/').pop()) }; });
 }, CASES);
 CASES.forEach(([m, , want, drops], j) => {
@@ -90,7 +90,7 @@ CASES.forEach(([m, , want, drops], j) => {
     + (r.html === want ? '' : `\n     got ${JSON.stringify(r.html)}\n     want ${JSON.stringify(want)}`) + (dropsOk ? '' : `\n     dropped ${JSON.stringify(r.drop)}`));
 });
 const nsr = await page.evaluate(() => {
-  const MR = egatariParts.get('markup-reader@1.0.3'), d = document.createElement('div');
+  const MR = egatariParts.get('markup-reader@1.0.4'), d = document.createElement('div');
   MR.read('<span><svg><path d="M0"/></svg><math><mi>x</mi></math></span>', d, 'html');
   return [...d.querySelectorAll('*')].map((e) => e.localName + ':' + e.namespaceURI);
 });
@@ -98,7 +98,7 @@ ok(JSON.stringify(nsr) === JSON.stringify(['span:http://www.w3.org/1999/xhtml', 
   'each element is made in its namespace (HTML, SVG, MathML)');
 // texFrame: rendered output read; missing output shown as source and reported once; drops reported once
 const tf = await page.evaluate(() => {
-  const MR = egatariParts.get('markup-reader@1.0.3'), reports = [];
+  const MR = egatariParts.get('markup-reader@1.0.4'), reports = [];
   const part = document.createElement('m-flow'), ctx = { report: (c, m) => reports.push([c, m]) };
   document.body.appendChild(part);
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); part.appendChild(svg);
@@ -152,7 +152,7 @@ for (const [out, options] of Object.entries(outputs)) {
   }
   ok(warn.length === 0, `corpus (${out}): KaTeX ${KATEX_VERSION} renders all ${corpus.length} formulas with the producer's options` + (warn.length ? `: ${warn.length} refused, e.g. ${warn[0]}` : ''));
   const r = await page.evaluate(({ items, out, macros }) => {
-    const MR = egatariParts.get('markup-reader@1.0.3'), drops = [], unfaithful = [];
+    const MR = egatariParts.get('markup-reader@1.0.4'), drops = [], unfaithful = [];
     let same = 0;
     for (const it of items) {
       const d = document.createElement('div'), drop = MR.read(it.m, d, 'html');

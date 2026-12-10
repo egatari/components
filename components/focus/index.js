@@ -9,7 +9,7 @@
 // 対する割合（0〜1）。寄った場所の縦横比が要素と違えば、場所を真ん中にして要素いっぱいに広げる（場所の外も少し見える）。
 // 動き：前の場所から次の場所へ、dur 秒で、見ている範囲（viewBox）を補間する（(k, t) だけで決まる）。寄っている間は右下に全体の
 // 小さな図（map）と、今見ている範囲の枠。mark（[x, y, 幅, 高さ]）があれば、その場所の中の大事な所を枠で示す
-egatariParts.define({name: "focus", version: "2.0.1", requires: {base: "1.3.0"}, element: "m-focus"}, function(deps){
+egatariParts.define({name: "focus", version: "2.0.2", requires: {base: "1.3.1"}, element: "m-focus"}, function(deps){
 "use strict";
 var base = deps.base;
 var BIG = 1048576;   // 埋め込んだ画像がこれ（1 MiB）より大きければ size で知らせる（m-callout と同じ）

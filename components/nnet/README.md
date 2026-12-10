@@ -1,7 +1,7 @@
 ---
 name: m-nnet
 display: ニューラルネット / Neural network
-version: 2.1.0
+version: 2.1.1
 series: info
 tier: specialized
 set: ml

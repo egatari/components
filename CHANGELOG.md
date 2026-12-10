@@ -4,6 +4,10 @@ Versions follow [README.md § Releases and versions](README.md#releases-and-vers
 
 ## Unreleased
 
+### Changed
+
+- **shape 1.0.1 and base 1.3.1 (handoff #163): data problems read as the player's.** `shape` is copied again from Egatari Studio v0.6.26 (`kit/shape.js@aec1c4b`); the only change is `brief`, which now writes every field's type (`{groups:[{label?:str,value?:num},…]}`; 1.0.0: the names only). `base` 1.3.1 requires it, so the short shape in a data problem (`problem.shape`) is the same as in Studio's check. plot 1.1.4, code-core 1.0.2, markup-reader 1.0.4 and every element part require them (patch versions); nothing draws differently. `tools/test-part-shape.mjs` and `tools/test-base.mjs` again compare every field with the pinned Studio's `DECK.shape`, `brief` included (known difference 1 of #157 is gone).
+
 ### Later (candidates, not in this release)
 
 - `m-compare` `by="row"`; an "outside every set" region for `m-venn`; planned-vs-actual bars for `m-timeline`

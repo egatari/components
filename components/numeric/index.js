@@ -16,7 +16,7 @@
 // Video (ctx.mode "video"): no field, an empty box; step 1 shows the right answer only. Print: the author's state (an empty
 //   box, no mark), controls hidden by @media print; the screen keeps the viewer's text afterwards.
 // Vertical slides: the part stays in horizontal writing; when the element is too small it reports "layout".
-egatariParts.define({name: "numeric", version: "2.0.0", requires: {base: "1.3.0"}, element: "m-numeric"}, function(deps){
+egatariParts.define({name: "numeric", version: "2.0.1", requires: {base: "1.3.1"}, element: "m-numeric"}, function(deps){
 "use strict";
 var base = deps.base;
 // UI text (ctx.lang: the document's language). labels.correct in the child JSON overrides `correct`

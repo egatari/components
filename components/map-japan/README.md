@@ -1,6 +1,6 @@
 ---
 name: m-map-japan
-version: 2.3.0
+version: 2.3.1
 series: social
 tier: specialized
 set: maps

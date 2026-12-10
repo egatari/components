@@ -1,7 +1,7 @@
 ---
 name: m-focus
 display: 一部に寄る / Close-ups
-version: 2.0.1
+version: 2.0.2
 series: common
 tier: specialized
 set: tools

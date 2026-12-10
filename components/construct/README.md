@@ -1,7 +1,7 @@
 ---
 name: m-construct
 display: 作図と図形 / Constructions
-version: 2.0.0
+version: 2.0.1
 series: academic
 tier: specialized
 set: math

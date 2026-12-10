@@ -1,6 +1,6 @@
 ---
 name: m-codetree
-version: 2.1.0
+version: 2.1.1
 series: info
 tier: extra
 display: ハフマン木 / Huffman tree

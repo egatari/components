@@ -2,6 +2,10 @@
 
 The part's own versions (Egatari spec §6.1). Releases of the whole library are in the repository's CHANGELOG.md.
 
+## 2.1.1 (components 2.27.0)
+
+- Requires base 1.3.1, markup-reader 1.0.4 (shape 1.0.1: data problems describe each field's type, as Egatari Studio v0.6.26 does). The drawing does not change.
+
 ## 2.1.0 (components 2.15.0)
 
 - Marks what it draws for Studio's geometry check (R-geometry): each box (`data-part="box"`, id = the node's id, else `box1`, `box2` …) and its lines (text or formula) as labels of it; the arrows along the circle and the edges as `data-part="edge"` from box to box, their lines with `data-part-line` (the heads are left out); edge names as labels of the edge. The drawing does not change.

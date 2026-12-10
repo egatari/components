@@ -1,7 +1,7 @@
 ---
 name: m-network
 display: グラフの探索 / Graph search
-version: 2.2.0
+version: 2.2.1
 series: info
 tier: specialized
 set: algo
