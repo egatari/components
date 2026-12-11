@@ -8,7 +8,7 @@
 
 たいていの図はパーツにしなくて済みます。スライドにはインライン SVG を描き、`data-step`・印・モーフ・カメラ（Studio の動きの素。Studio の[規約](https://github.com/egatari/egatari-studio/blob/main/docs/contract.ja.md)）で動かせます。1 つのファイルでそれ以上が要るなら、**ファイルの中のパーツ**（`<デッキ>/components/<名前>/index.js`）を書きます。Studio のビルドはそこを先に探します。Studio の `motion-components` スキルが手順を案内します。
 
-実際の授業で使い、ほかの授業にも役立ちそうになったら、ここに提案してください。
+実際のファイルで使い、ほかのファイルにも役立ちそうになったら、ここに提案してください。
 
 ## 2. Issue で提案する
 
@@ -51,7 +51,7 @@ node tools/test-all.mjs --only test-components
 node tools/test-components.mjs bars        # サンプル 1 つ（画像は components/bars/out/shots/）
 ```
 
-テストは、固定したコミットの Egatari Studio（`tools/studio.json` にコミットの sha をすべて書く。`tools/studio.mjs` が `.studio/` に取ってきて、checkout の後に確かめる）でサンプルを組みます。別の Studio（作業用のコピー）で試すときは `EGATARI_STUDIO=<作業用のコピーのパス>` を指定します（ここのパーツをそこへコピーします）。Studio がパーツの規約を変えたら、固定するコミットをそれを含む Studio のコミット（リリースのタグのコミット、または `main` のコミット）に移します。sha はいつも同じコードです。手順は RELEASING.md の「Moving the Studio pin」。
+テストは、固定したコミットの Egatari Studio（`tools/studio.json` にコミットの sha をすべて書く。`tools/studio.mjs` が `.studio/` に取ってきて、checkout の後に確かめる）でサンプルをビルドします。別の Studio（作業用のコピー）で試すときは `EGATARI_STUDIO=<作業用のコピーのパス>` を指定します（ここのパーツをそこへコピーします）。Studio がパーツの規約を変えたら、固定するコミットをそれを含む Studio のコミット（リリースのタグのコミット、または `main` のコミット）に移します。sha はいつも同じコードです。手順は RELEASING.md の「Moving the Studio pin」。
 
 ## リリース
 

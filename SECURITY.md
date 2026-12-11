@@ -1,6 +1,6 @@
 # Security
 
-[Egatari spec §6](https://github.com/egatari/egatari-spec/blob/main/egatari-1.0.md#6-components-and-profiles): registry parts are trusted code that read untrusted data. A lesson in the Core profile may contain no script of its own, so whatever a part does with the data in it (attributes, child JSON, text) must not become a way to run code. Parts that evaluate expressions MUST restrict what those expressions can do.
+[Egatari spec §6](https://github.com/egatari/egatari-spec/blob/main/egatari-1.0.md#6-components-and-profiles): registry parts are trusted code that read untrusted data. A file in the Core profile may contain no script of its own, so whatever a part does with the data in it (attributes, child JSON, text) must not become a way to run code. Parts that evaluate expressions MUST restrict what those expressions can do.
 
 ## Expressions (`m-sweep` `f`, `m-curves` `f`)
 
@@ -30,11 +30,11 @@ number  := 12 | 1.5 | 1. | .5 | 1e-3    (decimal only; no leading zero such as 0
 
 Everything else is refused: other names (`fetch`, `globalThis`, `constructor`, `__proto__`, `this`, `new`, …), property access other than `Math.<listed name>`, calls of anything but the listed functions, strings, `[ ]`, `{ }`, `=`, `;`, the comma operator, `^ & | ~` (`^` is not a power: write `**`), comments, more than 2000 characters, nesting deeper than 64. A refused expression is a `SyntaxError` naming the expression and the problem (`f = "fetch(1)": the name fetch is not allowed …`); Studio's runtime then draws the part's inline placeholder and records the error in `DECK.componentErrors` (phase `mount`). Other parts and slides still play.
 
-For every expression that the demos, Studio's examples, templates and documentation used, the values are identical (`Object.is`) to those of v1.0.1 at every sample point (`tools/test-expr.mjs`), and the rendered SVG of the demos is unchanged. Expressions outside the grammar that v1.0.1 ran as JavaScript now show the placeholder. Lessons that recorded v1.0.0 or v1.0.1 still name that version (and its `index.js` hash), and editors that keep those versions run them as before; spec §6 asks readers to treat expressions outside arithmetic as code in such documents.
+For every expression that the demos, Studio's examples, templates and documentation used, the values are identical (`Object.is`) to those of v1.0.1 at every sample point (`tools/test-expr.mjs`), and the rendered SVG of the demos is unchanged. Expressions outside the grammar that v1.0.1 ran as JavaScript now show the placeholder. Files that recorded v1.0.0 or v1.0.1 still name that version (and its `index.js` hash), and editors that keep those versions run them as before; spec §6 asks readers to treat expressions outside arithmetic as code in such documents.
 
 ## Yanked versions
 
-**1.0.0 and 1.0.1 are yanked (replacement: 1.0.2).** They stay downloadable, their tags and assets are unchanged, and lessons that recorded them still name them. Since v1.0.3, `manifest.json` has a `yanked` field:
+**1.0.0 and 1.0.1 are yanked (replacement: 1.0.2).** They stay downloadable, their tags and assets are unchanged, and files that recorded them still name them. Since v1.0.3, `manifest.json` has a `yanked` field:
 
 ```json
 "yanked": { "1.0.0": { "replacement": "1.0.2", "reason": "…", "date": "2026-10-20" }, "1.0.1": { … } }
@@ -42,7 +42,7 @@ For every expression that the demos, Studio's examples, templates and documentat
 
 From 2.0, a single part's version may be withdrawn too: the part's entry in the newest manifest lists it as `"withdrawn": {"<part version>": {"replacement", "reason", "date"}}`, where the replacement is a later version of the same part, not newer than the part's current version (spec §6). Editors treat it like a yanked release.
 
-The source is `yanked.json` (`releases` for releases, `parts.<name>` for a part's versions); a version may be yanked only with a later, not yanked replacement that exists in the release that lists it. Per spec §6, an editor that finds a yanked version in a lesson should tell the user and offer a rebuild with the replacement, never replace it silently (the identity hash and the picture may change), and may play the old version only isolated from its own origin (a sandboxed frame, with no relaxed policy for the editor itself). Read the `yanked` field of the newest release's manifest. A yanked version's own `manifest.json` cannot say it is yanked, because published assets are not changed.
+The source is `yanked.json` (`releases` for releases, `parts.<name>` for a part's versions); a version may be yanked only with a later, not yanked replacement that exists in the release that lists it. Per spec §6, an editor that finds a yanked version in a file should tell the user and offer a rebuild with the replacement, never replace it silently (the identity hash and the picture may change), and may play the old version only isolated from its own origin (a sandboxed frame, with no relaxed policy for the editor itself). Read the `yanked` field of the newest release's manifest. A yanked version's own `manifest.json` cannot say it is yanked, because published assets are not changed.
 
 ## Code scan
 
@@ -50,11 +50,11 @@ The source is `yanked.json` (`releases` for releases, `parts.<name>` for a part'
 
 ## Audit (v1.0.2)
 
-| Part | Data from the lesson | Eval-like path |
+| Part | Data from the file | Eval-like path |
 |---|---|---|
 | `m-sweep` | attributes (`f`, `values`, …) | **v1.0.0–1.0.1: `f` ran through `new Function` (any JavaScript).** Fixed: the safe evaluator |
 | `m-curves` | child JSON (`f`, `pts`, …) | **v1.0.0–1.0.1: each series' `f` ran through `new Function` with `with(Math)`.** Fixed: the safe evaluator |
-| `m-menu` | child `<a href>` links | `insertAdjacentHTML` with constant SVG only; titles, `data-sub`, `data-icon` through `textContent`/DOM nodes; `href` is the lesson's own markup (classified by the document's rules, not by the part) |
+| `m-menu` | child `<a href>` links | `insertAdjacentHTML` with constant SVG only; titles, `data-sub`, `data-icon` through `textContent`/DOM nodes; `href` is the file's own markup (classified by the document's rules, not by the part) |
 | `m-collect` | child JSON | `tex` drawn by KaTeX through Studio's `DECK.svgMath` (KaTeX's `trust` is off, so `\href`, `\url`, `\htmlData` and similar cannot add links or attributes); text through `textContent` |
 | `m-bars` `m-codetree` `m-flow` `m-gendai` `m-kanbun` `m-kobun` `m-kpi` `m-market` `m-quad` `m-seq` | child JSON or text | none: text through `textContent`, numbers into SVG attributes, colors only as theme variables or presentation attributes (no script context) |
 

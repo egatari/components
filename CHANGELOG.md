@@ -4,6 +4,10 @@ Versions follow [README.md § Releases and versions](README.md#releases-and-vers
 
 ## Unreleased
 
+### Documentation
+
+- README (en/ja) explains the three kinds of number (the 2.x release, each part's `version`, the 1.x releases Studio keeps), tells element parts (in CATALOG.md, with a demo) from library parts (`kind: library`), links the gallery and Studio, and says who the repository is for. Stale values are gone: the Studio pin is read from `tools/studio.json` instead of being copied, the update example uses `vX.Y.Z`, and the contract links point to `#3-parts-web-components`. SECURITY.md says "file" for "lesson", as the spec does; the Japanese README and CONTRIBUTING use the glossary's ビルド and say ファイル for 授業.
+
 ### Later (candidates, not in this release)
 
 - `m-compare` `by="row"`; an "outside every set" region for `m-venn`; planned-vs-actual bars for `m-timeline`

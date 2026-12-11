@@ -37,7 +37,7 @@ The tarball is deterministic (`tools/tar.mjs`: sorted entries, fixed modes and t
 
 ## Moving the Studio pin
 
-The tests build, run and check every demo with one commit of Egatari Studio, pinned in `tools/studio.json` (now `03eaf0607598b993eb020f8e619caa53526bc771`, Studio's `main` on 2026-10-26; before that, the v0.4.3 tag's commit `8419183`). A release is tested with the pin it has; moving the pin is its own change, not part of a release.
+The tests build, run and check every demo with one commit of Egatari Studio, pinned in `tools/studio.json` (`commit`, a full sha; `ref` says which tag or branch it came from). A release is tested with the pin it has; moving the pin is its own change, not part of a release.
 
 1. Resolve the full sha: `git ls-remote https://github.com/egatari/egatari-studio main` (or a tag: `refs/tags/vX.Y.Z^{}`). Write it to `commit` (all 40 characters) and say where it came from in `ref` (or `tag`); `tools/studio.mjs` refuses a short sha.
 2. `rm -rf .studio && npm test`. `tools/studio.mjs` fetches exactly that commit (a shallow fetch by sha), checks `HEAD` against it and runs `npm ci` there. Newer Studio (after v0.4.x, including the current pin) reads parts from `vendor/components/<name>/<version>/` with `components.lock.json`; the overlay writes the parts here as version `0.0.0-test` and makes it the default.
