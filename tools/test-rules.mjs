@@ -14,9 +14,11 @@
 //   fallback   spec §8.4 (M143): var(--lit, …), var(--obj-…, …) and var(--ramp-N, …) always carry a fallback; the fallback of
 //              --lit and --ramp-N holds no literal colour (it is built from the roles).
 //   motion     spec §6.1 / §8.4: a part draws from (k, t) only, so it starts no motion that runs on its own clock: no
-//              element.animate(…), no animation… or transition… style property set from script, no CSS animation,
-//              @keyframes or transition in its CSS text (the player's reduced-motion rule reaches CSS animations but not
-//              Web Animations; handoff #167, 12/15).
+//              element.animate(…), new Animation / KeyframeEffect, no animation… or transition… style property set from
+//              script (style.x = …, style.setProperty("animation…", …)), no CSS animation, @keyframes or transition in its
+//              CSS text, no SVG SMIL (an animate, animateTransform, animateMotion or set element, created or in markup),
+//              no requestAnimationFrame, setInterval or setTimeout (the player's reduced-motion rule reaches CSS animations
+//              but neither Web Animations nor SMIL; handoff #167, 12/15 and 12/16).
 // Strings built by concatenation ("var(--" + role + ")") are checked where the pieces are literal: a piece that ends in
 // var(--lit, var(--obj- or var(--ramp- must be followed, in the same expression, by a piece that starts with ",".
 // Comments are skipped (the tokenizer of tools/scan-code.mjs).
@@ -79,6 +81,11 @@ const URL_PROPS = /^["']?(src|href|xlink:href|srcset|poster|data|action|formActi
 const CSS_URL_RE = /url\(\s*["']?\s*(https?:)?\/\/|@import/i;
 const MOTION_PROPS = /^(animation|animation[A-Z]\w*|webkitAnimation\w*|transition|transition[A-Z]\w*|webkitTransition\w*)$/;
 const MOTION_CSS = /(?:^|[;{\s"])(animation(?:-[a-z-]+)?|transition(?:-[a-z-]+)?)\s*:|@keyframes/;
+const MOTION_PROP_NAME = /^(-webkit-)?(animation|transition)(-[a-z-]+)?$/;
+const SMIL = /^(animate|animateTransform|animateMotion|set)$/;
+const SMIL_MARKUP = /<(animate|animateTransform|animateMotion|set)[\s/>]/;
+const MAKERS = /^(el|createElement|createElementNS)$/;
+const CLOCKS = new Set(['requestAnimationFrame', 'setInterval', 'setTimeout']);
 const NEEDS_FALLBACK = /var\(--(lit|obj-[a-z]+|ramp-[1-5])\s*(\)|$)/;
 const OPEN_FALLBACK = /var\(--(lit|obj-|ramp-)$/;
 
@@ -97,6 +104,8 @@ export function check(src, rel) {
     if (x.k === 'id' && NETWORK.has(x.s)) exc('network', `${at}: ${x.s} (spec §6.1: a part reads no other file while it plays)`);
     if (x.k === 'id' && MOTION_PROPS.test(x.s) && p1 && p1.s === '.' && n1 && n1.s === '=') exc('motion', `${at}: .${x.s} = … (a motion on its own clock; draw from (k, t))`);
     if (x.k === 'id' && x.s === 'animate' && p1 && p1.s === '.' && n1 && n1.s === '(') exc('motion', `${at}: .animate(…) (Web Animations run on their own clock and ignore reduced motion)`);
+    if (x.k === 'id' && (x.s === 'Animation' || x.s === 'KeyframeEffect') && p1 && p1.s === 'new') exc('motion', `${at}: new ${x.s}(…) (Web Animations run on their own clock and ignore reduced motion)`);
+    if (x.k === 'id' && CLOCKS.has(x.s)) exc('motion', `${at}: ${x.s} (a real-time clock; draw from (k, t))`);
     if (x.k !== 'str') continue;
     const s = x.s;
     const urlKey = p1 && p1.s === ':' && p2 && URL_PROPS.test(p2.s) && p3 && /^[{,]$/.test(p3.s)
@@ -104,6 +113,18 @@ export function check(src, rel) {
       || p1 && p1.s === '=' && p2 && URL_PROPS.test(p2.s) && p3 && p3.s === '.';
     if (urlKey && URL_RE.test(s) || CSS_URL_RE.test(s)) exc('network', `${at}: loads ${JSON.stringify(s.slice(0, 60))} (spec §6.1: no other file; data: and blob: only)`);
     if (MOTION_CSS.test(s)) exc('motion', `${at}: CSS animation, transition or @keyframes in ${JSON.stringify(s.slice(0, 60))}`);
+    if (MOTION_PROP_NAME.test(s) && p1 && p1.s === '(' && p2 && p2.s === 'setProperty') exc('motion', `${at}: setProperty("${s}", …) (a motion on its own clock)`);
+    if (SMIL_MARKUP.test(s)) exc('motion', `${at}: SVG SMIL in markup ${JSON.stringify(s.slice(0, 60))} (runs on its own clock; reduced motion does not reach it)`);
+    if (SMIL.test(s)) {
+      // the element name given to el("animate", …), createElement("set") or createElementNS(ns, "animateMotion")
+      let call = null;
+      if (p1 && p1.s === '(') call = p2;
+      else if (p1 && p1.s === ',') for (let b = j - 2, depth = 0; b >= 0 && b > j - 12; b--) {   // the second argument: back to the call's "("
+        const y = t[b];
+        if (y.s === ')') depth++; else if (y.s === '(') { if (depth === 0) { call = t[b - 1]; break; } depth--; } else if (depth === 0 && /^[;,{}]$/.test(y.s)) break;
+      }
+      if (call && call.k === 'id' && MAKERS.test(call.s)) exc('motion', `${at}: an SVG <${s}> element (SMIL runs on its own clock; reduced motion does not reach it)`);
+    }
     // colours set from a literal
     for (const m of s.matchAll(CSS_RE)) if (literalColour(m[2])) exc('colour', `${at}: ${m[1]}: ${m[2].trim().slice(0, 40)} (spec §8.4: theme colours only)`);
     const key = p1 && p1.s === ':' && p2 && PROP_RE.test(p2.s.replace(/^["']|["']$/g, '')) && p3 && /^[{,]$/.test(p3.s) ? p2.s
@@ -165,6 +186,11 @@ const PROBES = [
   ['e.animate([{opacity: 0}, {opacity: 1}], {duration: 600, iterations: Infinity})', 1], ['e.style.animation = "spin 1s infinite"', 1],
   ['e.style.animationIterationCount = "infinite"', 1], ['s = "@keyframes spin{to{transform:rotate(1turn)}}"', 1],
   ['s = "a{transition:opacity .2s}"', 1], ['var transitionLabel = 1; o.transitions = []', 0],
+  ['D.el("animate", {attributeName: "r", dur: "1s", repeatCount: "indefinite"}, c)', 1], ['document.createElementNS(NS, "animateTransform")', 1],
+  ['base.el("animateMotion", {dur: "2s"}, g)', 1], ['document.createElementNS("http://www.w3.org/2000/svg", "set")', 1],
+  ['g.innerHTML = "<animate attributeName=\'x\' dur=\'1s\'/>"', 1], ['var kind = KIND[d.kind || "set"]; m.set("a", 1)', 0],
+  ['e.style.setProperty("animation", "spin 1s infinite")', 1], ['e.style.setProperty("transition-duration", "1s")', 1], ['e.style.setProperty("--n", 3)', 0],
+  ['var a = new Animation(new KeyframeEffect(e, [], 1000))', 2], ['requestAnimationFrame(draw)', 1], ['var h = setInterval(tick, 1000)', 1], ['setTimeout(f, 10)', 1],
 ];
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
