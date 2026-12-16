@@ -3,6 +3,9 @@
 //   1. lint             layout and README frontmatter of each component (tools/lint.mjs)
 //   2. catalog          CATALOG.md is up to date (tools/catalog.mjs --check); gallery.html likewise (tools/gallery.mjs --check)
 //   3. scan-code        no eval-like code path in component code (tools/scan-code.mjs; Egatari spec §6)
+//      rules          no network, theme colours and vocabulary only, fallbacks of --lit / --obj-* / --ramp-*, no motion on its own
+//                     clock (tools/test-rules.mjs; spec §6.1, §8.4; handoff #167). In a browser, tools/test-rules-browser.mjs:
+//                     layout at an unchanged size changes and writes nothing; var(--lit, …) falls back on a theme without --lit
 //   4. expr-sync        the evaluator copied into m-sweep / m-curves equals tools/expr.js (tools/expr-sync.mjs --check)
 //      variant-sync  the variant chooser copied into components equals tools/variant.js (tools/variant-sync.mjs --check)
 //   5. release          the release tarball and manifest can be made and are deterministic (tools/release.mjs --check)
@@ -114,6 +117,7 @@ const TESTS = [
   ['catalog', ['tools/catalog.mjs', '--check']],
   ['gallery', ['tools/gallery.mjs', '--check']],
   ['scan-code', ['tools/scan-code.mjs']],
+  ['test-rules', ['tools/test-rules.mjs']],
   ['expr-sync', ['tools/expr-sync.mjs', '--check']],
   ['variant-sync', ['tools/variant-sync.mjs', '--check']],
   ['map-data', ['tools/map/build-japan.mjs', '--check']],
@@ -182,6 +186,7 @@ const TESTS = [
   ['test-range-default', ['tools/test-range-default.mjs', path.join(tmp, 'range-default')]],
   ['test-geometry', ['tools/test-geometry.mjs', path.join(tmp, 'geometry')]],
   ['test-layout', ['tools/test-layout.mjs', path.join(tmp, 'layout')]],
+  ['test-rules-browser', ['tools/test-rules-browser.mjs', path.join(tmp, 'rules-browser')]],
   ['test-overlap', ['tools/test-overlap.mjs', path.join(tmp, 'overlap')]],
   ['test-score-noclass', ['tools/test-score-noclass.mjs', path.join(tmp, 'score-noclass')]],
   ['test-keyboard-preview', ['tools/test-keyboard-preview.mjs', path.join(tmp, 'keyboard-preview')]],
