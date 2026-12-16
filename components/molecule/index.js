@@ -13,7 +13,7 @@
 // written on it. Resolved to RGB for WebGL through view3d.rgb. Text (names, symbols, the note) is SVG over the canvas.
 // The 3D base (shared context, loss, no GPU, print, the viewer's drag and arrow keys) is the library part view3d.
 // Video and print always use SVG: the same picture on any machine (WebGL pixels differ between GPUs).
-egatariParts.define({name: "molecule", version: "2.0.0", requires: {base: "1.3.0", view3d: "1.0.0"}, element: "m-molecule"}, function(deps){
+egatariParts.define({name: "molecule", version: "2.0.0", requires: {base: "1.3.1", view3d: "1.0.0"}, element: "m-molecule"}, function(deps){
 "use strict";
 var base = deps.base, V = deps.view3d;
 

@@ -45,6 +45,8 @@ export const ALLOW = {
   'components/map-japan/index.js': { colour: 1 },
   'components/map-world/index.js': { colour: 1 },
   'components/orbit/index.js': { colour: 1 },
+  // the same parse, resetting fillStyle to black first so that the computed colour, not the last one, is what gets read
+  'components/view3d/index.js': { colour: 1 },
   // a library part (the facePart of the cast extension, spec extensions/cast.md §2.1), not an element on a slide: the caller
   // sets --cast-colour on the parent when it passes no opts.colour, as the part's README promises; §8.4's vocabulary is
   // what element parts read from the theme. A library part gets no ctx, so ctx.cast cannot replace it (standards, 12/16)
