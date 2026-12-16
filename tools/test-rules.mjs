@@ -123,7 +123,9 @@ export function check(src, rel) {
         const y = t[b];
         if (y.s === ')') depth++; else if (y.s === '(') { if (depth === 0) { call = t[b - 1]; break; } depth--; } else if (depth === 0 && /^[;,{}]$/.test(y.s)) break;
       }
-      if (call && call.k === 'id' && MAKERS.test(call.s)) exc('motion', `${at}: an SVG <${s}> element (SMIL runs on its own clock; reduced motion does not reach it)`);
+      // animate, animateTransform and animateMotion as the first argument of any call (a helper such as svg(tag, …) or
+      // add(tag, …)); "set" only where an element is made, since set is a common word in data
+      if (call && call.k === 'id' && (MAKERS.test(call.s) || s !== 'set' && p1.s === '(')) exc('motion', `${at}: an SVG <${s}> element (SMIL runs on its own clock; reduced motion does not reach it)`);
     }
     // colours set from a literal
     for (const m of s.matchAll(CSS_RE)) if (literalColour(m[2])) exc('colour', `${at}: ${m[1]}: ${m[2].trim().slice(0, 40)} (spec §8.4: theme colours only)`);
@@ -187,7 +189,7 @@ const PROBES = [
   ['e.style.animationIterationCount = "infinite"', 1], ['s = "@keyframes spin{to{transform:rotate(1turn)}}"', 1],
   ['s = "a{transition:opacity .2s}"', 1], ['var transitionLabel = 1; o.transitions = []', 0],
   ['D.el("animate", {attributeName: "r", dur: "1s", repeatCount: "indefinite"}, c)', 1], ['document.createElementNS(NS, "animateTransform")', 1],
-  ['base.el("animateMotion", {dur: "2s"}, g)', 1], ['document.createElementNS("http://www.w3.org/2000/svg", "set")', 1],
+  ['base.el("animateMotion", {dur: "2s"}, g)', 1], ['svg("animateTransform", {type: "rotate"}, g)', 1], ['add("animate", a)', 1], ['add("set", a)', 0], ['document.createElementNS("http://www.w3.org/2000/svg", "set")', 1],
   ['g.innerHTML = "<animate attributeName=\'x\' dur=\'1s\'/>"', 1], ['var kind = KIND[d.kind || "set"]; m.set("a", 1)', 0],
   ['e.style.setProperty("animation", "spin 1s infinite")', 1], ['e.style.setProperty("transition-duration", "1s")', 1], ['e.style.setProperty("--n", 3)', 0],
   ['var a = new Animation(new KeyframeEffect(e, [], 1000))', 2], ['requestAnimationFrame(draw)', 1], ['var h = setInterval(tick, 1000)', 1], ['setTimeout(f, 10)', 1],
