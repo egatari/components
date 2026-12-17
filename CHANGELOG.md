@@ -4,6 +4,15 @@ Versions follow [README.md § Releases and versions](README.md#releases-and-vers
 
 ## Unreleased
 
+### Later (candidates, not in this release)
+
+- `m-compare` `by="row"`; an "outside every set" region for `m-venn`; planned-vs-actual bars for `m-timeline`
+- `m-fieldmap`: a short leader line from a number that was moved up or down to its box (with two or three boxes on one row a number can sit beside another row)
+
+## 2.28.0 - 2026-12-17
+
+A new part and its 3D base (#117), checks for the part rules that no test covered (#167), and the READMEs that explain the numbers (#174).
+
 ### Added
 
 - **`m-molecule` 2.0.0 (handoff #117, tier extra)**: ball-and-stick models of molecules from atom coordinates (bonds found from distances, or given; double and triple bonds), turned between the author's views step by step, with a focus that fades the other molecules, a note per view and a key of the atom colours. Element colours are object colours (`--obj-*`, spec §8.4) with an outline in `--fg`, so white and black spheres show on any theme. The learner can turn the model (drag, or the arrow keys while it has focus; entering a step returns to the author's view). WebGL on a GPU, SVG without one, in print and in video. `tools/test-molecule.mjs`, `tools/test-view3d.mjs` and `tools/test-molecule-print.mjs` test it; print and PDF show the same atom symbols as the screen.
@@ -13,10 +22,14 @@ Versions follow [README.md § Releases and versions](README.md#releases-and-vers
 
 - README (en/ja) explains the three kinds of number (the 2.x release, each part's `version`, the 1.x releases Studio keeps), tells element parts (in CATALOG.md, with a demo) from library parts (`kind: library`), links the gallery and Studio, and says who the repository is for. Stale values are gone: the Studio pin is read from `tools/studio.json` instead of being copied, the update example uses `vX.Y.Z`, and the contract links point to `#3-parts-web-components`. SECURITY.md says "file" for "lesson", as the spec does; the Japanese README and CONTRIBUTING use the glossary's ビルド and say ファイル for 授業.
 
-### Later (candidates, not in this release)
+### Tests
 
-- `m-compare` `by="row"`; an "outside every set" region for `m-venn`; planned-vs-actual bars for `m-timeline`
-- `m-fieldmap`: a short leader line from a number that was moved up or down to its box (with two or three boxes on one row a number can sit beside another row)
+- `tools/test-rules.mjs` (handoff #167): the part rules of spec §6.1 and §8.4 read from each part's code: no network loads, theme colours only (literal colours at their use sites), the §8.4 vocabulary or a `var()` with a fallback, fallbacks for `--lit`, `--obj-*` and `--ramp-N`, and no motion of its own (Web Animations, CSS animations and transitions, SVG SMIL, real-time clocks). Each exception is listed with its reason; 57 probes check the checker first.
+- `tools/test-rules-browser.mjs` (handoff #167): on every element part's demo, `layout` called twice at an unchanged size leaves the part as it was and writes nothing (spec §8.4 Layout), and `var(--lit, …)` falls back to its own real colour on a theme without `--lit`.
+
+### For Studio
+
+- New: `m-molecule` 2.0.0 (tier extra) and the library part `view3d` 1.0.0. Pack-visible bytes (`node tools/pack-bytes.mjs --base v2.27.2`): m-molecule 3,840 (new), every other part +0.
 
 ## 2.27.2 - 2026-12-11
 
