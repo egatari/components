@@ -1,5 +1,6 @@
 ---
 name: m-molecule
+display: 分子の模型 / Molecule model
 version: 2.0.0
 series: academic
 tier: extra

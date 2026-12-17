@@ -4,6 +4,10 @@ Versions follow [README.md § Releases and versions](README.md#releases-and-vers
 
 ## Unreleased
 
+### For Studio
+
+- `m-molecule` 2.0.0 gets a display name in the manifest, 分子の模型 / Molecule model (README frontmatter `display:`), so Studio no longer needs its own label for it. Its code (`index.js`) keeps the same hash (changed without a version bump).
+
 ### Later (candidates, not in this release)
 
 - `m-compare` `by="row"`; an "outside every set" region for `m-venn`; planned-vs-actual bars for `m-timeline`
