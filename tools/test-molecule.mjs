@@ -2,11 +2,7 @@
 // deterministic seeking of the SVG renderer (the Node harness has no WebGL, so the part falls back to SVG there), emphasis,
 // and the demo in a browser (ja, en): text ≥ 24 px inside the element, no overlaps, no reports
 //   node tools/test-molecule.mjs [work dir] | --node
-import fs from 'node:fs';
-import path from 'node:path';
 import {harness, walk} from './stats-test-helpers.mjs';
-import {ROOT} from './studio.mjs';
-import {c2Bundle} from './parts.mjs';
 
 const WATER = {name: '水', atoms: [['O', 0, 0, 0], ['H', 0.757, 0.586, 0], ['H', -0.757, 0.586, 0]]};
 const ETH = {name: 'エタノール', atoms: [['C', -1.2229, -0.2153, 0], ['C', 0.0071, 0.6745, 0], ['O', 1.1712, -0.1374, 0], ['H', -2.122, 0.4104, 0],
@@ -81,10 +77,5 @@ for (const lang of ['ja', 'en']) {
   const nk = make(THREE, {key: 'false'}, dims).el; nk.render(0, Infinity, {});
   ok(!walk(nk.svg).some((e) => e.localName === 'text' && e.getAttribute('text-anchor') === 'start'), 'key="false": no key');
 }
-// the browser check builds the demo in the work dir: put the part there (a new part is not in the pinned Studio's library)
-if (!process.argv.includes('--node')) {
-  const work = path.resolve(process.argv[2] || path.join(ROOT, 'components', 'molecule', 'out', 'test'));
-  fs.mkdirSync(path.join(work, 'components', 'molecule'), {recursive: true});
-  fs.writeFileSync(path.join(work, 'components', 'molecule', 'index.js'), c2Bundle(ROOT, 'molecule'));
-}
+// the browser check builds the demo with the test catalogue (tools/studio.mjs overlay2), which has this part
 await finish();
