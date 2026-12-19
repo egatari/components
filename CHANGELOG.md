@@ -4,14 +4,18 @@ Versions follow [README.md § Releases and versions](README.md#releases-and-vers
 
 ## Unreleased
 
-### For Studio
-
-- `m-molecule` 2.0.0 gets a display name in the manifest, 分子の模型 / Molecule model (README frontmatter `display:`), so Studio no longer needs its own label for it. Its code (`index.js`) keeps the same hash (changed without a version bump).
-
 ### Later (candidates, not in this release)
 
 - `m-compare` `by="row"`; an "outside every set" region for `m-venn`; planned-vs-actual bars for `m-timeline`
 - `m-fieldmap`: a short leader line from a number that was moved up or down to its box (with two or three boxes on one row a number can sit beside another row)
+
+## 2.28.1 - 2026-12-19
+
+A display name for `m-molecule` in the manifest. No part's code changes.
+
+### For Studio
+
+- `m-molecule` 2.0.0 gets a display name in the manifest, 分子の模型 / Molecule model (README frontmatter `display:`), so Studio no longer needs its own label for it. Its code (`index.js`) keeps the same hash (changed without a version bump). Pack-visible bytes (`node tools/pack-bytes.mjs --base v2.28.0`): every part +0.
 
 ## 2.28.0 - 2026-12-17
 
