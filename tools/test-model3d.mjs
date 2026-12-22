@@ -1,12 +1,12 @@
-// m-solid (prototype): the readers (glb with node transforms, binary and ASCII STL), reports, the cutting plane, pulling apart,
+// m-model3d: the readers (glb with node transforms, binary and ASCII STL), reports, the cutting plane, pulling apart,
 // deterministic seeking of the SVG renderer, and the demo in a browser (ja, en)
-//   node tools/test-solid.mjs [work dir] | --node
+//   node tools/test-model3d.mjs [work dir] | --node
 import {harness, walk} from './stats-test-helpers.mjs';
-import {assembly, glb, stl} from './solid-demo.mjs';
+import {assembly, glb, stl} from './model3d-demo.mjs';
 
 const parts = assembly(), G = glb(parts).toString('base64'), gear = parts.find((p) => p.name === '歯車').tris, S = stl(gear).toString('base64');
 const ASM = {models: [{src: 'data:model/gltf-binary;base64,' + G}], views: [{yaw: -30, pitch: 20}, {explode: 1, note: '分ける'}, {focus: '歯車', note: '歯車'}, {section: {axis: 'z', at: 0}, note: '断面'}]};
-const {ok, make, common, finish} = harness('solid', ASM, {libs: ['view3d']});
+const {ok, make, common, finish} = harness('model3d', ASM, {libs: ['view3d']});
 const dims = {clientWidth: 1184, clientHeight: 440};
 const near = (a, b) => a.length === b.length && a.every((x, i) => Math.abs(x - b[i]) < 1e-3);
 const drawn = (el) => walk(el.gModel).filter((e) => e.localName === 'path');

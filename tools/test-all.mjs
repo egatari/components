@@ -60,6 +60,8 @@
 //                     returns to the author's view, print and video draw SVG, a lost context and its return (tools/test-view3d.mjs)
 //      molecule-print m-molecule in print and PDF: the same atom symbols as the screen, shown under print media, text in the PDF
 //                     (tools/test-molecule-print.mjs)
+//      model3d        m-model3d: glb and STL readers, reports, the cutting plane, parts pulled apart, SVG renderer seeking; the demo in
+//                     a browser (tools/test-model3d.mjs); model3d-demo: demo.html holds what tools/model3d-demo.mjs computes
 //   9. kanbun-num      m-kanbun's two-digit reading-order numbers stay inside their box and off the character boxes; one-digit numbers unchanged (tools/test-kanbun-num.mjs)
 //      kanbun-fit     m-kanbun fits its columns to the element's height and width (size down to 42, kana ≥ 24 px, no overlap) and warns when it cannot (tools/test-kanbun-fit.mjs)
 //  10. kobun-reset     m-kobun's open conjugation card closes on ctx.reset (tools/test-kobun-reset.mjs)
@@ -181,6 +183,8 @@ const TESTS = [
   ['test-molecule', ['tools/test-molecule.mjs', path.join(tmp, 'molecule')]],
   ['test-view3d', ['tools/test-view3d.mjs', path.join(tmp, 'view3d')]],
   ['test-molecule-print', ['tools/test-molecule-print.mjs', path.join(tmp, 'molecule-print')]],
+  ['model3d-demo', ['tools/model3d-demo.mjs', '--check']],
+  ['test-model3d', ['tools/test-model3d.mjs', path.join(tmp, 'model3d')]],
   ['test-kanbun-num', ['tools/test-kanbun-num.mjs', path.join(tmp, 'kanbun-num')]],
   ['test-kanbun-fit', ['tools/test-kanbun-fit.mjs', path.join(tmp, 'kanbun-fit')]],
   ['test-kobun-reset', ['tools/test-kobun-reset.mjs', path.join(tmp, 'kobun-reset')]],

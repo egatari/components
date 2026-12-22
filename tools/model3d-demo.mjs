@@ -1,9 +1,9 @@
-// m-solid demo data (prototype): computes a small machine assembly (a plate, a bushing, a shaft, a spur gear and a
+// m-model3d demo data: computes a small machine assembly (a plate, a bushing, a shaft, a spur gear and a
 // collar) and writes it as a binary glTF (.glb, one named node per part) and the gear alone as a binary STL, both base64, into
-// components/solid/demo.html. The shapes are computed here from a few dimensions (mm); no one else's model is used.
-//   node tools/solid-demo.mjs            rewrite demo.html
-//   node tools/solid-demo.mjs --check    exit 1 if demo.html does not hold what this computes
-//   node tools/solid-demo.mjs --stl <out.stl> | --glb <out.glb>   write the files themselves (for measuring)
+// components/model3d/demo.html. The shapes are computed here from a few dimensions (mm); no one else's model is used.
+//   node tools/model3d-demo.mjs            rewrite demo.html
+//   node tools/model3d-demo.mjs --check    exit 1 if demo.html does not hold what this computes
+//   node tools/model3d-demo.mjs --stl <out.stl> | --glb <out.glb>   write the files themselves (for measuring)
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -67,13 +67,13 @@ export function assembly() {
 
 export function stl(tris) {
   const b = Buffer.alloc(84 + 50 * tris.length);
-  b.write('egatari m-solid demo (computed)', 0, 'ascii'); b.writeUInt32LE(tris.length, 80);
+  b.write('egatari m-model3d demo (computed)', 0, 'ascii'); b.writeUInt32LE(tris.length, 80);
   tris.forEach((t, i) => { let o = 84 + 50 * i; for (const v of [t.n, ...t.p]) for (const x of v) { b.writeFloatLE(x, o); o += 4; } });
   return b;
 }
 // glTF 2.0 binary: one node per part (its name), positions and normals (float), indices (uint16), in mm as a scale on the root
 export function glb(parts) {
-  const bins = [], json = {asset: {version: '2.0', generator: 'egatari m-solid demo'}, scene: 0, scenes: [{nodes: [0]}],
+  const bins = [], json = {asset: {version: '2.0', generator: 'egatari m-model3d demo'}, scene: 0, scenes: [{nodes: [0]}],
     nodes: [{name: 'assembly', scale: [0.001, 0.001, 0.001], children: parts.map((_, i) => i + 1)}], meshes: [], accessors: [], bufferViews: []};
   let off = 0;
   const view = (buf, target) => { const pad = (4 - buf.length % 4) % 4; bins.push(buf, Buffer.alloc(pad)); json.bufferViews.push({buffer: 0, byteOffset: off, byteLength: buf.length, target}); off += buf.length + pad; return json.bufferViews.length - 1; };
@@ -97,20 +97,20 @@ export function glb(parts) {
 function demo() {
   const parts = assembly(), g = glb(parts).toString('base64'), s = stl(parts.find((p) => p.name === '歯車').tris).toString('base64');
   const tris = parts.reduce((n, p) => n + p.tris.length, 0);
-  const asm = (renderer) => `    <m-solid${renderer ? ' renderer="svg"' : ''} style="height:440px">
+  const asm = (renderer) => `    <m-model3d${renderer ? ' renderer="svg"' : ''} style="height:440px">
       <script type="application/json">${JSON.stringify({models: [{src: 'data:model/gltf-binary;base64,' + g}],
         parts: {'台': {color: 'obj-gray'}, '軸受け': {color: 'obj-orange'}, '軸': {color: 'obj-gray'}, '歯車': {color: 'obj-blue'}, '止め輪': {color: 'obj-green'}},
         views: [{yaw: -30, pitch: 20}, {yaw: -30, pitch: 20, explode: 1, note: '分けて並べると、組み立ての順が見える'},
           {yaw: 20, pitch: 15, focus: '歯車', note: '歯車は軸に通り、止め輪で押さえる'},
           {yaw: -30, pitch: 20, section: {axis: 'z', at: 0}, note: '真ん中で切ると、軸が軸受けに入っているのが見える'}]})}</script>
-    </m-solid>`;
+    </m-model3d>`;
   return `<!DOCTYPE html>
 <html lang="ja" data-theme="default">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>m-solid の見本</title>
-<!-- 生成物：node tools/solid-demo.mjs が書く（形は台・軸受け・軸・歯車・止め輪の寸法から計算。${tris} 枚の三角形）。手で直さない -->
+<title>m-model3d の見本</title>
+<!-- 生成物：node tools/model3d-demo.mjs が書く（形は台・軸受け・軸・歯車・止め輪の寸法から計算。${tris} 枚の三角形）。手で直さない -->
 </head>
 <body>
 <div id="stage">
@@ -126,10 +126,10 @@ ${asm(false)}
 <section class="slide">
   <h2>歯車だけを読む（STL）</h2>
   <div class="body">
-    <m-solid style="height:440px">
+    <m-model3d style="height:440px">
       <script type="application/json">${JSON.stringify({models: [{src: 'data:model/stl;base64,' + s, name: '歯車', color: 'obj-blue'}],
         views: [{yaw: 0, pitch: 60}, {yaw: 40, pitch: 15, note: '歯は 16 枚'}, {yaw: 40, pitch: 15, section: {axis: 'x', at: 0}, note: '断面：中に軸の穴がある'}]})}</script>
-    </m-solid>
+    </m-model3d>
   </div>
   <div class="concl"><span>→ 1 つの形の STL も同じパーツで見せられる</span></div>
 </section>
@@ -149,9 +149,9 @@ ${asm(true)}
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const a = process.argv, file = path.join(ROOT, 'components', 'solid', 'demo.html');
+  const a = process.argv, file = path.join(ROOT, 'components', 'model3d', 'demo.html');
   if (a.includes('--stl')) fs.writeFileSync(a[a.indexOf('--stl') + 1], stl(assembly().find((p) => p.name === '歯車').tris));
   else if (a.includes('--glb')) fs.writeFileSync(a[a.indexOf('--glb') + 1], glb(assembly()));
-  else if (a.includes('--check')) { const same = fs.existsSync(file) && fs.readFileSync(file, 'utf8') === demo(); console.log(same ? 'solid demo: up to date' : 'solid demo: out of date, run node tools/solid-demo.mjs'); process.exitCode = same ? 0 : 1; }
+  else if (a.includes('--check')) { const same = fs.existsSync(file) && fs.readFileSync(file, 'utf8') === demo(); console.log(same ? 'model3d demo: up to date' : 'model3d demo: out of date, run node tools/model3d-demo.mjs'); process.exitCode = same ? 0 : 1; }
   else { fs.mkdirSync(path.dirname(file), {recursive: true}); fs.writeFileSync(file, demo()); console.log('wrote ' + path.relative(ROOT, file)); }
 }

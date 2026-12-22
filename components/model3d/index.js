@@ -1,10 +1,10 @@
-// m-solid (prototype; the name is provisional): 3D shape models read from glTF (.glb) or STL. Each step turns the
+// m-model3d: 3D shape models read from glTF (.glb) or STL. Each step turns the
 // camera to the next view, and may pull the parts apart (explode), cut the model with a plane (section) or bring one part forward.
-// <m-solid style="height:440px"><script type="application/json">
+// <m-model3d style="height:440px"><script type="application/json">
 //   {"models": [{"src": "data:model/gltf-binary;base64,…"}],
 //    "parts": {"歯車": {"color": "series-1", "explode": [0, 20, 0]}},
 //    "views": [{"yaw": -30, "pitch": 20}, {"explode": 1, "note": "分けて並べる"}, {"section": {"axis": "z", "at": 0}}]}
-// (end of JSON)</m-solid>
+// (end of JSON)</m-model3d>
 // Files are inside the data (base64, with or without the data: prefix): a part never loads anything. glTF: triangles of every mesh
 // node, with the node's transform (positions float, indices 8/16/32 bit; textures, materials, skins, animations, sparse and
 // compressed data are left out, and required extensions are reported). STL: binary or ASCII, one part.
@@ -14,7 +14,7 @@
 // picture, and with no WebGL at all each part is its bounding box and the size is reported.
 // Colours: "obj-…" (object colours, spec §8.4) or "series-…" per part, else series-1, 2, … in order; never --emph.
 // Everything on screen depends on (k, t) and the viewer's rotation (view3d.orbit) only.
-egatariParts.define({name: "solid", version: "2.0.0", requires: {base: "1.3.1", view3d: "1.0.0"}, element: "m-solid"}, function(deps){
+egatariParts.define({name: "model3d", version: "2.0.0", requires: {base: "1.3.1", view3d: "1.0.0"}, element: "m-model3d"}, function(deps){
 "use strict";
 var base = deps.base, V = deps.view3d, M = V.math, rot = M.rot, mul = M.mul, sub = M.sub, add = M.add, scl = M.scl, len = M.len, nrm = M.nrm, cross = M.cross;
 
@@ -22,8 +22,8 @@ var MAXPART = 16, SVG_MAX = 4000, SHADES = 8, DIM = 0.72, CUT = 1.05;
 var OBJ = {"obj-white": "#ffffff", "obj-black": "#222222", "obj-red": "#e0242b", "obj-blue": "#1e6fd9", "obj-green": "#2e9e44", "obj-yellow": "#f5d90a",
   "obj-orange": "#f28c1a", "obj-brown": "#8b5a2b", "obj-purple": "#8e44ad", "obj-gray": "#8c8c8c"};
 var TEXT = {
-  ja: {model: "形の模型", sep: "、", colon: "：", dot: "。", open: "（", close: "）", cut: "断面"},
-  en: {model: "Shape model", sep: ", ", colon: ": ", dot: ". ", open: " (", close: ")", cut: "cut"}
+  ja: {model: "3D モデル", sep: "、", colon: "：", dot: "。", open: "（", close: "）", cut: "断面"},
+  en: {model: "3D model", sep: ", ", colon: ": ", dot: ". ", open: " (", close: ")", cut: "cut"}
 };
 function css(c){ return OBJ[c] ? "var(--" + c + ", " + OBJ[c] + ")" : "var(--" + c + ")"; }
 function detach(e){ var p = e.parentElement; if (!p) return; if (typeof e.remove === "function") e.remove(); else { p.removeChild(e); e.parentElement = null; } }
@@ -73,7 +73,7 @@ function readGlb(b, report){
   while (o + 8 <= end){ var ln = dv.getUint32(o, true), ty = dv.getUint32(o + 4, true); if (ty === 0x4E4F534A) js = b.subarray(o + 8, o + 8 + ln); else if (ty === 0x004E4942 && !bin) bin = o + 8; o += 8 + ln + (4 - ln % 4) % 4; }
   if (!js) throw new Error("no JSON chunk");
   var g = JSON.parse(utf8(js));
-  (g.extensionsRequired || []).forEach(function(x){ report("data", "[solid] the glTF needs the extension " + x + ", which this part does not read; export it without that extension"); });
+  (g.extensionsRequired || []).forEach(function(x){ report("data", "[model3d] the glTF needs the extension " + x + ", which this part does not read; export it without that extension"); });
   function acc(i){
     var a = g.accessors[i], bv = g.bufferViews[a.bufferView], c = COMP[a.componentType], n = NUM[a.type], st = bv.byteStride || c[1] * n, base0 = bin + (bv.byteOffset || 0) + (a.byteOffset || 0), out = [];
     if (a.sparse || (g.buffers[bv.buffer] || {}).uri) throw new Error("sparse accessors and buffers outside the .glb are not read");
@@ -87,7 +87,7 @@ function readGlb(b, report){
     if (nd.mesh !== undefined){
       var me = g.meshes[nd.mesh], P = {name: nd.name || me.name || "", pos: [], nor: []};
       me.primitives.forEach(function(pr){
-        if (pr.mode !== undefined && pr.mode !== 4){ report("data", "[solid] a mesh of \"" + P.name + "\" is not triangles (mode " + pr.mode + ") and is left out"); return; }
+        if (pr.mode !== undefined && pr.mode !== 4){ report("data", "[model3d] a mesh of \"" + P.name + "\" is not triangles (mode " + pr.mode + ") and is left out"); return; }
         var p = acc(pr.attributes.POSITION), n = pr.attributes.NORMAL !== undefined ? acc(pr.attributes.NORMAL) : null;
         var ix = pr.indices !== undefined ? acc(pr.indices) : p.map(function(_, q){ return q; }).slice(0, p.length / 3);
         for (var t = 0; t + 2 < ix.length; t += 3){
@@ -116,11 +116,11 @@ function buildScene(d, report){
     try {
       var b = bytes(m.src);
       list = b.length > 12 && b[0] === 0x67 && b[1] === 0x6C && b[2] === 0x54 && b[3] === 0x46 ? readGlb(b, report) : readStl(b, m.name);
-    } catch (e){ report("data", "[solid] models[" + mi + "]: " + e.message + " (give a .glb or an STL file as base64)"); }
+    } catch (e){ report("data", "[model3d] models[" + mi + "]: " + e.message + " (give a .glb or an STL file as base64)"); }
     list.forEach(function(p){ p.color = m.color; p.explode = m.explode; parts.push(p); });
   });
-  Object.keys(over).forEach(function(n){ if (!parts.some(function(p){ return p.name === n; })) report("data", "[solid] parts \"" + n + "\" is not the name of a part (" + parts.map(function(p){ return p.name; }).filter(Boolean).join(", ") + ")"); });
-  if (parts.length > MAXPART){ report("data", "[solid] " + parts.length + " parts; at most " + MAXPART + " are drawn"); parts = parts.slice(0, MAXPART); }
+  Object.keys(over).forEach(function(n){ if (!parts.some(function(p){ return p.name === n; })) report("data", "[model3d] parts \"" + n + "\" is not the name of a part (" + parts.map(function(p){ return p.name; }).filter(Boolean).join(", ") + ")"); });
+  if (parts.length > MAXPART){ report("data", "[model3d] " + parts.length + " parts; at most " + MAXPART + " are drawn"); parts = parts.slice(0, MAXPART); }
   var lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
   function grow(p, a, b){ for (var i = 0; i < p.length; i += 3) for (var j = 0; j < 3; j++){ a[j] = Math.min(a[j], p[i + j]); b[j] = Math.max(b[j], p[i + j]); } }
   parts.forEach(function(p){ p.lo = [Infinity, Infinity, Infinity]; p.hi = [-Infinity, -Infinity, -Infinity]; grow(p.pos, p.lo, p.hi); for (var j = 0; j < 3; j++){ lo[j] = Math.min(lo[j], p.lo[j]); hi[j] = Math.max(hi[j], p.hi[j]); } });
@@ -133,7 +133,7 @@ function buildScene(d, report){
     p.lo = scl(sub(p.lo, c), 1 / u); p.hi = scl(sub(p.hi, c), 1 / u);
     if (!p.nor){ p.nor = []; for (i = 0; i < p.pos.length; i += 9){ var a = p.pos.slice(i, i + 3), b = p.pos.slice(i + 3, i + 6), e = p.pos.slice(i + 6, i + 9), n = nrm(cross(sub(b, a), sub(e, a))); for (var q = 0; q < 3; q++) p.nor.push(n[0], n[1], n[2]); } }
     var col = o.color || p.color || "series-" + (pi % 6 + 1);
-    if (!/^(obj|series)-[a-z0-9]+$/.test(col)){ report("data", "[solid] part \"" + p.name + "\": color \"" + col + "\" is not obj-… or series-…"); col = "series-" + (pi % 6 + 1); }
+    if (!/^(obj|series)-[a-z0-9]+$/.test(col)){ report("data", "[model3d] part \"" + p.name + "\": color \"" + col + "\" is not obj-… or series-…"); col = "series-" + (pi % 6 + 1); }
     p.color = col;
     // explode: given in the file's unit, else away from the centre by 1.2 times the distance of the part's middle
     var ex = o.explode || p.explode;
@@ -179,7 +179,7 @@ var FS = [
 ].join("\n");
 
 return class extends base.MotionElement {
-  static partName = "solid";
+  static partName = "model3d";
   static shape = {
     schema: {type: "object", additionalProperties: false, required: ["models"], properties: {
       label: {type: "string"},
@@ -209,8 +209,8 @@ return class extends base.MotionElement {
     this.scene = buildScene(d, ctx.report);
     var S = this.scene, names = S.parts.map(function(p){ return p.name; });
     this.views.forEach(function(v, i){
-      if (v.focus !== undefined && names.indexOf(v.focus) < 0) ctx.report("data", "[solid] views[" + i + "].focus \"" + v.focus + "\" is not the name of a part (" + names.filter(Boolean).join(", ") + ")");
-      if (v.section && !/^[xyz]$/.test(v.section.axis)) ctx.report("data", "[solid] views[" + i + "].section.axis is x, y or z");
+      if (v.focus !== undefined && names.indexOf(v.focus) < 0) ctx.report("data", "[model3d] views[" + i + "].focus \"" + v.focus + "\" is not the name of a part (" + names.filter(Boolean).join(", ") + ")");
+      if (v.section && !/^[xyz]$/.test(v.section.axis)) ctx.report("data", "[model3d] views[" + i + "].section.axis is x, y or z");
     });
     // the radius that holds the model in every view, pulled apart as far as any view asks
     var ex = Math.max.apply(null, this.views.map(function(v){ return Math.max(0, +v.explode || 0); })), R = 0;
@@ -250,7 +250,7 @@ return class extends base.MotionElement {
     var named = S.parts.filter(function(p){ return p.name; }), capH = notes ? 64 : 0, keyW = 0;
     if (this.props.key && named.length > 1) keyW = Math.max.apply(null, named.map(function(p){ return base.textWidth(p.name, 24, {font: self}); })) + 56;
     var fh = Math.max(1, H - capH), hw = (W - keyW) / 2 - 12, hh = fh / 2 - 12, d = 4 * S.R;
-    if (2 * Math.min(hw, hh) < 160 || (keyW && named.length * 36 > fh)) ctx.report("size", "[solid] the element is " + W + " × " + H + " px; the model gets " + Math.round(2 * Math.min(hw, hh)) + " px" + (keyW ? " and the key needs " + named.length * 36 + " px in height" : "") + " (make the element larger)");
+    if (2 * Math.min(hw, hh) < 160 || (keyW && named.length * 36 > fh)) ctx.report("size", "[model3d] the element is " + W + " × " + H + " px; the model gets " + Math.round(2 * Math.min(hw, hh)) + " px" + (keyW ? " and the key needs " + named.length * 36 + " px in height" : "") + " (make the element larger)");
     this.L = {W: W, H: H, fh: fh, capH: capH, keyW: keyW, cx: keyW + (W - keyW) / 2, cy: fh / 2, hw: Math.max(1, hw), hh: Math.max(1, hh), d: d};
     this.svg.setAttribute("width", W); this.svg.setAttribute("height", H); this.svg.setAttribute("viewBox", "0 0 " + W + " " + H);
     if (this.surf){ this.surf.size(W, fh); this.dpr = this.surf.dpr; }
@@ -305,7 +305,7 @@ return class extends base.MotionElement {
   drawGL(c){
     var GL = V.context(), gl = GL.gl, S = this.scene, L = this.L, cv = this.surf.canvas, f = c.f;
     var col = this.colours || (this.colours = V.rgb(this, S.parts.map(function(p){ return css(p.color); }).concat(["var(--bg)"])));
-    var P = GL.program("solid-1", VS, FS), U = function(n){ return P.uniform(n); };
+    var P = GL.program("model3d-1", VS, FS), U = function(n){ return P.uniform(n); };
     this.surf.fit();
     gl.useProgram(P.program); gl.enable(gl.DEPTH_TEST);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer());
@@ -375,7 +375,7 @@ return class extends base.MotionElement {
   // too many triangles for SVG and no WebGL: each part's bounding box, and a report once
   boxes(c){
     var self = this, faces = [];
-    if (!this._bigReported && this._ctx && this._ctx.report){ this._bigReported = true; this._ctx.report("size", "[solid] " + this.scene.n + " triangles; without WebGL at most " + SVG_MAX + " are drawn, so the parts are shown as boxes (reduce the model)"); }
+    if (!this._bigReported && this._ctx && this._ctx.report){ this._bigReported = true; this._ctx.report("size", "[model3d] " + this.scene.n + " triangles; without WebGL at most " + SVG_MAX + " are drawn, so the parts are shown as boxes (reduce the model)"); }
     this.scene.parts.forEach(function(p, pi){
       var off = scl(p.shift, c.ex), v = []; for (var i = 0; i < 8; i++) v.push(self.proj(c, add(off, [i & 1 ? p.hi[0] : p.lo[0], i & 2 ? p.hi[1] : p.lo[1], i & 4 ? p.hi[2] : p.lo[2]])));
       [[0, 1], [1, 3], [3, 2], [2, 0], [4, 5], [5, 7], [7, 6], [6, 4], [0, 4], [1, 5], [2, 6], [3, 7]].forEach(function(e){ faces.push({fill: "none", stroke: self.shade(p, 3, c.dims[pi], false), d: "M" + v[e[0]].slice(0, 2).map(function(x){ return x.toFixed(1); }).join(" ") + "L" + v[e[1]].slice(0, 2).map(function(x){ return x.toFixed(1); }).join(" ")}); });
@@ -407,7 +407,7 @@ return class extends base.MotionElement {
     }
     if (L.capH){
       text("note", L.W / 2, L.fh + L.capH / 2 + 9, c.note, "middle", "var(--fg)");
-      if (c.note && !this._capReported && base.textWidth(c.note, 26, {font: this}) > L.W - 16 && this._ctx && this._ctx.report){ this._capReported = true; this._ctx.report("size", "[solid] the note \"" + c.note + "\" is wider than the element at 26 px; shorten it"); }
+      if (c.note && !this._capReported && base.textWidth(c.note, 26, {font: this}) > L.W - 16 && this._ctx && this._ctx.report){ this._capReported = true; this._ctx.report("size", "[model3d] the note \"" + c.note + "\" is wider than the element at 26 px; shorten it"); }
     }
     if (this._authorLabel === null){
       var nm = named.map(function(q){ return q.p.name; }).join(T.sep);
