@@ -2,7 +2,7 @@
 // camera to the next view, and may pull the parts apart (explode), cut the model with a plane (section) or bring one part forward.
 // <m-model3d style="height:440px"><script type="application/json">
 //   {"models": [{"src": "data:model/gltf-binary;base64,…"}],
-//    "parts": {"歯車": {"color": "series-1", "explode": [0, 20, 0]}},
+//    "parts": {"歯車": {"color": "series-1", "explode": [0, 0.4, 0]}},
 //    "views": [{"yaw": -30, "pitch": 20}, {"explode": 1, "note": "分けて並べる"}, {"section": {"axis": "z", "at": 0}}]}
 // (end of JSON)</m-model3d>
 // Files are inside the data (base64, with or without the data: prefix): a part never loads anything. glTF: triangles of every mesh
@@ -12,7 +12,7 @@
 // faces in one flat colour) or SVG (triangles clipped by the plane, sorted by depth, eight shades; the cut faces last). SVG draws print, video, a
 // device without a GPU and a lost context, as m-molecule does, up to SVG_MAX triangles; over that, print keeps the WebGL
 // picture, and with no WebGL at all each part is its bounding box and the size is reported.
-// Colours: "obj-…" (object colours, spec §8.4) or "series-…" per part, else series-1, 2, … in order; never --emph.
+// Colours: "obj-…" (object colours, spec §8.4) or "series-…" per part, else series-1 … series-4 in turn, one per name.
 // Everything on screen depends on (k, t) and the viewer's rotation (view3d.orbit) only.
 egatariParts.define({name: "model3d", version: "2.0.0", requires: {base: "1.3.1", view3d: "1.0.0"}, element: "m-model3d"}, function(deps){
 "use strict";
@@ -20,7 +20,8 @@ var base = deps.base, V = deps.view3d, M = V.math, rot = M.rot, mul = M.mul, sub
 
 var MAXPART = 16, SVG_MAX = 4000, SHADES = 8, DIM = 0.72, CUT = 1.05;
 var OBJ = {"obj-white": "#ffffff", "obj-black": "#222222", "obj-red": "#e0242b", "obj-blue": "#1e6fd9", "obj-green": "#2e9e44", "obj-yellow": "#f5d90a",
-  "obj-orange": "#f28c1a", "obj-brown": "#8b5a2b", "obj-purple": "#8e44ad", "obj-gray": "#8c8c8c"};
+  "obj-orange": "#f28c1a", "obj-brown": "#8b5a2b", "obj-purple": "#8e44ad", "obj-gray": "#8c8c8c", "obj-pink": "#f27bb0"}, NSER = 4, FAR = 3;
+function known(c){ return Object.prototype.hasOwnProperty.call(OBJ, c) || /^series-[1-4]$/.test(c); }
 var TEXT = {
   ja: {model: "3D モデル", sep: "、", colon: "：", dot: "。", open: "（", close: "）", cut: "断面"},
   en: {model: "3D model", sep: ", ", colon: ": ", dot: ". ", open: " (", close: ")", cut: "cut"}
@@ -47,7 +48,7 @@ function utf8(b){ var s = ""; for (var i = 0; i < b.length; i++) s += String.fro
 // every reader returns [{name, pos: [x, y, z, …] (three corners a triangle), nor: the same length or null}]
 function readStl(b, name){
   var dv = new DataView(b.buffer, b.byteOffset, b.byteLength), n = b.length >= 84 ? dv.getUint32(80, true) : -1, pos = [];
-  if (n >= 0 && b.length === 84 + 50 * n){
+  if (n > 0 && b.length >= 84 + 50 * n){
     for (var i = 0; i < n; i++) for (var v = 0; v < 9; v++) pos.push(dv.getFloat32(84 + 50 * i + 12 + 4 * v, true));
   } else {
     var re = /vertex\s+(\S+)\s+(\S+)\s+(\S+)/g, m, s = utf8(b);
@@ -84,16 +85,22 @@ function readGlb(b, report){
   function walk(i, m, depth){
     if (depth > 32) return;
     var nd = g.nodes[i], w = mm(m, matOf(nd));
+    // normals turn with the inverse transpose (the cofactors); a mirrored node (negative determinant) reads its triangles the other way round
+    var A = [w[0], w[1], w[2]], B = [w[4], w[5], w[6]], C = [w[8], w[9], w[10]], cf = [cross(B, C), cross(C, A), cross(A, B)];
+    var sg = A[0] * cf[0][0] + A[1] * cf[0][1] + A[2] * cf[0][2] < 0 ? -1 : 1, turn = sg < 0 ? [0, 2, 1] : [0, 1, 2];
+    var norm = function(v){ return scl(add(add(scl(cf[0], v[0]), scl(cf[1], v[1])), scl(cf[2], v[2])), sg); };
     if (nd.mesh !== undefined){
       var me = g.meshes[nd.mesh], P = {name: nd.name || me.name || "", pos: [], nor: []};
       me.primitives.forEach(function(pr){
         if (pr.mode !== undefined && pr.mode !== 4){ report("data", "[model3d] a mesh of \"" + P.name + "\" is not triangles (mode " + pr.mode + ") and is left out"); return; }
         var p = acc(pr.attributes.POSITION), n = pr.attributes.NORMAL !== undefined ? acc(pr.attributes.NORMAL) : null;
         var ix = pr.indices !== undefined ? acc(pr.indices) : p.map(function(_, q){ return q; }).slice(0, p.length / 3);
+        if (!p.every(isFinite) || (n && (n.length !== p.length || !n.every(isFinite)))) throw new Error("the positions or normals of \"" + P.name + "\" are not all numbers");
+        if (ix.some(function(q){ return q * 3 >= p.length; })) throw new Error("\"" + P.name + "\" points to a corner it does not have");
         for (var t = 0; t + 2 < ix.length; t += 3){
-          var tri = [0, 1, 2].map(function(q){ return xf(w, p.slice(ix[t + q] * 3, ix[t + q] * 3 + 3), 1); });
+          var tri = turn.map(function(q){ return xf(w, p.slice(ix[t + q] * 3, ix[t + q] * 3 + 3), 1); });
           tri.forEach(function(v){ P.pos.push(v[0], v[1], v[2]); });
-          var nn = n ? [0, 1, 2].map(function(q){ return nrm(xf(w, n.slice(ix[t + q] * 3, ix[t + q] * 3 + 3), 0)); }) : null;
+          var nn = n ? turn.map(function(q){ return nrm(norm(n.slice(ix[t + q] * 3, ix[t + q] * 3 + 3))); }) : null;
           if (!nn){ var fn = nrm(cross(sub(tri[1], tri[0]), sub(tri[2], tri[0]))); nn = [fn, fn, fn]; }
           nn.forEach(function(v){ P.nor.push(v[0], v[1], v[2]); });
         }
@@ -126,18 +133,21 @@ function buildScene(d, report){
   parts.forEach(function(p){ p.lo = [Infinity, Infinity, Infinity]; p.hi = [-Infinity, -Infinity, -Infinity]; grow(p.pos, p.lo, p.hi); for (var j = 0; j < 3; j++){ lo[j] = Math.min(lo[j], p.lo[j]); hi[j] = Math.max(hi[j], p.hi[j]); } });
   if (!parts.length){ lo = [-1, -1, -1]; hi = [1, 1, 1]; }
   // work in units of the model's half diagonal: whatever the file's unit (m in glTF, usually mm in STL), numbers stay near 1
-  var c = scl(add(lo, hi), 0.5), u = len(sub(hi, lo)) / 2 || 1, nT = 0;
+  var c = scl(add(lo, hi), 0.5), u = len(sub(hi, lo)) / 2 || 1, nT = 0, uniq = [];
   parts.forEach(function(p, pi){
     var o = over[p.name] || {}, i;
     for (i = 0; i < p.pos.length; i += 3) for (var j = 0; j < 3; j++) p.pos[i + j] = (p.pos[i + j] - c[j]) / u;
     p.lo = scl(sub(p.lo, c), 1 / u); p.hi = scl(sub(p.hi, c), 1 / u);
     if (!p.nor){ p.nor = []; for (i = 0; i < p.pos.length; i += 9){ var a = p.pos.slice(i, i + 3), b = p.pos.slice(i + 3, i + 6), e = p.pos.slice(i + 6, i + 9), n = nrm(cross(sub(b, a), sub(e, a))); for (var q = 0; q < 3; q++) p.nor.push(n[0], n[1], n[2]); } }
-    var col = o.color || p.color || "series-" + (pi % 6 + 1);
-    if (!/^(obj|series)-[a-z0-9]+$/.test(col)){ report("data", "[model3d] part \"" + p.name + "\": color \"" + col + "\" is not obj-… or series-…"); col = "series-" + (pi % 6 + 1); }
+    // parts with the same name (bolts) are one thing: one default colour, one line in the key
+    var id = p.name || "#" + pi; if (uniq.indexOf(id) < 0) uniq.push(id);
+    var def = "series-" + (uniq.indexOf(id) % NSER + 1), col = o.color || p.color || def;
+    if (!known(col)){ report("data", "[model3d] part \"" + p.name + "\": color \"" + col + "\" is not one of " + Object.keys(OBJ).join(", ") + ", series-1 … series-" + NSER); col = def; }
     p.color = col;
-    // explode: given in the file's unit, else away from the centre by 1.2 times the distance of the part's middle
+    // explode: given in lengths of the model's diagonal (whatever the file's unit), else away from the centre by 1.2 times the distance of the part's middle
     var ex = o.explode || p.explode;
-    p.shift = Array.isArray(ex) ? scl([+ex[0] || 0, +ex[1] || 0, +ex[2] || 0], 1 / u) : scl(add(p.lo, p.hi), 0.6);
+    p.shift = Array.isArray(ex) ? scl([+ex[0] || 0, +ex[1] || 0, +ex[2] || 0], 2) : scl(add(p.lo, p.hi), 0.6);
+    if (len(p.shift) > 2 * FAR) report("size", "[model3d] part \"" + p.name + "\": explode [" + ex.join(", ") + "] moves it more than " + FAR + " times the model's diagonal, so the model gets very small (1 is the diagonal, not a length in the file)");
     p.n = p.pos.length / 9; nT += p.n; p.far = support(p.pos);
   });
   return {parts: parts, n: nT, half: scl(sub(hi, lo), 0.5 / u)};
@@ -191,8 +201,8 @@ return class extends base.MotionElement {
         yaw: {type: "number"}, pitch: {type: "number"}, zoom: {type: "number"}, focus: {type: "string"}, explode: {type: "number"}, note: {type: "string"},
         section: {type: "object", additionalProperties: false, required: ["axis"], properties: {axis: {enum: ["x", "y", "z"]}, at: {type: "number"}}}}}}}},
     example: {models: [{src: "data:model/stl;base64,…", name: "歯車"}], views: [{yaw: 0, pitch: 20}, {yaw: 60, pitch: 20, section: {axis: "x", at: 0}, note: "真ん中で切る"}]},
-    note: {en: "src is a .glb or STL file as base64; parts sets colour and explode by node name; explode in views is 0..1; section cuts at axis = at (−1..1 of the half size) and removes the side toward the viewer",
-           ja: "src は .glb か STL の base64。parts はノードの名前ごとの色と動く向き。views の explode は 0〜1、section は軸の at（半分の大きさに対する −1〜1）で切って見ている側を外す"},
+    note: {en: "src is a .glb or STL file as base64; parts sets colour and explode by node name (explode [x, y, z] in lengths of the model's diagonal, e.g. 0.4); explode in views is 0..1; section cuts at axis = at (−1..1 of the half size) and removes the side toward the viewer",
+           ja: "src は .glb か STL の base64。parts はノードの名前ごとの色と動く向き（モデルの対角線の長さを 1 とする。例 0.4）。views の explode は 0〜1、section は軸の at（半分の大きさに対する −1〜1）で切って見ている側を外す"},
   };
   static preview = "none";
   static props = {
@@ -247,7 +257,7 @@ return class extends base.MotionElement {
   layout(ctx){ var W = this.clientWidth, H = this.clientHeight; if (!W || !H || (this.L && W === this.L.W && H === this.L.H)) return; this.place(ctx); this.redraw(); }
   place(ctx){
     var self = this, W = this.clientWidth, H = this.clientHeight, S = this.scene, notes = this.views.some(function(v){ return v.note; });
-    var named = S.parts.filter(function(p){ return p.name; }), capH = notes ? 64 : 0, keyW = 0;
+    var named = this.named().map(function(q){ return q.p; }), capH = notes ? 64 : 0, keyW = 0;
     if (this.props.key && named.length > 1) keyW = Math.max.apply(null, named.map(function(p){ return base.textWidth(p.name, 24, {font: self}); })) + 56;
     var fh = Math.max(1, H - capH), hw = (W - keyW) / 2 - 12, hh = fh / 2 - 12, d = 4 * S.R;
     if (2 * Math.min(hw, hh) < 160 || (keyW && named.length * 36 > fh)) ctx.report("size", "[model3d] the element is " + W + " × " + H + " px; the model gets " + Math.round(2 * Math.min(hw, hh)) + " px" + (keyW ? " and the key needs " + named.length * 36 + " px in height" : "") + " (make the element larger)");
@@ -256,22 +266,26 @@ return class extends base.MotionElement {
     if (this.surf){ this.surf.size(W, fh); this.dpr = this.surf.dpr; }
     this.colours = null;
   }
+  // one entry for each name (parts that share a name are one line in the key)
+  named(){ var seen = []; return this.scene.parts.map(function(p, i){ return {p: p, i: i}; }).filter(function(q){ return q.p.name && seen.indexOf(q.p.name) < 0 && seen.push(q.p.name); }); }
   redraw(){ if (this._k !== undefined) this.paint(this._k, this._t, this._ctx || {}); }
   // (k, t) → rotation, zoom, how far apart, each part's fade, the cutting plane {n, w} or null
   cam(k, t){
     var S = this.scene, VW = this.views, kk = Math.max(0, Math.min(VW.length - 1, k)), to = VW[kk], from = kk > 0 ? VW[kk - 1] : to, s = kk > 0 ? base.prog(t, 0, this.props.dur) : 1;
     function mix(a, b){ return a + (b - a) * s; }
     function num(v, key, def){ return v[key] === undefined ? def : +v[key] || 0; }
-    var names = S.parts.map(function(p){ return p.name; }), f0 = names.indexOf(from.focus), f1 = names.indexOf(to.focus);
-    var dims = S.parts.map(function(_, i){ return mix(f0 >= 0 && i !== f0 ? 1 : 0, f1 >= 0 && i !== f1 ? 1 : 0); });
+    var names = S.parts.map(function(p){ return p.name; }), faded = function(v, i){ return names.indexOf(v.focus) >= 0 && names[i] !== v.focus ? 1 : 0; };
+    var dims = S.parts.map(function(_, i){ return mix(faded(from, i), faded(to, i)); });
     // the plane comes in from outside the model on the viewer's side, and goes out again when the next view has none
     var a = from.section || null, b = to.section || null, sec = null;
     if (a || b){
       var ax = function(v){ return Math.max(0, "xyz".indexOf(v.section.axis)); };
       // the side toward the author's view goes: +1 or −1 along the axis (the third row of the rotation is where the viewer is)
       var side = function(v){ return rot(num(v, "yaw", -30), num(v, "pitch", 20))[6 + ax(v)] < 0 ? -1 : 1; };
-      var v1 = b ? to : from, i1 = ax(v1), g = side(v1), same = a && b && ax(from) === i1 && side(from) === g;
-      var w0 = a && (same || !b) ? g * num(a, "at", 0) : CUT, w1 = b ? g * num(b, "at", 0) : CUT, at = mix(w0, w1), n = [0, 0, 0]; n[i1] = g;
+      // another axis or side: the old plane goes out in the first half, the new one comes in in the second
+      var swap = a && b && (ax(from) !== ax(to) || side(from) !== side(to)), v1 = swap ? (s < 0.5 ? from : to) : b ? to : from, i1 = ax(v1), g = side(v1);
+      var w0 = a && !(swap && s >= 0.5) ? g * num(a, "at", 0) : CUT, w1 = b && !(swap && s < 0.5) ? g * num(b, "at", 0) : CUT, u = swap ? (s < 0.5 ? 2 * s : 2 * s - 1) : s;
+      var at = w0 + (w1 - w0) * u, n = [0, 0, 0]; n[i1] = g;
       if (at < CUT - 1e-9) sec = {n: n, w: at * S.half[i1]};
     }
     var o = this.orb;
@@ -356,20 +370,36 @@ return class extends base.MotionElement {
     var self = this, S = this.scene, faces = [], LT = nrm([-0.45, 0.6, 0.66]), P = function(q){ return q[0].toFixed(1) + " " + q[1].toFixed(1); };
     if (S.n > SVG_MAX){ this.boxes(c); return; }
     var off = S.parts.map(function(p){ return scl(p.shift, c.ex); }), rims = S.parts.map(function(){ return []; });
+    // pulled apart, each part carries its own cutting plane. The planes are parallel and slice the space into slabs: drawn from
+    // the slab farthest from the eye, with each cut face on top of the slab behind it, no cut face covers what is in front of it
+    var dot = function(v){ return v[0] * c.sec.n[0] + v[1] * c.sec.n[1] + v[2] * c.sec.n[2]; }, at = [], lv = [], eye = 0;
+    if (c.sec){
+      at = off.map(function(o){ return c.sec.w + dot(o); }); eye = dot([c.R[6], c.R[7], c.R[8]]) * this.L.d;
+      at.slice().sort(function(a, b){ return a - b; }).forEach(function(w){ if (!lv.length || w - lv[lv.length - 1] > 1e-6) lv.push(w); });
+    }
+    var level = function(w){ var i = 0; while (i < lv.length - 1 && w - lv[i] > 1e-6) i++; return i; };
+    // slab i lies under plane i; a larger number is nearer the eye, and the slab the eye is in comes last
+    var here = lv.filter(function(w){ return w <= eye; }).length;
+    var order = function(i){ return i < here ? lv.length + i : i > here ? lv.length - 1 - i : 2 * lv.length; };
     this.faces().forEach(function(F){
       var tri = F.t;
       if (c.sec){ tri = clip(tri, c.sec, rims[F.part]); if (tri.length < 3) return; }
-      var q = tri.map(function(v){ return self.proj(c, add(v, off[F.part])); }), area = 0;
+      tri = tri.map(function(v){ return add(v, off[F.part]); });
+      if (lv.length < 2) face(F, tri, 0);
+      else slabs(tri, c.sec.n, lv, function(piece, i){ face(F, piece, order(i)); });
+    });
+    function face(F, tri, slab){
+      var q = tri.map(function(v){ return self.proj(c, v); }), area = 0;
       for (var j = 0; j < q.length; j++){ var a = q[j], b = q[(j + 1) % q.length]; area += a[0] * b[1] - b[0] * a[1]; }
       if (area > -0.02) return;   // turned away (screen y points down, so a face toward the viewer has a negative area)
       var n = mul(c.R, F.n), lit = Math.max(0, n[0] * LT[0] + n[1] * LT[1] + n[2] * LT[2]);
-      faces.push({z: q.reduce(function(s, v){ return s + v[2]; }, 0) / q.length, i: faces.length, fill: self.shade(S.parts[F.part], Math.min(SHADES - 1, Math.floor(lit * SHADES)), c.dims[F.part], false), d: "M" + q.map(P).join("L") + "Z"});
+      faces.push({s: slab, z: q.reduce(function(s, v){ return s + v[2]; }, 0) / q.length, i: faces.length, fill: self.shade(S.parts[F.part], Math.min(SHADES - 1, Math.floor(lit * SHADES)), c.dims[F.part], false), d: "M" + q.map(P).join("L") + "Z"});
+    }
+    // a cut face goes on top of its slab (seen from the other side it is hidden)
+    if (c.sec) rims.forEach(function(rim, pi){
+      if (rim.length && eye > at[pi]) faces.push({s: lv.length < 2 ? 0 : order(level(at[pi])), z: Infinity, i: faces.length, fill: self.shade(S.parts[pi], 0, c.dims[pi], true), d: loops(rim).map(function(l){ return "M" + l.map(function(v){ return P(self.proj(c, add(v, off[pi]))); }).join("L") + "Z"; }).join("")});
     });
-    faces.sort(function(a, b){ return a.z - b.z || a.i - b.i; });
-    // the cut faces: all that is left lies behind the plane, so they go on top (seen from the other side they are hidden)
-    if (c.sec && (c.R[6] * c.sec.n[0] + c.R[7] * c.sec.n[1] + c.R[8] * c.sec.n[2]) * this.L.d > c.sec.w) rims.forEach(function(rim, pi){
-      if (rim.length) faces.push({fill: self.shade(S.parts[pi], 0, c.dims[pi], true), d: loops(rim).map(function(l){ return "M" + l.map(function(v){ return P(self.proj(c, add(v, off[pi]))); }).join("L") + "Z"; }).join("")});
-    });
+    faces.sort(function(a, b){ return a.s - b.s || (a.z === b.z ? 0 : a.z - b.z) || a.i - b.i; });
     this.put(faces);
   }
   // too many triangles for SVG and no WebGL: each part's bounding box, and a report once
@@ -396,7 +426,7 @@ return class extends base.MotionElement {
     var self = this, S = this.scene, L = this.L, T = this.T, g = this.gText;
     Object.keys(this.txt).forEach(function(id){ detach(self.txt[id]); });
     function text(id, x, y, s, anchor, fill){ var e = self.txt[id] || (self.txt[id] = base.el("text", {"font-size": id === "note" ? 26 : 24}, null)); g.appendChild(e); e.setAttribute("x", x.toFixed(1)); e.setAttribute("y", y.toFixed(1)); e.setAttribute("text-anchor", anchor); e.style.fill = fill; e.textContent = s; }
-    var named = S.parts.map(function(p, i){ return {p: p, i: i}; }).filter(function(q){ return q.p.name; });
+    var named = this.named();
     if (L.keyW){
       var y0 = L.cy - (named.length - 1) * 18;
       named.forEach(function(q, r){
@@ -426,6 +456,21 @@ function clip(tri, s, rim){
   }
   if (cut.length === 2) rim.push(cut);
   return out;
+}
+// a flat piece divided by the parallel planes n·v = lv[i] (ascending): each(piece, slab), slab i lying under plane i and over plane i − 1
+function slabs(poly, n, lv, each){
+  for (var i = 0; i < lv.length - 1 && poly.length > 2; i++){
+    var under = [], over = [], D = poly.map(function(v){ var d = v[0] * n[0] + v[1] * n[1] + v[2] * n[2] - lv[i]; return Math.abs(d) < 1e-6 ? 0 : d; });
+    if (!D.some(function(d){ return d > 0; })){ each(poly, i); return; }
+    if (!D.some(function(d){ return d < 0; })) continue;
+    for (var j = 0; j < poly.length; j++){
+      var k = (j + 1) % poly.length, a = D[j], b = D[k];
+      if (a <= 0) under.push(poly[j]); if (a >= 0) over.push(poly[j]);
+      if (a * b < 0){ var m = add(poly[j], scl(sub(poly[k], poly[j]), a / (a - b))); under.push(m); over.push(m); }
+    }
+    each(under, i); poly = over;
+  }
+  if (poly.length > 2) each(poly, lv.length - 1);
 }
 // the edges of a cut, joined end to end into closed outlines (the nearest free end within a hair: two triangles round differently)
 function loops(edges){
