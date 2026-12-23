@@ -143,7 +143,7 @@ export function htmlPieces(html) {
     }
     for (const c of (tag === 'template' && n.content ? n.content.childNodes : n.childNodes || [])) walk(c);
   };
-  if (!parse5) throw new Error('subset-produce: the lesson text needs parse5 8.0.1 (npm ci)');
+  if (!parse5) throw new Error('subset-produce: the lesson text needs parse5 8.1.1 (npm ci)');
   walk(parse5.parse(String(html)));
   return out;
 }
