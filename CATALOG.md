@@ -119,7 +119,7 @@ Components 2.0 (alpha, not for files yet): parts other parts require (Egatari sp
 | [`markup-reader`](components/markup-reader/README.md) | 1.0.4 | ビルドのときに描いた結果（KaTeX の HTML・MathML、abcjs の SVG）を、決まった要素と属性だけで読んで置く。作成者が直接は書かない | base@1.3.1 |
 | [`plot`](components/plot/README.md) | 1.1.4 | 2.0 のパーツが使う座標軸つきの図（軸・目盛り・軸の名前・切り抜き）。作成者が直接は書かない | base@1.3.1 |
 | [`shape`](components/shape/README.md) | 1.0.1 | 2.0 のパーツのデータの形（static shape）を確かめる小さなライブラリ。base が使う。作成者が直接は書かない | — |
-| [`view3d`](components/view3d/README.md) | 1.0.0 | 3D のパーツが共有する土台（WebGL の文脈の共有・失ったとき・GPU のない端末・印刷・学習者が回す操作）。作成者が直接は書かない | — |
+| [`view3d`](components/view3d/README.md) | 1.1.0 | 3D のパーツが共有する土台（WebGL の文脈の共有・失ったとき・GPU のない端末・印刷・学習者が回す操作）。作成者が直接は書かない | — |
 
 ## By purpose / 伝えたいことから
 

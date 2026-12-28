@@ -6,7 +6,11 @@ Versions follow [README.md § Releases and versions](README.md#releases-and-vers
 
 ### Added
 
-- **`m-model3d` 2.0.0 (tier extra)**: 3D models from glTF (`.glb`) and STL files. Each step turns the model to the author's view, pulls its parts apart, cuts it with a plane or makes one part stand out; learners turn it by dragging or with the arrow keys. WebGL on `view3d`, SVG for print, video and devices without a GPU (up to 4,000 triangles). Textures, animation and compressed files are not read.
+- **`m-model3d` 2.0.0 (tier extra)**: 3D models from glTF (`.glb`) and STL files. Each step turns the model to the author's view, pulls its parts apart, cuts it with a plane or makes one part stand out; learners turn it by dragging, with buttons or with the arrow keys. WebGL on `view3d`, SVG for print, video and devices without a GPU (up to 4,000 triangles). Textures, animation and compressed files are not read.
+
+### Changed
+
+- **No part needs dragging any more (WCAG 2.5.7)**: `m-order` 2.1.0 moves a card with two presses (the card, then the card in the place it should go to); `m-molecule` 2.1.0 shows buttons that turn the model after a tap on it (`view3d` 1.1.0, also for `m-model3d`). Dragging and the keys work as before; the drawings do not change.
 
 ### Later (candidates, not in this release)
 

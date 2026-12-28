@@ -7,7 +7,8 @@
 //      the cards on screen; ordered by keyboard, the answer step reports it (→ out of the part: #162)
 //   4. ctx.answer from the player (deck:answer): arriving without a move → none;
 //      after a move → once; a re-render of the same step → none; back and arriving again → again; values
-//   5. pointer: dragging a card moves it
+//   5. pointer: dragging a card moves it; without dragging (WCAG 2.5.7): a press picks a card up, a press on another card puts
+//      it there, the same card again puts it down; a click from assistive technology works the same; a mouse and a finger
 //   6. the answer step: cards in the right order, ✓ where the viewer had them right, "あなた：n 番目" elsewhere, the result
 //   7. the order persists within the slide; ctx.reset keeps it (and drops a held card); ctx.entered restores the start order
 //   8. video: no controls, step 1 moves the cards to the right order, no marks, no report
@@ -39,8 +40,8 @@ const slide = (body, cls = '') => `<section class="slide noconcl ${cls}"><h2>t${
 const FOUR = ['A', 'B', 'C', 'D'].map((x) => x + ' の札');
 const browser = await S.browser.launch();
 try {
-  const open = async (file, query = '') => {
-    const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  const open = async (file, query = '', opt = {}) => {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, ...opt });
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
     page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
@@ -172,6 +173,45 @@ try {
     ok(r.y === r.slots && r.dom === '0,1,2,3', 'after the drop every card sits in its slot and the controls follow');
     ok(r.say === '1 番目に動かしました' && r.s.step === 0, 'the drop is announced and the slide does not move');
     ok(errors.length === 0, 'pointer: no console error' + (errors.length ? ': ' + errors[0] : ''));
+    await page.close();
+  }
+
+  for (const touch of [false, true]) {
+    const { page, errors } = await open(out, '', touch ? { hasTouch: true } : {});
+    const how = touch ? 'a finger' : 'a mouse';
+    await page.evaluate(() => __to(0, 0));
+    const at = (j) => page.evaluate((i) => { const r = DECK.slides[0]._comps[0].cards[i].btn.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }, j);
+    const press = async (j) => { const [x, y] = await at(j); if (touch) await page.touchscreen.tap(x, y); else await page.mouse.click(x, y); };
+    const st = () => page.evaluate(() => { const c = DECK.slides[0]._comps[0]; return { o: c.order().join(), held: c._held && c._held.item, say: c.say.textContent, moved: c._moved, dom: __dom(c), w: c.cards.map((x) => x.rect.getAttribute('stroke-width')).join(), s: DECK.state() }; });
+    await press(0);
+    let r = await st();
+    ok(r.held === 0 && r.w === '5,3,3,3' && r.o === '1,2,3,0' && !r.moved && /^縄文時代を持ち上げました（4 番目）。入れたい所/.test(r.say), `${how}: a press picks the card up and says what to do next (${r.say})`);
+    await press(0); r = await st();
+    ok(r.held === null && r.o === '1,2,3,0' && !r.moved, `${how}: the same card again puts it down, nothing moved`);
+    await press(0); await press(1); r = await st();
+    ok(r.held === null && r.o === '0,1,2,3' && r.dom === r.o && r.w === '3,3,3,3' && /1 番目に置きました/.test(r.say) && r.s.step === 0 && r.s.slide === 1, `${how}: a press on the first card puts the last one there (${r.o}, ${r.say}); the slide does not move`);
+    await press(0); await press(3); r = await st();
+    ok(r.o === '1,2,3,0', `${how}: and back down to the last place (${r.o})`);
+    if (!touch) {
+      // after a drag the click that ends it does not pick the card up; a drag after a press lets the card taken go
+      const [x, y] = await at(0), pit = await page.evaluate(() => { const c = DECK.slides[0]._comps[0]; return c.g.pitch * c.getBoundingClientRect().height / c.g.H; });
+      await press(2);
+      await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x, y - pit, { steps: 6 }); await page.mouse.up();
+      r = await st();
+      ok(r.held === null && r.o === '1,2,0,3', `a drag after a press moves only the dragged card and leaves none picked up (${r.o})`);
+      // a click without a pointer (voice control, a switch)
+      await page.evaluate(() => { const c = DECK.slides[0]._comps[0]; c.cards[0].btn.click(); c.cards[1].btn.click(); });
+      r = await st();
+      ok(r.held === null && r.o === '0,1,2,3', `clicks from assistive technology work the same (${r.o})`);
+      // Space picks up once (no second click at its keyup), and at the answer a press does nothing
+      await card(page, 0, 1); await page.keyboard.press(' '); r = await st();
+      ok(r.held === 1, 'Space still picks a card up once');
+      await page.keyboard.press(' ');
+      await page.evaluate(() => __to(0, 1)); await page.waitForTimeout(100);
+      await page.evaluate(() => DECK.slides[0]._comps[0].cards[2].btn.click()); r = await st();
+      ok(r.held === null && r.s.step === 1, 'at the answer step a press does nothing');
+    }
+    ok(errors.length === 0, `${how}: no console error` + (errors.length ? ': ' + errors[0] : ''));
     await page.close();
   }
 

@@ -14,7 +14,7 @@
 // picture, and with no WebGL at all each part is its bounding box and the size is reported.
 // Colours: "obj-…" (object colours, spec §8.4) or "series-…" per part, else series-1 … series-4 in turn, one per name.
 // Everything on screen depends on (k, t) and the viewer's rotation (view3d.orbit) only.
-egatariParts.define({name: "model3d", version: "2.0.0", requires: {base: "1.3.1", view3d: "1.0.0"}, element: "m-model3d"}, function(deps){
+egatariParts.define({name: "model3d", version: "2.0.0", requires: {base: "1.3.1", view3d: "1.1.0"}, element: "m-model3d"}, function(deps){
 "use strict";
 var base = deps.base, V = deps.view3d, M = V.math, rot = M.rot, mul = M.mul, sub = M.sub, add = M.add, scl = M.scl, len = M.len, nrm = M.nrm, cross = M.cross;
 

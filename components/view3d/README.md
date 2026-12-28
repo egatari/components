@@ -1,12 +1,12 @@
 ---
 name: view3d
-version: 1.0.0
+version: 1.1.0
 kind: library
 summary: 3D のパーツが共有する土台（WebGL の文脈の共有・失ったとき・GPU のない端末・印刷・学習者が回す操作）。作成者が直接は書かない
 ---
 
 A library part (Egatari spec §6.1): it defines no element. 3D parts (today `m-molecule`) require it as
-`requires: {view3d: "1.0.0"}` and receive:
+`requires: {view3d: "1.1.0"}` and receive:
 
 - `math`: `rot(yaw, pitch)` (Rx(pitch)·Ry(yaw), a row-major 3×3), `mul`, `add`, `sub`, `scl`, `len`, `nrm`, `cross`, `perp`
 - `context()`: the page's one WebGL context, shared by every 3D part (browsers keep about 16 contexts a page and drop the
@@ -24,7 +24,11 @@ A library part (Egatari spec §6.1): it defines no element. 3D parts (today `m-m
   `at(k, ctx)` from `render`, which drops it when the step changes or the runtime enters the step again (`ctx.reset`). It never
   changes a step, a duration or a colour; a drag and the keys it handles do not reach the player, and without focus the arrow
   keys are the player's step keys. A tap (the pointer moves less than 6 px) does reach the player: on a touch screen a tap on
-  the model shows the player's toolbar, as a tap anywhere else does. Off in video (`ctx.mode` "video"), in print and with `o.off`
+  the model shows the player's toolbar, as a tap anywhere else does. After a tap or a
+  drag, and while the element has focus, five buttons at its top right turn it without a drag (WCAG 2.5.7): left, right, up,
+  down (the same 15° as one arrow key) and back to the author's view. A press elsewhere or a new step takes them away. A tap
+  does not move the focus, so the arrow keys stay the player's step keys. They are in the DOM only while shown, and
+  `o.buttons: false` leaves them out (the part must then offer another way without dragging). Off in video (`ctx.mode` "video"), in print and with `o.off`
 
 Rules for the parts that use it (handoff #117, standards 2026-11-30):
 

@@ -1,4 +1,4 @@
-// m-order: an ordering question. The viewer puts the cards in order (drag, or the keyboard); the answer step moves them
+// m-order: an ordering question. The viewer puts the cards in order (tap, drag, or the keyboard); the answer step moves them
 // into the right order, marks the cards the viewer had in the right place, and shows the note.
 // <m-order style="height:440px"><script type="application/json">
 //   {"question": "古い順に並べよう", "items": ["縄文時代", "弥生時代", "古墳時代", "飛鳥時代"], "note": "…"}
@@ -10,7 +10,8 @@
 // Viewer input (spec §8.4 "Viewer input"): the viewer's order lives outside (i, k, t) and persists while the viewer stays
 //   on the slide (forward and back); only ctx.entered (entering from another slide, a jump) restores the start order.
 //   ctx.reset only drops focus (and a card held from the keyboard). At the answer step the cards cannot be moved.
-//   Pointer: drag a card. Keyboard: Tab to a card, Space picks it up / drops it, ↑ ↓ move it while held, Esc puts it back
+//   Pointer: drag a card; or, without dragging (WCAG 2.5.7), tap a card to pick it up and tap the card in the place it
+//   should go to (tap the same card to put it back down). Keyboard: Tab to a card, Space picks it up / drops it, ↑ ↓ move it while held, Esc puts it back
 //   where it was picked up. Moves are announced in an aria-live region. Keys used on a card do not reach the slide.
 // Answers (spec §8.4 ctx.answer): arriving at step 1 (k from < 1 to ≥ 1, not a re-render of the same step) after the viewer
 //   moved a card calls ctx.answer("q", correct, value) once, where correct means the whole order is right and value is the
@@ -19,7 +20,7 @@
 // Video (ctx.mode "video"): no controls; step 1 moves the cards into the right order, no marks. Print: the author's state
 //   (no marks), controls hidden by @media print; the screen keeps the viewer's order afterwards.
 // Vertical slides: the part stays in horizontal writing; when the element is too small it reports "layout".
-egatariParts.define({name: "order", version: "2.0.1", requires: {base: "1.3.1"}, element: "m-order"}, function(deps){
+egatariParts.define({name: "order", version: "2.1.0", requires: {base: "1.3.1"}, element: "m-order"}, function(deps){
 "use strict";
 var base = deps.base;
 // UI text (ctx.lang: the document's language). labels.correct in the child JSON overrides `correct`
@@ -27,8 +28,9 @@ var TEXT = {
   ja: {
     correct: "✓ 正解", wrong: "✗ 不正解",
     card: function(label, p, n){ return label + "、" + p + " 番目（" + n + " 枚中）"; },
-    hold: "Space で持ち上げ、↑ ↓ で動かし、Space で置く。Esc で元に戻す",
+    hold: "Space で持ち上げ、↑ ↓ で動かし、Space で置く。Esc で元に戻す。押して持ち上げ、入れたい所のカードを押しても動く",
     picked: function(label, p){ return label + "を持ち上げました（" + p + " 番目）。↑ ↓ で動かし、Space で置きます"; },
+    taken: function(label, p){ return label + "を持ち上げました（" + p + " 番目）。入れたい所のカードを押すと、そこへ移ります"; },
     moved: function(p){ return p + " 番目に動かしました"; },
     dropped: function(label, p){ return label + "を " + p + " 番目に置きました"; },
     back: function(p){ return "元の " + p + " 番目に戻しました"; },
@@ -38,8 +40,9 @@ var TEXT = {
   en: {
     correct: "✓ Correct", wrong: "✗ Incorrect",
     card: function(label, p, n){ return label + ", position " + p + " of " + n; },
-    hold: "Space picks up, ↑ ↓ move, Space drops, Esc puts it back",
+    hold: "Space picks up, ↑ ↓ move, Space drops, Esc puts it back. Or press a card, then the card in the place it should go to",
     picked: function(label, p){ return "Picked up " + label + " (position " + p + "). ↑ ↓ to move, Space to drop"; },
+    taken: function(label, p){ return "Picked up " + label + " (position " + p + "). Press the card in the place it should go to"; },
     moved: function(p){ return "Moved to position " + p; },
     dropped: function(label, p){ return "Dropped " + label + " at position " + p; },
     back: function(p){ return "Returned to position " + p; },
@@ -48,8 +51,8 @@ var TEXT = {
   }
 };
 var SEQ = 0;   // numbers the hidden help texts (aria-describedby ids), in mount order
-var HELP_ID = "order-2-0-1-help-";   // their ids: name and version, then SEQ (spec §6.1 Identifiers; two versions in one file do not share ids)
-var CSS_ID = "order-2-0-1-css";   // the style element this part writes, named with its name and version (spec §6.1 Identifiers)
+var HELP_ID = "order-2-1-0-help-";   // their ids: name and version, then SEQ (spec §6.1 Identifiers; two versions in one file do not share ids)
+var CSS_ID = "order-2-1-0-css";   // the style element this part writes, named with its name and version (spec §6.1 Identifiers)
 var CSS = [
   "m-order .od-say,m-order .od-help{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}",
   "m-order .od-card{position:absolute;left:0;box-sizing:border-box;margin:0;padding:0;background:transparent;border:0;border-radius:10px;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}",
@@ -203,9 +206,12 @@ return class extends base.MotionElement {
         if (self.help) b.setAttribute("aria-describedby", self.help.id);
         b.setAttribute("style", "left: " + cx + "px; width: " + cw + "px; height: " + ch + "px; top: " + self.slot(self.order().indexOf(j)) + "px;");
         b.addEventListener("keydown", function(e){ self.key(e, j); });
-        // Space and Enter are taken over in keydown (spec §8.4 Keys); the click they may still cause (Firefox: Space's keyup) does nothing
-        b.addEventListener("click", function(e){ e.stopPropagation(); e.preventDefault(); });
-        b.addEventListener("blur", function(){ if (self._held && self._held.item === j && !self._syncing) self.drop(false); });
+        // Space and Enter are taken over in keydown (spec §8.4 Keys); Firefox still clicks at Space's keyup unless that is stopped
+        b.addEventListener("keyup", function(e){ if (e.key === " " && self._k < 1) e.preventDefault(); });
+        // a press without a drag, from a pointer or from assistive technology (detail 0); the click that ends a drag is not one
+        b.addEventListener("click", function(e){ e.stopPropagation(); e.preventDefault(); var d = self._dragged; self._dragged = false; if (!d || e.detail === 0) self.tap(j); });
+        // a card taken with a tap stays taken when the focus goes to the card tapped next
+        b.addEventListener("blur", function(){ var h = self._held; if (h && h.item === j && !h.tap && !self._syncing) self.drop(false); });
         b.addEventListener("pointerdown", function(e){ self.grab(e, j); });
         b.addEventListener("pointermove", function(e){ self.drag(e); });
         b.addEventListener("pointerup", function(e){ self.release(e); });
@@ -252,7 +258,16 @@ return class extends base.MotionElement {
       this.say.textContent = T.back(h.from + 1);
     }
   }
-  // put down the card held from the keyboard; announce when asked
+  // a tap: pick the card up; with a card picked up, put that one in this card's place (on the same card: put it down)
+  tap(j){
+    if (this._k === undefined || this._k >= 1) return;
+    var h = this._held, o = this.order(), p = o.indexOf(j);
+    if (h){ if (h.item !== j) this.move(h.item, p); this.drop(true); return; }
+    this._held = {item: j, from: p, tap: true};
+    this.redraw();
+    this.say.textContent = this.T.taken(this.items[j].label, p + 1);
+  }
+  // put down the card held from the keyboard or by a tap; announce when asked
   drop(tell){
     var h = this._held;
     if (!h) return;
@@ -264,7 +279,8 @@ return class extends base.MotionElement {
   grab(e, j){
     e.stopPropagation();
     if (this._k === undefined || this._k >= 1 || (e.button !== undefined && e.button !== 0)) return;
-    if (this._held) this.drop(false);
+    if (this._held && !this._held.tap) this.drop(false);
+    this._dragged = false;
     var r = this.getBoundingClientRect(), sc = this.g.H && r.height ? r.height / this.g.H : 1;
     this._drag = {item: j, y: e.clientY, sc: sc || 1, top: this.slot(this.order().indexOf(j)), at: null, moved: false};
     try { e.currentTarget.setPointerCapture(e.pointerId); } catch (x) {}
@@ -275,7 +291,8 @@ return class extends base.MotionElement {
     e.stopPropagation();
     var dy = (e.clientY - g.y) / g.sc, n = this.items.length;
     if (!g.moved && Math.abs(dy) < 4) return;
-    g.moved = true;
+    if (!g.moved && this._held) this.drop(false);   // a drag after a tap: the card taken by the tap stays where it is
+    g.moved = this._dragged = true;
     g.at = Math.max(this.slot(0), Math.min(this.slot(n - 1), g.top + dy));
     var p = Math.round((g.at - this.slot(0)) / this.g.pitch);
     if (!this.move(g.item, p)) this.redraw();

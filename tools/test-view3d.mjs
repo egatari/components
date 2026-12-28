@@ -2,6 +2,8 @@
 //   - the viewer's rotation (spec §8.4 interaction state): a drag and the arrow keys (only while the element has focus) turn the
 //     model; they never change the step; entering the step again (DECK.go, next and back) returns to the author's view;
 //     without focus the arrow keys are the player's step keys
+//   - without dragging (WCAG 2.5.7): a tap shows five buttons that turn the model and return to the author's view, and
+//     leaves the arrow keys to the player; none before, after a press elsewhere or a new step, in print and in video
 //   - print (beforeprint) and video (?mode=video) draw SVG at the author's view: the same picture on any machine; the SVG
 //     DOM at (k, end) is the same with and without a drag before it
 //   - a lost WebGL context draws SVG at once, and WebGL again when it comes back (only where WebGL is used: a GPU)
@@ -68,6 +70,38 @@ try {
     ok(before.yaw === -30 && after.yaw === 0 && after.pitch === 0, `${label}: the viewer's rotation (yaw ${before.yaw}) goes back to the author's view`);
     await p.evaluate(() => DECK.slides[0]._comps[0].focus());
   }
+  // the buttons: shown while selected
+  const bar = () => p.evaluate(() => { const e = DECK.slides[0]._comps[0], n = e.querySelectorAll('.v3-turn button'); return { n: n.length, role: e.getAttribute('role'), focus: document.activeElement === e, names: [...n].map((x) => x.getAttribute('aria-label')).join(), min: Math.min(...[...n].map((x) => { const r = x.getBoundingClientRect(); return Math.min(r.width, r.height); })), in: [...n].every((x) => { const r = x.getBoundingClientRect(), q = e.getBoundingClientRect(); return r.left >= q.left - 1 && r.right <= q.right + 1 && r.top >= q.top - 1 && r.bottom <= q.bottom + 1; }) }; });
+  await p.evaluate(() => { DECK.go(0, 3, false); document.activeElement && document.activeElement.blur(); });
+  const b0 = await bar();
+  ok(b0.n === 0 && b0.role === 'img', 'no buttons before the model is tapped');
+  await p.mouse.click(box.x, box.y);
+  const b1 = await bar();
+  ok(b1.n === 5 && !b1.focus && b1.role === 'group' && b1.in && b1.min >= 24, `a tap shows five buttons inside the model and does not take the focus (${b1.names}; ${b1.min} px)`);
+  const press = async (i) => { const q = await p.evaluate((j) => { const r = DECK.slides[0]._comps[0].querySelectorAll('.v3-turn button')[j].getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }, i); await p.mouse.click(...q); };
+  const ups0 = await p.evaluate(() => window.__ups);
+  await press(1); await press(1); await press(3);
+  const t1 = await st(), b2 = await bar();
+  ok(t1.yaw === 30 && t1.pitch === 15 && t1.step === 3 && b2.n === 5 && !b2.focus, `presses turn it 15° each (yaw ${t1.yaw}, pitch ${t1.pitch}); the step stays and so do the buttons`);
+  ok(await p.evaluate(() => window.__ups) === ups0, 'a press of a button does not reach the player');
+  await press(0); await press(2);
+  const t2 = await st(); await press(4); const t3 = await st();
+  ok(t2.yaw === 15 && t2.pitch === 0 && t3.yaw === 0 && t3.pitch === 0, 'left and up turn it back; the last button returns to the author\'s view');
+  await p.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
+  const bp = await bar();
+  await p.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+  const bq = await bar();
+  ok(bp.n === 0 && bq.n === 5, `print leaves the buttons out (${bp.n}); they come back afterwards (${bq.n})`);
+  await p.mouse.click(20, 20);
+  const b3 = await bar();
+  ok(b3.n === 0 && b3.role === 'img', 'a press elsewhere takes the buttons away');
+  await p.mouse.click(box.x, box.y); await p.keyboard.press('ArrowRight');
+  const bn = await st(), b4 = await bar();
+  ok(bn.step === 4 && bn.yaw === 0 && b4.n === 0, `after a tap, → is still the player's next step (step ${bn.step}), and the new step has no buttons`);
+  await p.evaluate(() => DECK.slides[0]._comps[0].focus());
+  const b5 = await bar();
+  await p.evaluate(() => document.activeElement.blur());
+  ok(b5.n === 5 && (await bar()).n === 0, 'selected from the keyboard it shows them too, until the focus leaves');
   // without focus, the arrow keys move the steps and do not turn the model
   await p.evaluate(() => { DECK.go(0, 2, false); document.activeElement && document.activeElement.blur(); });
   await p.keyboard.press('ArrowRight');
@@ -105,7 +139,8 @@ try {
   await v.evaluate(() => DECK.seek(0, 3, Infinity));
   const vb = await v.evaluate(() => { const r = DECK.slides[0]._comps[0].getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
   await v.mouse.move(vb.x, vb.y); await v.mouse.down(); await v.mouse.move(vb.x + 100, vb.y, { steps: 4 }); await v.mouse.up();
-  const vs = await v.evaluate(() => { const e = DECK.slides[0]._comps[0]; return { r: e.getAttribute('data-renderer'), yaw: e.orb.yaw, tab: e.tabIndex }; });
+  const vs = await v.evaluate(() => { const e = DECK.slides[0]._comps[0]; return { r: e.getAttribute('data-renderer'), yaw: e.orb.yaw, tab: e.tabIndex, bar: e.querySelectorAll('.v3-turn').length }; });
+  ok(vs.bar === 0, 'video: no buttons');
   ok(vs.r === 'svg' && vs.yaw === 0 && vs.tab === -1, `video: SVG (${vs.r}), no viewer rotation (${vs.yaw}), not focusable (${vs.tab})`);
   await v.close();
 } finally { await b.close(); }

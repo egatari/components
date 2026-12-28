@@ -1,4 +1,4 @@
-// view3d 1.0.0: the shared base of 3D parts (a library part, Egatari spec §6.1; handoff #117). It requires nothing and returns
+// view3d 1.1.0: the shared base of 3D parts (a library part, Egatari spec §6.1; handoff #117). It requires nothing and returns
 //   math      small vector and 3×3 matrix helpers (row-major arrays of 9): rot(yaw, pitch) = Rx(pitch)·Ry(yaw), mul, add,
 //             sub, scl, len, nrm, cross, perp
 //   context() the page's one WebGL context, shared by every 3D part (browsers keep about 16 contexts and drop the oldest; a deck
@@ -21,8 +21,12 @@
 //             it never changes the step, the duration or a colour. Off in video (ctx.mode "video"), in print and with o.off.
 //             Returns {yaw, pitch} (degrees, added to the author's view), at(k, ctx), reset(), active().
 //             A drag and the keys it handles do not reach the player (no step keys, no link clicks); a tap (moving less
-//             than 6 px) does, so a tap on a touch screen still shows the player's toolbar
-egatariParts.define({name: "view3d", version: "1.0.0", requires: {}}, function(){
+//             than 6 px) does, so a tap on a touch screen still shows the player's toolbar.
+//             After a tap or a drag, and while the element has focus, five buttons at its top right turn it without a drag
+//             (WCAG 2.5.7): left, right, up, down (one arrow key each) and back to the author's view. A press elsewhere
+//             or a new step takes them away. A tap does not move the focus: the arrow keys stay the player's step keys. They are
+//             in the DOM only while shown; never in video or in print. o.buttons: false leaves them out
+egatariParts.define({name: "view3d", version: "1.1.0", requires: {}}, function(){
 "use strict";
 
 function rot(yaw, pitch){
@@ -75,8 +79,8 @@ function printing(el){
     el._v3print = {on: false};
     var view = typeof document !== "undefined" && document.defaultView;
     if (view && view.addEventListener){
-      view.addEventListener("beforeprint", function(){ el._v3print.on = true; if (el.redraw) el.redraw(); });
-      view.addEventListener("afterprint", function(){ el._v3print.on = false; if (el.redraw) el.redraw(); });
+      view.addEventListener("beforeprint", function(){ el._v3print.on = true; if (el._v3print.also) el._v3print.also(); if (el.redraw) el.redraw(); });
+      view.addEventListener("afterprint", function(){ el._v3print.on = false; if (el._v3print.also) el._v3print.also(); if (el.redraw) el.redraw(); });
     }
   }
   return el._v3print.on;
@@ -110,14 +114,58 @@ function rgb(el, colours){
   return out;
 }
 
-// the viewer's rotation: degrees per pixel dragged and per arrow key
+// the viewer's rotation: degrees per pixel dragged and per arrow key (and per press of a button)
 var DRAG = 0.5, KEY = 15, PITCH = 89, TAP = 6;   // TAP: px a pointer moves before a press is a drag
+// the buttons: [name in ja, in en, yaw, pitch (null: back to the author's view), the icon's path in a 24 × 24 box]
+var BUTTONS = [
+  ["左へ回す", "Turn left", -KEY, 0, "M15 5l-7 7 7 7"], ["右へ回す", "Turn right", KEY, 0, "M9 5l7 7-7 7"],
+  ["上へ回す", "Turn up", 0, -KEY, "M5 15l7-7 7 7"], ["下へ回す", "Turn down", 0, KEY, "M5 9l7 7 7-7"],
+  ["元の向きに戻す", "Back to the first view", null, null, "M5 4v5h5M5.6 9a7.5 7.5 0 1 1-1 5"]
+];
+// one bar of buttons; press(yaw, pitch) is called for each press. Nothing it gets reaches the element or the player, and
+// pressing keeps the focus where it was
+function bar(ja, press){
+  var box = document.createElement("div"), NS = "http://www.w3.org/2000/svg";
+  box.className = "v3-turn";
+  box.setAttribute("style", "position:absolute;right:0;top:0;z-index:2;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;max-width:100%;writing-mode:horizontal-tb;touch-action:manipulation");
+  BUTTONS.forEach(function(B){
+    var b = document.createElement("button"), s = document.createElementNS(NS, "svg"), p = document.createElementNS(NS, "path");
+    b.type = "button"; b.tabIndex = -1; b.title = B[ja ? 0 : 1]; b.setAttribute("aria-label", b.title);
+    b.setAttribute("style", "box-sizing:border-box;width:46px;height:46px;margin:0;padding:8px;border:2px solid var(--fg);border-radius:8px;background:var(--bg);color:var(--fg);cursor:pointer");
+    s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true"); s.setAttribute("style", "display:block;width:100%;height:100%");
+    p.setAttribute("d", B[4]); p.setAttribute("fill", "none"); p.setAttribute("stroke", "currentColor"); p.setAttribute("stroke-width", "2.5"); p.setAttribute("stroke-linecap", "round"); p.setAttribute("stroke-linejoin", "round");
+    s.appendChild(p); b.appendChild(s);
+    b.addEventListener("click", function(){ press(B[2], B[3]); });
+    box.appendChild(b);
+  });
+  ["pointerdown", "pointerup", "mousedown", "mouseup", "touchstart", "touchend", "click", "dblclick"].forEach(function(n){
+    box.addEventListener(n, function(ev){ ev.stopPropagation(); if (n === "mousedown") ev.preventDefault(); });
+  });
+  return box;
+}
 function orbit(el, o){
   o = o || {};
-  var st = {yaw: 0, pitch: 0, k: null, video: false, drag: null};
+  var st = {yaw: 0, pitch: 0, k: null, video: false, drag: null, sel: false, focus: false, bar: null, role: null, ja: false};
   function off(){ return !!o.off || st.video || printing(el); }
   function changed(){ if (el.redraw) el.redraw(); }
   function set(y, p){ st.yaw = y; st.pitch = Math.max(-PITCH, Math.min(PITCH, p)); changed(); }
+  function turn(y, p){ if (y === null){ api.reset(); changed(); } else set(st.yaw + y, st.pitch + p); }
+  // the buttons, after a tap or a drag (sel) and while the element has focus. With them inside, the element is a group: the children of an image are not
+  // exposed to assistive technology (voice control)
+  function outside(ev){ if (!el.contains(ev.target)){ st.sel = false; buttons(); } }
+  function buttons(){
+    var on = (st.sel || st.focus) && !off() && o.buttons !== false && el.isConnected !== false;
+    if (on === !!st.bar) return;
+    if (on){
+      st.bar = bar(st.ja, turn); el.appendChild(st.bar);
+      st.role = el.getAttribute("role"); if (st.role === "img") el.setAttribute("role", "group");
+      document.addEventListener("pointerdown", outside, true);
+    } else {
+      st.bar.remove(); st.bar = null;
+      if (st.role === "img") el.setAttribute("role", "img");
+      document.removeEventListener("pointerdown", outside, true);
+    }
+  }
   var api = {
     get yaw(){ return off() ? 0 : st.yaw; },
     get pitch(){ return off() ? 0 : st.pitch; },
@@ -127,11 +175,14 @@ function orbit(el, o){
     at: function(k, ctx){
       ctx = ctx || {};
       st.video = ctx.mode === "video";
-      if (st.k !== k || ctx.reset) api.reset();
+      if (ctx.lang !== undefined) st.ja = /^ja\b/i.test(ctx.lang || "");
+      if (st.k !== k || ctx.reset){ api.reset(); st.sel = false; }
       st.k = k;
       if (el.tabIndex !== undefined) el.tabIndex = off() ? -1 : 0;
+      buttons();
     }
   };
+  printing(el); el._v3print.also = buttons;   // print takes the buttons away and gives them back
   if (el.addEventListener){
     if (el.style){ el.style.touchAction = "none"; }
     var stop = function(ev){ ev.stopPropagation(); };
@@ -151,16 +202,19 @@ function orbit(el, o){
     });
     // a tap (no drag) goes on to the player: a tap on a touch screen shows the player's toolbar. The end of a drag does not
     var tapped = 0;
-    var end = function(ev){ var d = st.drag; st.drag = null; if (d && d.moved){ tapped = 0; stop(ev); } else tapped = 1; };
+    var end = function(ev){ var d = st.drag; st.drag = null; if (d && d.moved){ tapped = 0; stop(ev); } else tapped = 1;
+      if (d && ev.type === "pointerup"){ st.sel = true; buttons(); } };
     el.addEventListener("pointerup", end); el.addEventListener("pointercancel", end);
     el.addEventListener("mousedown", stop); el.addEventListener("touchstart", stop);
     ["mouseup", "click", "dblclick", "touchend"].forEach(function(n){ el.addEventListener(n, function(ev){ if (!tapped) stop(ev); }); });
+    el.addEventListener("focus", function(){ st.focus = true; buttons(); });
+    el.addEventListener("blur", function(){ st.focus = false; buttons(); });
     // arrow keys only while the element itself has focus: the player's step keys are untouched elsewhere
     el.addEventListener("keydown", function(ev){
       if (off() || ev.target !== el || ev.metaKey || ev.ctrlKey || ev.altKey) return;
       var k = ev.key, dy = k === "ArrowLeft" ? -KEY : k === "ArrowRight" ? KEY : 0, dp = k === "ArrowUp" ? -KEY : k === "ArrowDown" ? KEY : 0;
-      if (dy || dp) set(st.yaw + dy, st.pitch + dp);
-      else if (k === "Home") { api.reset(); changed(); }
+      if (dy || dp) turn(dy, dp);
+      else if (k === "Home") turn(null);
       else return;
       ev.preventDefault(); stop(ev);
     });

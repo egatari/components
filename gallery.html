@@ -64,7 +64,7 @@ document.addEventListener("DOMContentLoaded", function(){
   <h2>パーツの一覧（65 個、277 枚）</h2>
   <div class="body">
     <p>パーツごとに、説明の 1 枚とサンプルのスライドが続く。→ でステップを進める。</p>
-    <p>m-model3d（新しい）　m-balance　m-bars　m-boxplot　m-callout　m-cards　m-checklist　m-ci　m-classify2d　m-code　m-codetree　m-collect　m-compare　m-construct　m-contour　m-contrast　m-ctable　m-curves　m-cycle　m-diverge　m-fieldmap　m-fishbone　m-flow　m-focus　m-folds　m-gendai　m-heatmap　m-hissan　m-hist　m-kakijun　m-kanbun　m-keyboard　m-kobun　m-kpi　m-map-japan　m-map-world　m-mapping　m-market　m-matrix　m-menu　m-molecule　m-network　m-nnet　m-numberline　m-numeric　m-orbit　m-order　m-particles　m-pie　m-predict　m-quad　m-sampling　m-scatter　m-score　m-scroll　m-seq　m-sweep　m-syntax　m-tape　m-timeline　m-timer　m-trace　m-tree　m-vector　m-venn</p>
+    <p>m-model3d（新しい）　m-molecule（変わった）　m-order（変わった）　m-balance　m-bars　m-boxplot　m-callout　m-cards　m-checklist　m-ci　m-classify2d　m-code　m-codetree　m-collect　m-compare　m-construct　m-contour　m-contrast　m-ctable　m-curves　m-cycle　m-diverge　m-fieldmap　m-fishbone　m-flow　m-focus　m-folds　m-gendai　m-heatmap　m-hissan　m-hist　m-kakijun　m-kanbun　m-keyboard　m-kobun　m-kpi　m-map-japan　m-map-world　m-mapping　m-market　m-matrix　m-menu　m-network　m-nnet　m-numberline　m-numeric　m-orbit　m-particles　m-pie　m-predict　m-quad　m-sampling　m-scatter　m-score　m-scroll　m-seq　m-sweep　m-syntax　m-tape　m-timeline　m-timer　m-trace　m-tree　m-vector　m-venn</p>
   </div>
 </section>
 
@@ -108,6 +108,108 @@ document.addEventListener("DOMContentLoaded", function(){
     </m-model3d>
   </div>
   <div class="concl"><span>→ GPU がないとき・印刷・動画はこの描き方</span></div>
+</section>
+
+<section class="slide">
+  <h2>m-molecule（変わった、v2.28.1）</h2>
+  <div class="body">
+    <p>分子の立体の模型（球と棒）。ステップごとにカメラの向きを変え、1 つの分子を目立たせる。学習者はドラッグや矢印キーで回せる</p>
+    <ul>
+      <li>伝えたいこと：仕組みをモデルで見る</li>
+      <li>見せ方：1 種類</li>
+      <li>内容の分野：数理・統計　サンプルのスライド：3 枚</li>
+    </ul>
+  </div>
+</section>
+
+<section id="g-molecule-1" class="slide">
+  <h2>3 つの分子の形をくらべる</h2>
+  <div class="body">
+    <m-molecule style="height:440px">
+      <script type="application/json">{"molecules": [{"name": "水", "atoms": [["O", 0, 0, 0], ["H", 0.757, 0.5859, 0], ["H", -0.757, 0.5859, 0]]}, {"name": "エタノール", "atoms": [["C", -1.1663, -0.4478, 0], ["C", 0.3457, -0.4478, 0], ["O", 0.8206, 0.8957, 0], ["H", -1.5306, -1.4783, 0], ["H", -1.5306, 0.0674, -0.8924], ["H", -1.5306, 0.0674, 0.8924], ["H", 0.71, -0.9631, 0.8924], ["H", 0.71, -0.9631, -0.8924], ["H", 1.7835, 0.8794, 0]]}, {"name": "ベンゼン", "atoms": [["C", 1.39, 0, 0], ["C", 0.695, 1.2038, 0], ["C", -0.695, 1.2038, 0], ["C", -1.39, 0, 0], ["C", -0.695, -1.2038, 0], ["C", 0.695, -1.2038, 0], ["H", 2.48, 0, 0], ["H", 1.24, 2.1477, 0], ["H", -1.24, 2.1477, 0], ["H", -2.48, 0, 0], ["H", -1.24, -2.1477, 0], ["H", 1.24, -2.1477, 0]], "bonds": [[0, 1, 2], [1, 2, 1], [2, 3, 2], [3, 4, 1], [4, 5, 2], [5, 0, 1], [0, 6], [1, 7], [2, 8], [3, 9], [4, 10], [5, 11]]}], "views": [{"yaw": -20, "pitch": 15}, {"yaw": 40, "pitch": 25, "focus": "水", "note": "水は折れ曲がった形（104.5°）"}, {"yaw": 100, "pitch": 10, "focus": "エタノール", "note": "エタノールは C–C–O の骨格に H がつく"}, {"yaw": 20, "pitch": 70, "focus": "ベンゼン", "note": "ベンゼンは 6 個の C が平らな環をつくる"}]}</script>
+    </m-molecule>
+  </div>
+  <div class="concl"><span>→ 原子のつながり方で、分子の形が決まる</span></div>
+</section>
+
+<section id="g-molecule-2" class="slide">
+  <h2>ベンゼンは平らな分子</h2>
+  <div class="body">
+    <m-molecule style="height:440px">
+      <script type="application/json">{"molecules": [{"name": "", "atoms": [["C", 1.39, 0, 0], ["C", 0.695, 1.2038, 0], ["C", -0.695, 1.2038, 0], ["C", -1.39, 0, 0], ["C", -0.695, -1.2038, 0], ["C", 0.695, -1.2038, 0], ["H", 2.48, 0, 0], ["H", 1.24, 2.1477, 0], ["H", -1.24, 2.1477, 0], ["H", -2.48, 0, 0], ["H", -1.24, -2.1477, 0], ["H", 1.24, -2.1477, 0]], "bonds": [[0, 1, 2], [1, 2, 1], [2, 3, 2], [3, 4, 1], [4, 5, 2], [5, 0, 1], [0, 6], [1, 7], [2, 8], [3, 9], [4, 10], [5, 11]]}], "views": [{"yaw": 0, "pitch": 0}, {"yaw": 0, "pitch": 80, "zoom": 1.1, "note": "横から見ると、原子がすべて 1 つの平面にある"}]}</script>
+    </m-molecule>
+  </div>
+  <div class="concl"><span>→ 環の上下には原子がない</span></div>
+</section>
+
+<section id="g-molecule-3" class="slide">
+  <h2>同じ模型を SVG で描く（印刷・動画と同じ描き方）</h2>
+  <div class="body">
+    <m-molecule renderer="svg" style="height:440px">
+      <script type="application/json">{"molecules": [{"name": "水", "atoms": [["O", 0, 0, 0], ["H", 0.757, 0.5859, 0], ["H", -0.757, 0.5859, 0]]}, {"name": "エタノール", "atoms": [["C", -1.1663, -0.4478, 0], ["C", 0.3457, -0.4478, 0], ["O", 0.8206, 0.8957, 0], ["H", -1.5306, -1.4783, 0], ["H", -1.5306, 0.0674, -0.8924], ["H", -1.5306, 0.0674, 0.8924], ["H", 0.71, -0.9631, 0.8924], ["H", 0.71, -0.9631, -0.8924], ["H", 1.7835, 0.8794, 0]]}, {"name": "ベンゼン", "atoms": [["C", 1.39, 0, 0], ["C", 0.695, 1.2038, 0], ["C", -0.695, 1.2038, 0], ["C", -1.39, 0, 0], ["C", -0.695, -1.2038, 0], ["C", 0.695, -1.2038, 0], ["H", 2.48, 0, 0], ["H", 1.24, 2.1477, 0], ["H", -1.24, 2.1477, 0], ["H", -2.48, 0, 0], ["H", -1.24, -2.1477, 0], ["H", 1.24, -2.1477, 0]], "bonds": [[0, 1, 2], [1, 2, 1], [2, 3, 2], [3, 4, 1], [4, 5, 2], [5, 0, 1], [0, 6], [1, 7], [2, 8], [3, 9], [4, 10], [5, 11]]}], "views": [{"yaw": -20, "pitch": 15}, {"yaw": 40, "pitch": 25, "focus": "水", "note": "水は折れ曲がった形（104.5°）"}, {"yaw": 100, "pitch": 10, "focus": "エタノール", "note": "エタノールは C–C–O の骨格に H がつく"}, {"yaw": 20, "pitch": 70, "focus": "ベンゼン", "note": "ベンゼンは 6 個の C が平らな環をつくる"}]}</script>
+    </m-molecule>
+  </div>
+  <div class="concl"><span>→ GPU がないとき・印刷・動画はこの描き方</span></div>
+</section>
+
+<section class="slide">
+  <h2>m-order（変わった、v2.28.1）</h2>
+  <div class="body">
+    <p style="margin:0 0 10px;line-height:1.3"><span style="display:inline-block;font-size:27px;font-weight:700;color:var(--fg);border:2px dashed var(--accent2);border-radius:8px;padding:0 12px">操作できる / Interactive</span></p>
+    <p style="border:3px dashed var(--accent2);border-radius:10px;padding:10px 16px">学習者がカードを正しい順に並べる問い。答えのステップでカードが正しい順に動き、合っていたカードに ✓（学習者が押して操作できる）</p>
+    <ul>
+      <li>伝えたいこと：予想してから確かめる・手順・工程</li>
+      <li>見せ方：1 種類</li>
+      <li>内容の分野：標準パーツ　サンプルのスライド：2 枚</li>
+    </ul>
+  </div>
+</section>
+
+<section id="g-order-1" class="slide">
+  <h2>並べてみよう：時代の順</h2>
+  <div class="body">
+    <p class="ia-badge" style="margin:0 0 10px;line-height:1.3"><span style="display:inline-block;font-size:27px;font-weight:700;color:var(--fg);border:2px dashed var(--accent2);border-radius:8px;padding:0 12px">操作できる</span></p>
+    <div style="display:grid;grid-template-columns:1fr 400px;gap:32px;align-items:start">
+      <m-order size="36" style="height:390px">
+        <script type="application/json">{
+          "question": "古い順に並べよう（上がいちばん古い）",
+          "items": ["縄文時代", "弥生時代", "古墳時代", "飛鳥時代"],
+          "note": "米づくり → 大きな古墳 → 飛鳥の都"
+        }</script>
+      </m-order>
+      <div style="border:2px solid var(--line);border-radius:10px;padding:12px 20px;font-size:28px;line-height:1.5">
+        <p style="margin:0 0 8px;font-weight:700">手がかり</p>
+        <ul style="margin:0;padding-left:1.2em">
+          <li>前方後円墳</li>
+          <li>縄目の模様の土器</li>
+          <li>飛鳥寺と聖徳太子</li>
+          <li>米づくりと青銅器</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="concl"><span>→ 道具と暮らしの変わり方で時代を分ける</span></div>
+</section>
+
+<section id="g-order-2" class="slide layout-tate">
+  <h2>走れメロス：出来事の順</h2>
+  <div class="body">
+    <m-order size="40" style="height:560px">
+      <script type="application/json">{
+        "question": "『走れメロス』の出来事を、起きた順に並べよう",
+        "items": [
+          "王の話を聞いて激怒する",
+          "友を人質にして村へ帰る",
+          "妹の結婚式を挙げる",
+          "濁流を泳ぎ、山賊を退ける",
+          "日没までに刑場へ着く"
+        ],
+        "start": [2, 4, 0, 3, 1],
+        "note": "メロスは友との約束を守るため、日没までに走り抜く"
+      }</script>
+    </m-order>
+  </div>
+  <div class="concl"><span>→ 約束を守るために走る</span></div>
 </section>
 
 <section class="slide">
@@ -2587,48 +2689,6 @@ document.addEventListener("DOMContentLoaded", function(){
 </section>
 
 <section class="slide">
-  <h2>m-molecule</h2>
-  <div class="body">
-    <p>分子の立体の模型（球と棒）。ステップごとにカメラの向きを変え、1 つの分子を目立たせる。学習者はドラッグや矢印キーで回せる</p>
-    <ul>
-      <li>伝えたいこと：仕組みをモデルで見る</li>
-      <li>見せ方：1 種類</li>
-      <li>内容の分野：数理・統計　サンプルのスライド：3 枚</li>
-    </ul>
-  </div>
-</section>
-
-<section id="g-molecule-1" class="slide">
-  <h2>3 つの分子の形をくらべる</h2>
-  <div class="body">
-    <m-molecule style="height:440px">
-      <script type="application/json">{"molecules": [{"name": "水", "atoms": [["O", 0, 0, 0], ["H", 0.757, 0.5859, 0], ["H", -0.757, 0.5859, 0]]}, {"name": "エタノール", "atoms": [["C", -1.1663, -0.4478, 0], ["C", 0.3457, -0.4478, 0], ["O", 0.8206, 0.8957, 0], ["H", -1.5306, -1.4783, 0], ["H", -1.5306, 0.0674, -0.8924], ["H", -1.5306, 0.0674, 0.8924], ["H", 0.71, -0.9631, 0.8924], ["H", 0.71, -0.9631, -0.8924], ["H", 1.7835, 0.8794, 0]]}, {"name": "ベンゼン", "atoms": [["C", 1.39, 0, 0], ["C", 0.695, 1.2038, 0], ["C", -0.695, 1.2038, 0], ["C", -1.39, 0, 0], ["C", -0.695, -1.2038, 0], ["C", 0.695, -1.2038, 0], ["H", 2.48, 0, 0], ["H", 1.24, 2.1477, 0], ["H", -1.24, 2.1477, 0], ["H", -2.48, 0, 0], ["H", -1.24, -2.1477, 0], ["H", 1.24, -2.1477, 0]], "bonds": [[0, 1, 2], [1, 2, 1], [2, 3, 2], [3, 4, 1], [4, 5, 2], [5, 0, 1], [0, 6], [1, 7], [2, 8], [3, 9], [4, 10], [5, 11]]}], "views": [{"yaw": -20, "pitch": 15}, {"yaw": 40, "pitch": 25, "focus": "水", "note": "水は折れ曲がった形（104.5°）"}, {"yaw": 100, "pitch": 10, "focus": "エタノール", "note": "エタノールは C–C–O の骨格に H がつく"}, {"yaw": 20, "pitch": 70, "focus": "ベンゼン", "note": "ベンゼンは 6 個の C が平らな環をつくる"}]}</script>
-    </m-molecule>
-  </div>
-  <div class="concl"><span>→ 原子のつながり方で、分子の形が決まる</span></div>
-</section>
-
-<section id="g-molecule-2" class="slide">
-  <h2>ベンゼンは平らな分子</h2>
-  <div class="body">
-    <m-molecule style="height:440px">
-      <script type="application/json">{"molecules": [{"name": "", "atoms": [["C", 1.39, 0, 0], ["C", 0.695, 1.2038, 0], ["C", -0.695, 1.2038, 0], ["C", -1.39, 0, 0], ["C", -0.695, -1.2038, 0], ["C", 0.695, -1.2038, 0], ["H", 2.48, 0, 0], ["H", 1.24, 2.1477, 0], ["H", -1.24, 2.1477, 0], ["H", -2.48, 0, 0], ["H", -1.24, -2.1477, 0], ["H", 1.24, -2.1477, 0]], "bonds": [[0, 1, 2], [1, 2, 1], [2, 3, 2], [3, 4, 1], [4, 5, 2], [5, 0, 1], [0, 6], [1, 7], [2, 8], [3, 9], [4, 10], [5, 11]]}], "views": [{"yaw": 0, "pitch": 0}, {"yaw": 0, "pitch": 80, "zoom": 1.1, "note": "横から見ると、原子がすべて 1 つの平面にある"}]}</script>
-    </m-molecule>
-  </div>
-  <div class="concl"><span>→ 環の上下には原子がない</span></div>
-</section>
-
-<section id="g-molecule-3" class="slide">
-  <h2>同じ模型を SVG で描く（印刷・動画と同じ描き方）</h2>
-  <div class="body">
-    <m-molecule renderer="svg" style="height:440px">
-      <script type="application/json">{"molecules": [{"name": "水", "atoms": [["O", 0, 0, 0], ["H", 0.757, 0.5859, 0], ["H", -0.757, 0.5859, 0]]}, {"name": "エタノール", "atoms": [["C", -1.1663, -0.4478, 0], ["C", 0.3457, -0.4478, 0], ["O", 0.8206, 0.8957, 0], ["H", -1.5306, -1.4783, 0], ["H", -1.5306, 0.0674, -0.8924], ["H", -1.5306, 0.0674, 0.8924], ["H", 0.71, -0.9631, 0.8924], ["H", 0.71, -0.9631, -0.8924], ["H", 1.7835, 0.8794, 0]]}, {"name": "ベンゼン", "atoms": [["C", 1.39, 0, 0], ["C", 0.695, 1.2038, 0], ["C", -0.695, 1.2038, 0], ["C", -1.39, 0, 0], ["C", -0.695, -1.2038, 0], ["C", 0.695, -1.2038, 0], ["H", 2.48, 0, 0], ["H", 1.24, 2.1477, 0], ["H", -1.24, 2.1477, 0], ["H", -2.48, 0, 0], ["H", -1.24, -2.1477, 0], ["H", 1.24, -2.1477, 0]], "bonds": [[0, 1, 2], [1, 2, 1], [2, 3, 2], [3, 4, 1], [4, 5, 2], [5, 0, 1], [0, 6], [1, 7], [2, 8], [3, 9], [4, 10], [5, 11]]}], "views": [{"yaw": -20, "pitch": 15}, {"yaw": 40, "pitch": 25, "focus": "水", "note": "水は折れ曲がった形（104.5°）"}, {"yaw": 100, "pitch": 10, "focus": "エタノール", "note": "エタノールは C–C–O の骨格に H がつく"}, {"yaw": 20, "pitch": 70, "focus": "ベンゼン", "note": "ベンゼンは 6 個の C が平らな環をつくる"}]}</script>
-    </m-molecule>
-  </div>
-  <div class="concl"><span>→ GPU がないとき・印刷・動画はこの描き方</span></div>
-</section>
-
-<section class="slide">
   <h2>m-network</h2>
   <div class="body">
     <p>グラフの探索（幅優先・ダイクストラなど）や巡回路を 1 ステップずつ。今の頂点・候補・訪れた頂点、選んだ辺、合計</p>
@@ -3016,66 +3076,6 @@ document.addEventListener("DOMContentLoaded", function(){
     </m-orbit>
   </div>
   <div class="concl"><span>→ 地球に近いほど大きく見え、細く欠ける</span></div>
-</section>
-
-<section class="slide">
-  <h2>m-order</h2>
-  <div class="body">
-    <p style="margin:0 0 10px;line-height:1.3"><span style="display:inline-block;font-size:27px;font-weight:700;color:var(--fg);border:2px dashed var(--accent2);border-radius:8px;padding:0 12px">操作できる / Interactive</span></p>
-    <p style="border:3px dashed var(--accent2);border-radius:10px;padding:10px 16px">学習者がカードを正しい順に並べる問い。答えのステップでカードが正しい順に動き、合っていたカードに ✓（学習者が押して操作できる）</p>
-    <ul>
-      <li>伝えたいこと：予想してから確かめる・手順・工程</li>
-      <li>見せ方：1 種類</li>
-      <li>内容の分野：標準パーツ　サンプルのスライド：2 枚</li>
-    </ul>
-  </div>
-</section>
-
-<section id="g-order-1" class="slide">
-  <h2>並べてみよう：時代の順</h2>
-  <div class="body">
-    <p class="ia-badge" style="margin:0 0 10px;line-height:1.3"><span style="display:inline-block;font-size:27px;font-weight:700;color:var(--fg);border:2px dashed var(--accent2);border-radius:8px;padding:0 12px">操作できる</span></p>
-    <div style="display:grid;grid-template-columns:1fr 400px;gap:32px;align-items:start">
-      <m-order size="36" style="height:390px">
-        <script type="application/json">{
-          "question": "古い順に並べよう（上がいちばん古い）",
-          "items": ["縄文時代", "弥生時代", "古墳時代", "飛鳥時代"],
-          "note": "米づくり → 大きな古墳 → 飛鳥の都"
-        }</script>
-      </m-order>
-      <div style="border:2px solid var(--line);border-radius:10px;padding:12px 20px;font-size:28px;line-height:1.5">
-        <p style="margin:0 0 8px;font-weight:700">手がかり</p>
-        <ul style="margin:0;padding-left:1.2em">
-          <li>前方後円墳</li>
-          <li>縄目の模様の土器</li>
-          <li>飛鳥寺と聖徳太子</li>
-          <li>米づくりと青銅器</li>
-        </ul>
-      </div>
-    </div>
-  </div>
-  <div class="concl"><span>→ 道具と暮らしの変わり方で時代を分ける</span></div>
-</section>
-
-<section id="g-order-2" class="slide layout-tate">
-  <h2>走れメロス：出来事の順</h2>
-  <div class="body">
-    <m-order size="40" style="height:560px">
-      <script type="application/json">{
-        "question": "『走れメロス』の出来事を、起きた順に並べよう",
-        "items": [
-          "王の話を聞いて激怒する",
-          "友を人質にして村へ帰る",
-          "妹の結婚式を挙げる",
-          "濁流を泳ぎ、山賊を退ける",
-          "日没までに刑場へ着く"
-        ],
-        "start": [2, 4, 0, 3, 1],
-        "note": "メロスは友との約束を守るため、日没までに走り抜く"
-      }</script>
-    </m-order>
-  </div>
-  <div class="concl"><span>→ 約束を守るために走る</span></div>
 </section>
 
 <section class="slide">
