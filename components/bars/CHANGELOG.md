@@ -2,6 +2,10 @@
 
 The part's own versions (Egatari spec §6.1). Releases of the whole library are in the repository's CHANGELOG.md.
 
+## 2.2.0
+
+- `line`: a line in another unit over the bars (climate graph), with its axis on the left and the bars' on the right, and one grid for both. `mirror="true"`: two series back to back from a middle column of names, the first group at the bottom (population pyramid). `"show": "value"` on a group writes its values in these two forms. Without them the drawing does not change.
+
 ## 2.1.2 (components 2.27.0)
 
 - Requires base 1.3.1 (shape 1.0.1: data problems describe each field's type, as Egatari Studio v0.6.26 does). The drawing does not change.

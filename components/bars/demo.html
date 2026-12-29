@@ -143,6 +143,67 @@
   </div>
 </section>
 
+<section class="slide">
+  <h2>月ごとの降水量と気温（line。架空の A 市）</h2>
+  <div class="body">
+    <m-bars unit="mm" al="降水量" per-step="0" style="height:440px">
+      <script type="application/json">{
+        "groups": [
+          {"label": "1", "value": 42},
+          {"label": "2", "value": 51},
+          {"label": "3", "value": 88},
+          {"label": "4", "value": 120},
+          {"label": "5", "value": 135},
+          {"label": "6", "value": 196},
+          {"label": "7", "value": 162},
+          {"label": "8", "value": 148},
+          {"label": "9", "value": 215, "show": "value"},
+          {"label": "10", "value": 174},
+          {"label": "11", "value": 96},
+          {"label": "12", "value": 55}
+        ],
+        "line": {"label": "気温", "unit": "℃", "values": [3.2, 4.1, 7.8, 13.5, 18.2, 21.9, 25.8, 27.1, 23, 17.2, 11.4, 5.9]}
+      }</script>
+    </m-bars>
+  </div>
+  <div class="concl"><span>→ 夏に暑く、雨は 6 月と 9 月に多い</span></div>
+</section>
+
+<section class="slide">
+  <h2>年齢ごとの人口の割合（mirror。架空の B 市）</h2>
+  <div class="body">
+    <m-bars mirror="true" unit="%" digits="1" style="height:440px">
+      <script type="application/json">{
+        "series": [{"label": "男"}, {"label": "女"}],
+        "groups": [
+          {"label": "0〜4", "values": [1.7, 1.6], "show": "value"},
+          {"label": "5〜9", "values": [1.9, 1.8]},
+          {"label": "10〜14", "values": [2.0, 1.9]},
+          {"label": "15〜19", "values": [2.1, 2.0]},
+          {"label": "20〜24", "values": [2.2, 2.1]},
+          {"label": "25〜29", "values": [2.3, 2.2]},
+          {"label": "30〜34", "values": [2.4, 2.3]},
+          {"label": "35〜39", "values": [2.6, 2.5]},
+          {"label": "40〜44", "values": [2.9, 2.8]},
+          {"label": "45〜49", "values": [3.4, 3.3]},
+          {"label": "50〜54", "values": [3.9, 3.8], "show": "value"},
+          {"label": "55〜59", "values": [3.4, 3.4]},
+          {"label": "60〜64", "values": [3.1, 3.1]},
+          {"label": "65〜69", "values": [3.0, 3.2]},
+          {"label": "70〜74", "values": [3.3, 3.6]},
+          {"label": "75〜79", "values": [3.6, 4.2]},
+          {"label": "80〜84", "values": [2.4, 3.2]},
+          {"label": "85〜89", "values": [1.5, 2.4]},
+          {"label": "90〜94", "values": [0.7, 1.5]},
+          {"label": "95〜99", "values": [0.2, 0.6]},
+          {"label": "100〜", "values": [0.0, 0.1]}
+        ]
+      }</script>
+    </m-bars>
+  </div>
+  <div class="concl"><span>→ 50 代前半と 70 代後半がふくらみ、子どもが少ない</span></div>
+</section>
+
 </div>
 </body>
 </html>
