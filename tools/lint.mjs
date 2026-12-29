@@ -192,10 +192,15 @@ const shortVariants = (t) => t.replace(VARIANT_LINE, (_, rest) => {
   const names = [...rest.split('書かなければ')[0].matchAll(/`([a-z][a-z0-9-]*)`(?=（)/g)].map((m) => '`' + m[1] + '`');
   return `- 見せ方（\`variant\`）：${names.join('・')}。書かなければ資料のシード値で選ばれる（書かなくてよい）`;
 });
-const packBody = (t) => shortVariants(t.replace(/\r\n?/g, '\n').replace(/^---\n[\s\S]*?\n---\n/, '').replace(/<!-- llm: omit -->[\s\S]*?<!-- llm: end -->/g, ''))
+// Where the part has a data shape (static shape.schema), Studio also drops the 子の JSON／Child JSON line, which repeats the
+// catalogue's data-shape column, and keeps what follows it (make-llm-guide.mjs entryOf). Counting that line hid an English
+// text longer than the Japanese (m-chat, m-chat-choice)
+const dropJson = (t) => t.replace(/^Child JSON: `[^`\n]*`\.?[ \t]*(.*)$/gm, (_, rest) => rest)
+  .replace(/^子の JSON：`[^`\n]*`[。.]?(?:（([^）\n]*)）。?)?[ \t]*(.*)$/gm, (_, paren, rest) => (paren ? `子の JSON の並び：${paren}。` : '') + rest);
+const packBody = (t, schema) => (schema ? dropJson : (x) => x)(shortVariants(t.replace(/\r\n?/g, '\n').replace(/^---\n[\s\S]*?\n---\n/, '').replace(/<!-- llm: omit -->[\s\S]*?<!-- llm: end -->/g, '')))
   .split('\n').filter((l) => !/demo\.html|examples\/|tools\/|motion-components/.test(l)).join('\n').trim();
-export function packUnits({ body, summary, steps, docs, example }) {
-  return packBody(body).length + (summary || '').length + (steps || '').length + docs.join('').length + (example === undefined ? 0 : JSON.stringify(example).length);
+export function packUnits({ body, summary, steps, docs, example, schema = false }) {
+  return packBody(body, schema).length + (summary || '').length + (steps || '').length + docs.join('').length + (example === undefined ? 0 : JSON.stringify(example).length);
 }
 // The same JSON structure: the same keys, array lengths, numbers, booleans and nulls; strings may differ (translated labels)
 export function sameShape(a, b) {
@@ -233,8 +238,8 @@ export function lintEn(name, dir, f, rtext, js) {
     if (ex !== undefined && !(shape && 'example' in shape)) errs.push(`${at}: example, but index.js has no static shape.example`);
     else if (ex !== undefined && !sameShape(shape.example, ex)) errs.push(`${at}: example differs from static shape.example in keys, lengths or values (only strings may be translated)`);
   } else if (shape && typeof shape.example === 'object' && /[\u3040-\u30ff\u4e00-\u9fff]/.test(JSON.stringify(shape.example))) errs.push(`${at}: no example (static shape.example has Japanese labels)`);
-  const ja = packUnits({ body: rtext, summary: f.summary, steps: f.steps, docs: Object.values(props).map((p) => (p && p.doc) || ''), example: shape ? shape.example : undefined });
-  const en = packUnits({ body: etext, summary: e.summary, steps: e.steps, docs: Object.values(e.props || {}), example: ex !== undefined ? ex : shape ? shape.example : undefined });
+  const ja = packUnits({ body: rtext, summary: f.summary, steps: f.steps, docs: Object.values(props).map((p) => (p && p.doc) || ''), example: shape ? shape.example : undefined, schema: !!(shape && shape.schema) });
+  const en = packUnits({ body: etext, summary: e.summary, steps: e.steps, docs: Object.values(e.props || {}), example: ex !== undefined ? ex : shape ? shape.example : undefined, schema: !!(shape && shape.schema) });
   // Studio's gate counts the assembled entry (table rows, the JSON line): this pre-check runs about 2–3 % low there, so it keeps 3 % in hand
   if (en > ja * 0.97) errs.push(`${at}: ${en} paste units of pack-visible text, over 97 % of README.md's ${ja}; tighten the English (Studio's gate is en ≤ ja)`);
   return errs;

@@ -1,21 +1,21 @@
 ---
-summary: Choose what to say next; see how the talk goes on
+summary: Choose a reply; see how the talk goes on
 steps: lines, question, summary
 props:
   fade: seconds
-example: {"people": {"a": {"name": "Staff"}, "b": {"name": "Customer"}}, "lines": [{"who": "b", "text": "It has stopped working."}], "ask": "What do you say first?", "who": "a", "choices": [{"text": "Do you have the receipt?", "then": [{"who": "b", "text": "An apology first, please."}]}, {"text": "I am sorry.", "then": [{"who": "b", "text": "Can it be repaired?"}]}], "example": 1}
+example: {"people": {"a": {"name": "Staff"}, "b": {"name": "Guest"}}, "lines": [{"who": "b", "text": "It broke."}], "ask": "What do you say?", "who": "a", "choices": [{"text": "Got a receipt?", "then": [{"who": "b", "text": "No apology?"}]}, {"text": "I’m sorry.", "then": [{"who": "b", "text": "Can you fix it?"}]}], "example": 1}
 ---
 
-For how wording changes the reply (service, advice). Without a choice: `m-chat`.
+Shows how wording changes the reply. Without a choice: `m-chat`.
 
 Child JSON: `{"people", "lines", "ask", "who", "choices": [{"text", "then": [lines], "note"?, "face"?}], "example", "answer"?}`
 
-- people, lines: as in `m-chat`; 1–2 lines before the question
-- choices: 2–4; `who` says `text`; `then`: 1–3 lines; `note`: a remark
-- `example` (required): index of the choice shown in summary, video and print; the script follows it
+- people, lines (1–2), script, `cast`: as in `m-chat`
+- choices: 2–4, said by `who`; `then`: 1–3 lines; `note`: a remark
+- `example` (required): choice (from 0) in summary, video, print, script
 - `answer`: only if one is right
-- Print shows only the example; put the others in the book text
-- Script, `cast`: as in `m-chat`. Second choice: more slides, `m-menu`
+- Put other replies in the book
+- To choose again: another slide, `m-menu`
 
 <!-- llm: omit -->
 Notes for authors of parts (check with dev)

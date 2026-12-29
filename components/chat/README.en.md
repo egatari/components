@@ -8,14 +8,14 @@ props:
 example: {"people": {"a": {"name": "Staff"}, "b": {"name": "Customer"}}, "lines": [{"who": "a", "text": "Good morning."}, {"who": "b", "text": "Good morning."}]}
 ---
 
-For words people exchange (service, interviews). If learners choose the reply: `m-chat-choice`.
+For talk (service, interviews). If learners choose the reply: `m-chat-choice`.
 
 Child JSON: `{"people": {id: {"name", "side"?, "tone"?, "look"?}}, "lines": [{"who", "text", "face"?} or {"note"}]}`
 
-- people: `side` `left`/`right` (default in turn), `look` `round`/`square`/`drop`. An id of the document's `cast` brings its name, colour and face
+- people: `side` `left`/`right` (default in turn), `look` `round`/`square`/`drop`. A `cast` id brings its name, colour and face
 - lines: `face` `neutral`, `happy`, `sad`, `angry`, `surprised`, `fear`, `relaxed`; `{"note": "…"}` for what happens; `step`, `at`
 - About 6 lines in 440 px
-- The script explains; it does not read the lines out. To voice them: `cast`, `form: face` or none (`band` shows lines twice)
+- The script explains, not reads, the lines. To voice them: `cast`, `form: face` or none (`band` repeats lines)
 
 <!-- llm: omit -->
 - Earlier lines never move or go away. Text is 30–27 px; if it still does not fit, `size` is reported
