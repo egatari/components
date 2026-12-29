@@ -4,11 +4,19 @@ Versions follow [README.md § Releases and versions](README.md#releases-and-vers
 
 ## Unreleased
 
+### Later (candidates, not in this release)
+
+- `m-compare` `by="row"`; an "outside every set" region for `m-venn`; planned-vs-actual bars for `m-timeline`
+- `m-fieldmap`: a short leader line from a number that was moved up or down to its box (with two or three boxes on one row a number can sit beside another row)
+
+## 2.29.0 - 2026-12-30
+
+3D models from files, conversations, climate graphs and population pyramids, and no part that can only be used by dragging.
+
 ### Added
 
 - **`m-model3d` 2.0.0 (tier extra)**: 3D models from glTF (`.glb`) and STL files. Each step turns the model to the author's view, pulls its parts apart, cuts it with a plane or makes one part stand out; learners turn it by dragging, with buttons or with the arrow keys. WebGL on `view3d`, SVG for print, video and devices without a GPU (up to 4,000 triangles). Textures, animation and compressed files are not read.
 - **`equal` for `m-curves` 2.5.0 and `m-scatter` 2.2.0**: one unit is the same length on both axes, so a calibration or ROC curve, or predicted against actual values, is drawn as a square (as `m-contour` does). Off by default; without it the drawings do not change.
-
 - **`m-chat` 2.0.0 and `m-chat-choice` 2.0.0**: a conversation in speech balloons, and one in which the learner chooses what to say next, sees how the talk goes on and compares the other choices. Names, colours and faces come from the slide or from the document's characters (`cast`). Both use the new library part `chat-core` 1.0.0.
 - **Climate graphs and population pyramids in `m-bars` 2.2.0**: `line` draws a line in another unit over the bars, with its own axis on the left; `mirror="true"` draws two series back to back with the first group at the bottom. Charts that use neither do not change.
 
@@ -16,10 +24,15 @@ Versions follow [README.md § Releases and versions](README.md#releases-and-vers
 
 - **No part needs dragging any more (WCAG 2.5.7)**: `m-order` 2.1.0 moves a card with two presses (the card, then the card in the place it should go to); `m-molecule` 2.1.0 shows buttons that turn the model after a tap on it (`view3d` 1.1.0, also for `m-model3d`). Dragging and the keys work as before; the drawings do not change.
 
-### Later (candidates, not in this release)
+### Documentation
 
-- `m-compare` `by="row"`; an "outside every set" region for `m-venn`; planned-vs-actual bars for `m-timeline`
-- `m-fieldmap`: a short leader line from a number that was moved up or down to its box (with two or three boxes on one row a number can sit beside another row)
+- READMEs of `m-chat-choice`, `m-numeric`, `m-order`, `m-predict` and `m-timer`: an internal remark is gone from the heading of the notes for authors.
+
+### For Studio
+
+- New: `m-model3d` 2.0.0 (tier extra), `m-chat` 2.0.0, `m-chat-choice` 2.0.0 and the library part `chat-core` 1.0.0. `m-molecule` 2.1.0 and `m-model3d` 2.0.0 require `view3d` 1.1.0.
+- The conversation parts mark what people say with `data-speech` (docs/conventions.md §6.1). Studio's quality check needs its exception for that mark, or it reports です・ます in the balloons.
+- Pack-visible bytes (`node tools/pack-bytes.mjs --base v2.28.1`): m-bars +1277, m-curves +490, m-scatter +348, m-order +84, m-molecule +48, every other part that was there +0; new: m-model3d 3,392, m-chat-choice 2,517, m-chat 1,885. The free-plan line for `m-bars` needs a shorter form (`FREE_EDITS`). Eval B before the tag.
 
 ## 2.28.1 - 2026-12-19
 
