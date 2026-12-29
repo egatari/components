@@ -4,7 +4,7 @@ The part's own versions (Egatari spec §6.1). Releases of the whole library are 
 
 ## 2.5.0 (unreleased)
 
-- `equal`: one unit is the same length on the x and y axes, as in `m-contour` (0–1 by 0–1 is a square). The axes stay at the left; spare height is left below. A line that ends near the right edge has its name to the right of the axes when it fits there. Without `equal` the drawing does not change. The ids are named with this version.
+- `equal`: one unit is the same length on the x and y axes, as in `m-contour` (0–1 by 0–1 is a square). The axes stay at the left; spare height is left below. A line that ends near the right edge has its name to the right of the axes when it fits there; a name that does not fit and lies on a line is reported (`layout`). Without `equal` the drawing does not change. The ids are named with this version.
 
 ## 2.4.1 (components 2.27.0)
 

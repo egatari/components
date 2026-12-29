@@ -29,9 +29,13 @@ const CASES = [   // [name, element, attributes, data, style, unit ratio x span 
 const PLAIN = [
   ['curves', T01, LINES], ['scatter', T10, POINTS],
 ];
+const ROC = (n, at) => `[{"label": "${n}", "pts": [[0, 0], [0.1, 0.6], [0.4, 0.85], [1, 1]]${at}}, {"label": "${n.replace("A", "B").replace("91", "78")}", "pts": [[0, 0], [0.3, 0.6], [0.6, 0.8], [1, 1]]}, {"f": "x", "dash": true}]`;
 const slide = (el, attrs, data, style) => `<section class="slide noconcl"><h2>${el}</h2><div class="body"><m-${el} ${attrs} style="${style}"><script type="application/json">${data}</script></m-${el}></div></section>`;
 const body = [...CASES.map((c) => slide(c[1], c[2], c[3], c[4])),
   ...PLAIN.flatMap(([el, a, d]) => [slide(el, a, d, 'height:420px'), slide(el, a + ' equal="false"', d, 'height:420px')]),
+  // names: short ones fit to the right (no report); long ones go into the axes over another line (reported); placed by the author (not)
+  ...['A', 'モデル A（AUC 0.91）'].map((n) => slide('curves', 'equal ' + T01, ROC(n, ''), 'height:420px;width:520px')),
+  slide('curves', 'equal ' + T01, ROC('モデル A（AUC 0.91）', ', "labelAt": 0.6, "anchor": "below"').replace('0.8], [1, 1]]', '0.8], [1, 1]], "labelAt": 0.7, "anchor": "below", "dy": 60'), 'height:420px;width:520px'),
   slide('curves', 'equal xr="[0,10]" yr="[0,1000]" xt="[0,10]" yt="[0,1000]"', '[{"f": "x"}]', 'height:420px')].join('\n');
 fs.writeFileSync(path.join(work, 'deck.html'), `<!doctype html>\n<html lang="ja"><head><meta charset="utf-8"><title>equal</title></head><body><div id="stage">\n${body}\n</div></body></html>\n`);
 const out = path.join(work, 'out.html');
@@ -63,8 +67,11 @@ try {
     const a = await at(CASES.length + 2 * j), c = await at(CASES.length + 2 * j + 1);
     ok(a.svg === c.svg && a.w > 1.5 * a.h, `${el}: without equal (or equal="false") the axes fill the width (${a.w.toFixed(0)} × ${a.h.toFixed(0)} px)`);
   }
-  const rep = await p.evaluate(() => { const n = DECK.slides.length - 1; DECK.go(n, 1, false); return DECK.componentReports.map((r) => r.code + ' ' + r.msg); });
-  ok(rep.length === 1 && /^size \[curves\] with equal, the axes are only 3 × /.test(rep[0]), `only the 1 : 100 figure is reported (${rep.join(' | ')})`);
+  const reps = await p.evaluate(() => { DECK.slides.forEach((x, n) => DECK.go(n, x._max, false)); return DECK.componentReports.map((r) => r.code + ' ' + r.msg); });
+  const named = reps.filter((r) => /AUC 0/.test(r)), size = reps.filter((r) => /^size \[curves\] with equal, the axes are only 3 × /.test(r)), tall = reps.filter((r) => /モデル A"\) does not fit/.test(r));
+  ok(named.length === 1 && /^layout \[curves\] the name of series 1 .* lies on a line/.test(named[0]), `a long name that goes back into the axes over a line is reported once; one above the lines, short ones and those the author placed are not (${named.length})`);
+  ok(size.length === 1, `axes that get too small are reported (${size.join(' | ')})`);
+  ok(tall.length === 1 && reps.length === 3, `the tall figure's name over the diagonal is reported, and nothing else is (${reps.length} reports: ${reps.map((r) => r.slice(0, 70)).join(' | ')})`);
   ok(errs.length === 0, 'no page error' + (errs.length ? ': ' + errs[0] : ''));
 } finally { await b.close(); }
 console.log(fails ? `${fails} failed` : 'all ok');

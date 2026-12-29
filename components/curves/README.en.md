@@ -32,7 +32,7 @@ Series: a JSON array in a child script. One series = one step; same `step` = tog
 | `area` / `areaLabel` | shaded span `[a, b]` (several; null = edge), labels |
 | `labelAt` / `anchor` / `dx` / `dy` / `ly` | name at x = `labelAt` (default: end); `anchor` `right` `left` `above` `below`; `ly` = y |
 
-`equal`: x and y units equally long (a square for 0–1). For calibration, ROC; text beside.
+`equal`: x and y units equally long (a square for 0–1). For calibration, ROC; text beside. Keep line names short: they go to the right of the axes.
 
 Text ticks: `xt='["Apr","May"]'` (x = 1, 2) or `[[0, "FY2023"], …]`.
 

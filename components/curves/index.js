@@ -176,6 +176,7 @@ return class extends base.MotionElement {
       var w = D.textWidth(s.label || "", F, {font: self, mark: true});
       it.x0 = anchor === "end" ? it.lx - w : anchor === "middle" ? it.lx - w / 2 : it.lx; it.x1 = it.x0 + w;
       it.anchor = anchor; it.col = col; it.label = s.label || "";
+      it.pts = pts; it.i = i; it.auto = P.equal && !an && lat === undefined && !room && end[0] > x1 - 160;   // equal で右に入らず、図の中に置いた名前
       return it;
     });
     // 名前どうしが重ならないように、横に重なる名前を下へずらす。先に描く高さ（上は 26、下は横軸の 6 px 上）に収めてから離し、
@@ -199,6 +200,18 @@ return class extends base.MotionElement {
       for (var q = j + 1; q < g.length; q++) if (ov(it, g[q]) && g[q].ly - it.ly < gap(it, g[q])) it.ly = g[q].ly - gap(it, g[q]);
     }
     g.forEach(function(it){ it.ly = Math.max(loOf(it), it.ly); });
+    // equal で図の中に置いた名前が線にかかるなら知らせる（字の高さは基線の上 0.8 字ぶん。線は 4 px おきに見る）
+    this.items.forEach(function(it){
+      if (!it.auto || !it.label) return;
+      var on = self.items.some(function(o){
+        return (o.pts || []).some(function(q, j){
+          var u = o.pts[j - 1] || q, n = Math.max(1, Math.ceil(Math.hypot(q[0] - u[0], q[1] - u[1]) / 4));
+          for (var h = 0; h <= n; h++){ var qx = u[0] + (q[0] - u[0]) * h / n, qy = u[1] + (q[1] - u[1]) * h / n; if (qx > it.x0 && qx < it.x1 && qy > it.ly - F * 0.8 && qy < it.ly) return true; }
+          return false;
+        });
+      });
+      if (on) ctx.report("layout", "[curves] the name of series " + it.i + " (" + JSON.stringify(it.label) + ") does not fit to the right of the axes and lies on a line; shorten it, make the element wider, or place it with labelAt and anchor");
+    });
     this.items.forEach(function(it){
       it.lab = D.mtext(p.svg, it.lx, it.ly, it.label, {"text-anchor": it.anchor, fill: it.col, "font-size": F, "font-weight": 700, opacity: 0});
     });
