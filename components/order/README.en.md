@@ -13,7 +13,7 @@ Child JSON: `{"question"?, "items": [text or {"label", "tone"?}] (right order, 2
 - Judged on the device, answer in the file: checks, not exams
 
 <!-- llm: omit -->
-Notes for authors of parts (check with dev)
+Notes for authors of parts
 
 - Steps: 0 question and cards (the start order); 1 cards move into the right order, ✓ on those the viewer had right, "yours: 3" beside the others, "✓ Correct" or "✗ Incorrect" and `note`; cards cannot move there
 - A `start` that is not a permutation of 0…n−1, or is the right order, is reported (`data`); the cards start shifted by one

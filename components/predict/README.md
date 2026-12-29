@@ -22,7 +22,7 @@ props: answer-step, unit, poll, ticks
 - `labels.correct`（省略可）：正解の印の文字を変える（既定「✓ 正解」）
 
 <!-- llm: omit -->
-作る人向けの注（dev と確かめること）
+作る人向けの注
 
 - ステップ：0 は問い・選択肢・目盛り（地図のステップ 0 の地と同じく、文脈は初めから見せる。共通の決まり）。1 で人数の棒と操作、`answer-step` で正解の枠・「✓ 正解」・`note`、ほかの選択肢は棒を薄く、字は `--muted`（4.5:1 以上）。`answer-step="1"` なら棒の後に続けて開く
 - 先のステップを薄く見せる表示（`ctx.preview`）の例外：先のステップを何も見せない（棒も**答え（枠・✓ 正解・note）**も。予想のパーツなので）。index.js の `static preview = "none"` で、manifest.json に `preview: "none"` と載る（docs/conventions.md §1.2）

@@ -17,7 +17,7 @@ Child JSON: `{"question", "choices": [{"label", "tone"?}], "answer": 0-based, "c
 - `poll="p1"`: live poll totals
 
 <!-- llm: omit -->
-Notes for authors of parts (check with dev)
+Notes for authors of parts
 
 - Steps: 0 question, choices, ticks (context first); 1 bars and controls; `answer-step` frame, "✓ correct", `note`, others faded, text `--muted` (≥ 4.5:1)
 - Show later steps faintly: nothing ahead shown (`static preview = "none"`, manifest `preview: "none"`)

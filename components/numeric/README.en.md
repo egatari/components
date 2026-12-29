@@ -12,7 +12,7 @@ Child JSON: `{"question", "answer": number, "tolerance"?: ±, "unit"?, "note"?, 
 - Answer in the file, judged on the device: for checks, not exams
 
 <!-- llm: omit -->
-Notes for authors of parts (check with dev)
+Notes for authors of parts
 
 - Steps: 0 question and field (empty); 1 the answer (with "(±tolerance)"), "✓ Correct" or "✗ Incorrect" beside the viewer's number, `note`; the field is read-only there
 - Nothing ahead under preview (`static preview = "none"`)

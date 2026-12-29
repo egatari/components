@@ -18,7 +18,7 @@ Child JSON: `{"people", "lines", "ask", "who", "choices": [{"text", "then": [lin
 - To choose again: another slide, `m-menu`
 
 <!-- llm: omit -->
-Notes for authors of parts (check with dev)
+Notes for authors of parts
 
 - Steps: lines, question, summary, the same whatever is chosen. Autoplay stops at the question
 - Viewer state (spec §8.4): the first choice is marked "Your choice"; later presses only compare. Kept on the slide, cleared on `ctx.entered`; `ctx.reset` only drops focus
