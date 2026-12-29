@@ -124,6 +124,19 @@ try {
     const out = []; e.mount({ mode: 'talk', lang: 'ja', report: (c, m) => out.push(c + ' ' + m) }); e.render(2, Infinity, { mode: 'talk' }); return [out, e.steps];
   });
   ok(reps[0].some((x) => /size .*choice 1\) is \d+ px too tall/.test(x)) && reps[0].some((x) => /data .*example 7 is not a choice/.test(x)) && reps[1] === 2, 'reports: which branch is too tall, an index that is not a choice; lines may be empty ' + reps[0].join(' | '));
+  // the sizes README.md promises: 380 px holds one line, 3–4 choices, one line after each and a remark, with or without faces
+  const tall = await p.evaluate(() => {
+    const cases = [];
+    for (const [lang, choice, line] of [['ja', 'あ'.repeat(15), 'い'.repeat(25)], ['en', 'Could you tell me the price?', 'I bought these earphones here only yesterday, sir.']]) for (const n of [3, 4]) for (const look of [null, 'round']) {
+      const e = document.createElement('m-chat-choice'), who = (name) => ({ name, ...(look ? { look } : {}) });
+      e.innerHTML = '<script type="application/json">' + JSON.stringify({ lines: [{ who: 'b', text: line }], people: { a: who(lang === 'ja' ? '店員' : 'Staff'), b: who(lang === 'ja' ? 'お客さま' : 'Guest') }, ask: line, who: 'a', example: 0, choices: Array.from({ length: n }, () => ({ text: choice, then: [{ who: 'b', text: line }], note: line })) }) + '<\/script>';
+      e.style.cssText = 'position:absolute;left:0;top:0;width:1184px;height:380px'; document.querySelector('.slide').appendChild(e);
+      const out = []; e.mount({ mode: 'talk', lang, report: (c, m) => out.push(m) }); cases.push([lang, n, !!look, e.box.offsetHeight, out.length]); e.remove();
+    }
+    return cases;
+  });
+  ok(tall.length === 8 && tall.every((c) => c[3] <= 381 && !c[4]), 'the usual size fits 380 px: ' + JSON.stringify(tall));
+  same(await p.evaluate(() => { const m = document.querySelector('m-chat-choice .cc-mine'); return [m.textContent, m.getAttribute('aria-label')]; }), ['あなた', 'あなたの選択'], 'the mark is one short word, read out in full');
   await p.close();
   // what people say is marked data-speech (Studio's check leaves its です・ます alone); names, notes and the question are not
   for (const [name, said, not] of [['chat', ['.ch-say'], ['.ch-name', '.ch-note']], ['chat-choice', ['.ch-say', '.cc-text', '.cc-live'], ['.ch-name', '.cc-ask', '.cc-note', '.cc-key', '.cc-mine']]]) {

@@ -5,17 +5,19 @@
 //    "choices": [{"text": "保証書はお持ちですか。", "then": [{"who": "guest", "text": "…"}], "note": "…"}, …], "example": 1, "answer": 1}
 // （JSON の終わり）</m-chat-choice>
 // ステップ：lines の 1 行ずつ → 問いと選択肢（操作できる）→ まとめ（example の枝）。だれが何を選んでもステップの数と長さは変わらない
-// 見る人の入力（仕様 §8.4 Viewer input）：_first（最初に選んだもの＝答え。「あなたの選択」の印）と _view（今見ている枝）。
+// 見る人の入力（仕様 §8.4 Viewer input）：_first（最初に選んだもの＝答え。「あなた」の印）と _view（今見ている枝）。
 //   同じスライドにいる間は残り、ctx.entered（ほかのスライドから入る・飛ぶ）で消える。ctx.reset はフォーカスだけを外す
 // 答え（ctx.answer）：まとめに着いたとき、最初に選んだもので 1 回。後で押すのは見比べで、答えではない。選ばずに着いたら呼ばない
 // 動画・印刷：選択肢は押せない字で、作者の example の枝を出す。先のステップを薄く見せる表示では先を見せない（続きが答え）
 egatariParts.define({name: "chat-choice", version: "2.0.0", requires: {base: "1.3.1", "chat-core": "1.0.0"}, element: "m-chat-choice"}, function(deps){
 "use strict";
 var base = deps.base, C = deps["chat-core"], CSS_ID = "chat-choice-2-0-0-css";
-var TEXT = {ja: {mine: "あなたの選択", right: "正解", then: "その後："}, en: {mine: "Your choice", right: "Correct", then: "What follows: "}};
+var TEXT = {ja: {you: "あなた", mine: "あなたの選択", right: "正解", then: "その後："}, en: {you: "You", mine: "Your choice", right: "Correct", then: "What follows: "}};
+// 間は m-chat（.34em）より少し詰める：行 1 つ・選択肢 3〜4 つ・その後 1 行・note で 380 px に入る（結論の行のあるスライドのパーツの高さ）
 var CSS = [
-  "m-chat-choice .cc-ask{font-weight:700;color:var(--term);margin-top:.1em}",
-  "m-chat-choice .cc-list{display:grid;grid-template-columns:1fr 1fr;gap:.34em .5em}",
+  "m-chat-choice .ch-box{gap:.3em}",
+  "m-chat-choice .cc-ask{font-weight:700;color:var(--term)}",
+  "m-chat-choice .cc-list{display:grid;grid-template-columns:1fr 1fr;gap:.3em .5em}",
   "m-chat-choice .cc-btn{font:inherit;color:var(--fg);background:var(--bg);border:3px solid var(--muted);border-radius:.4em;min-height:52px;padding:.12em .5em;display:flex;align-items:center;gap:.5em;text-align:start;margin:0}",
   "m-chat-choice button.cc-btn{cursor:pointer}",
   "m-chat-choice button.cc-btn:focus-visible{outline:4px solid var(--term);outline-offset:2px}",
@@ -23,9 +25,9 @@ var CSS = [
   "m-chat-choice .cc-key{flex:none;font-weight:700;color:var(--term);width:1.1em;text-align:center}",
   "m-chat-choice .cc-key[role]{font-size:1.4em;line-height:1;width:.8em}",
   "m-chat-choice .cc-text{flex:1;min-width:0;overflow-wrap:anywhere;white-space:pre-line}",
-  "m-chat-choice .cc-mine{flex:none;font-size:27px;font-weight:700;color:var(--term);max-width:3.2em;line-height:1.1;text-align:center}",
+  "m-chat-choice .cc-mine{flex:none;font-size:27px;font-weight:700;color:var(--term);line-height:1.1;white-space:nowrap}",
   "m-chat-choice .cc-stack{display:grid}",
-  "m-chat-choice .cc-branch{grid-area:1/1;align-self:start;display:flex;flex-direction:column;gap:.34em}",
+  "m-chat-choice .cc-branch{grid-area:1/1;align-self:start;display:flex;flex-direction:column;gap:.3em}",
   "m-chat-choice .cc-note{border-inline-start:6px solid var(--term);padding-inline-start:.5em}",
   "m-chat-choice .cc-live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}",
   "@media print{m-chat-choice .cc-mine{visibility:hidden!important}}",
@@ -72,7 +74,8 @@ return class extends base.MotionElement {
     this.askEl = C.make("div", "cc-ask", d.ask); box.appendChild(this.askEl);
     this.list = C.make("div", "cc-list"); this.list.setAttribute("role", "group"); this.list.setAttribute("aria-label", d.ask); box.appendChild(this.list);
     this.btns = d.choices.map(function(c, i){
-      var b = C.make(self.video ? "div" : "button", "cc-btn"), key = C.make("span", "cc-key", "ABCD"[i]), mine = C.make("span", "cc-mine", T.mine);
+      var b = C.make(self.video ? "div" : "button", "cc-btn"), key = C.make("span", "cc-key", "ABCD"[i]), mine = C.make("span", "cc-mine", T.you);
+      mine.setAttribute("role", "img"); mine.setAttribute("aria-label", T.mine);
       b.appendChild(key); b.appendChild(C.said("span", "cc-text", c.text));
       if (!self.video){ b.type = "button"; b.appendChild(mine); b.addEventListener("click", function(){ self.pick(i); }); }
       self.list.appendChild(b);
