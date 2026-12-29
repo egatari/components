@@ -100,6 +100,12 @@ try {
   ok(bn.step === 4 && bn.yaw === 0 && b4.n === 0, `after a tap, → is still the player's next step (step ${bn.step}), and the new step has no buttons`);
   await p.evaluate(() => DECK.slides[0]._comps[0].focus());
   const b5 = await bar();
+  // small screens: the slide shrinks, the buttons stay at least 24 px and inside the model (WCAG 2.5.8)
+  for (const [w, h] of [[390, 844], [844, 390], [320, 568], [1280, 720]]) {
+    await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(400);
+    const bs = await bar();
+    ok(bs.n === 5 && bs.min >= 24 && bs.in, `${w}×${h}: the buttons follow the new size (${bs.min.toFixed(1)} px, ${bs.in ? 'inside' : 'outside'} the model)`);
+  }
   await p.evaluate(() => document.activeElement.blur());
   ok(b5.n === 5 && (await bar()).n === 0, 'selected from the keyboard it shows them too, until the focus leaves');
   // without focus, the arrow keys move the steps and do not turn the model

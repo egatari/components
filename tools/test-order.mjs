@@ -192,6 +192,17 @@ try {
     ok(r.held === null && r.o === '0,1,2,3' && r.dom === r.o && r.w === '3,3,3,3' && /1 番目に置きました/.test(r.say) && r.s.step === 0 && r.s.slide === 1, `${how}: a press on the first card puts the last one there (${r.o}, ${r.say}); the slide does not move`);
     await press(0); await press(3); r = await st();
     ok(r.o === '1,2,3,0', `${how}: and back down to the last place (${r.o})`);
+    // a press on anything but a card (the question; outside the part) puts the card down where it was
+    for (const [name, pt] of [['the question', () => { const r = DECK.slides[0]._comps[0].getBoundingClientRect(); return [r.x + 30, r.y + 12]; }], ['outside the part', () => { const r = DECK.slides[0]._comps[0].getBoundingClientRect(); return [r.x + 30, r.y - 12]; }]]) {
+      await press(0); const h = (await st()).held, [x, y] = await page.evaluate(pt);
+      if (touch) await page.touchscreen.tap(x, y); else await page.mouse.click(x, y);
+      r = await st();
+      ok(h === 0 && r.held === null && r.o === '1,2,3,0' && r.w === '3,3,3,3' && /4 番目に置きました/.test(r.say), `${how}: a press on ${name} puts the card down where it was (${r.say})`);
+      await page.evaluate(() => { if (DECK.state().step !== 0) __to(0, 0); });
+      await press(1); r = await st();
+      ok(r.held === 1 && r.o === '1,2,3,0', `${how}: the next press picks up a card, it does not move the first one`);
+      await press(1);
+    }
     if (!touch) {
       // after a drag the click that ends it does not pick the card up; a drag after a press lets the card taken go
       const [x, y] = await at(0), pit = await page.evaluate(() => { const c = DECK.slides[0]._comps[0]; return c.g.pitch * c.getBoundingClientRect().height / c.g.H; });

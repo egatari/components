@@ -4,7 +4,7 @@ The part's own versions (Egatari spec §6.1). Releases of the whole library are 
 
 ## 2.1.0 (unreleased)
 
-- The cards move without dragging (WCAG 2.5.7): press a card to pick it up, then press the card in the place it should go to; the same card again puts it down. Dragging and the keys work as before. The style element and the help text's id are named with this version. The drawing does not change.
+- The cards move without dragging (WCAG 2.5.7): press a card to pick it up, then press the card in the place it should go to; the same card again, or a press anywhere else, puts it down. Dragging and the keys work as before. The style element and the help text's id are named with this version. The drawing does not change.
 
 ## 2.0.1 (components 2.27.0)
 

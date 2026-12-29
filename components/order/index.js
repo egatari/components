@@ -11,7 +11,7 @@
 //   on the slide (forward and back); only ctx.entered (entering from another slide, a jump) restores the start order.
 //   ctx.reset only drops focus (and a card held from the keyboard). At the answer step the cards cannot be moved.
 //   Pointer: drag a card; or, without dragging (WCAG 2.5.7), tap a card to pick it up and tap the card in the place it
-//   should go to (tap the same card to put it back down). Keyboard: Tab to a card, Space picks it up / drops it, ↑ ↓ move it while held, Esc puts it back
+//   should go to (tap the same card, or anywhere else, to put it back down). Keyboard: Tab to a card, Space picks it up / drops it, ↑ ↓ move it while held, Esc puts it back
 //   where it was picked up. Moves are announced in an aria-live region. Keys used on a card do not reach the slide.
 // Answers (spec §8.4 ctx.answer): arriving at step 1 (k from < 1 to ≥ 1, not a re-render of the same step) after the viewer
 //   moved a card calls ctx.answer("q", correct, value) once, where correct means the whole order is right and value is the
@@ -126,6 +126,10 @@ return class extends base.MotionElement {
       view.addEventListener("beforeprint", function(){ self._printing = true; self.redraw(); });
       view.addEventListener("afterprint", function(){ self._printing = false; self.redraw(); });
     }
+    // a card picked up with a tap is put down by a press on anything but a card (a press on a card is for tap())
+    if (!this.video) document.addEventListener("pointerdown", function(e){
+      if (self._held && self._held.tap && !self.cards.some(function(c){ return c.btn && c.btn.contains(e.target); })) self.drop(true);
+    }, true);
     this.place(ctx);
   }
   layout(ctx){

@@ -25,7 +25,7 @@
 //             After a tap or a drag, and while the element has focus, five buttons at its top right turn it without a drag
 //             (WCAG 2.5.7): left, right, up, down (one arrow key each) and back to the author's view. A press elsewhere
 //             or a new step takes them away. A tap does not move the focus: the arrow keys stay the player's step keys. They are
-//             in the DOM only while shown; never in video or in print. o.buttons: false leaves them out
+//             in the DOM only while shown, at least 24 px on the screen however small the slide is (WCAG 2.5.8); never in video or in print. o.buttons: false leaves them out
 egatariParts.define({name: "view3d", version: "1.1.0", requires: {}}, function(){
 "use strict";
 
@@ -116,6 +116,7 @@ function rgb(el, colours){
 
 // the viewer's rotation: degrees per pixel dragged and per arrow key (and per press of a button)
 var DRAG = 0.5, KEY = 15, PITCH = 89, TAP = 6;   // TAP: px a pointer moves before a press is a drag
+var SIDE = 46, MIN = 24;   // a button's side in slide px, and the least it may be on the screen (WCAG 2.5.8)
 // the buttons: [name in ja, in en, yaw, pitch (null: back to the author's view), the icon's path in a 24 × 24 box]
 var BUTTONS = [
   ["左へ回す", "Turn left", -KEY, 0, "M15 5l-7 7 7 7"], ["右へ回す", "Turn right", KEY, 0, "M9 5l7 7-7 7"],
@@ -131,7 +132,7 @@ function bar(ja, press){
   BUTTONS.forEach(function(B){
     var b = document.createElement("button"), s = document.createElementNS(NS, "svg"), p = document.createElementNS(NS, "path");
     b.type = "button"; b.tabIndex = -1; b.title = B[ja ? 0 : 1]; b.setAttribute("aria-label", b.title);
-    b.setAttribute("style", "box-sizing:border-box;width:46px;height:46px;margin:0;padding:8px;border:2px solid var(--fg);border-radius:8px;background:var(--bg);color:var(--fg);cursor:pointer");
+    b.setAttribute("style", "box-sizing:border-box;flex:none;width:" + SIDE + "px;height:" + SIDE + "px;margin:0;padding:8px;border:2px solid var(--fg);border-radius:8px;background:var(--bg);color:var(--fg);cursor:pointer");
     s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true"); s.setAttribute("style", "display:block;width:100%;height:100%");
     p.setAttribute("d", B[4]); p.setAttribute("fill", "none"); p.setAttribute("stroke", "currentColor"); p.setAttribute("stroke-width", "2.5"); p.setAttribute("stroke-linecap", "round"); p.setAttribute("stroke-linejoin", "round");
     s.appendChild(p); b.appendChild(s);
@@ -143,6 +144,12 @@ function bar(ja, press){
   });
   return box;
 }
+// the slide is drawn scaled down on a small screen: the buttons grow by as much as they would fall short of MIN
+function fit(el, box){
+  var w = el.offsetWidth, r = el.getBoundingClientRect ? el.getBoundingClientRect().width : 0, sc = w && r ? r / w : 1;
+  var side = Math.max(SIDE, Math.ceil(MIN / sc + 0.5));
+  Array.prototype.forEach.call(box.children, function(b){ b.style.width = b.style.height = side + "px"; b.style.padding = Math.round(side * 8 / SIDE) + "px"; });
+}
 function orbit(el, o){
   o = o || {};
   var st = {yaw: 0, pitch: 0, k: null, video: false, drag: null, sel: false, focus: false, bar: null, role: null, ja: false};
@@ -153,17 +160,18 @@ function orbit(el, o){
   // the buttons, after a tap or a drag (sel) and while the element has focus. With them inside, the element is a group: the children of an image are not
   // exposed to assistive technology (voice control)
   function outside(ev){ if (!el.contains(ev.target)){ st.sel = false; buttons(); } }
+  function resized(){ if (st.bar) fit(el, st.bar); }
   function buttons(){
     var on = (st.sel || st.focus) && !off() && o.buttons !== false && el.isConnected !== false;
     if (on === !!st.bar) return;
     if (on){
-      st.bar = bar(st.ja, turn); el.appendChild(st.bar);
+      st.bar = bar(st.ja, turn); el.appendChild(st.bar); resized();
       st.role = el.getAttribute("role"); if (st.role === "img") el.setAttribute("role", "group");
-      document.addEventListener("pointerdown", outside, true);
+      document.addEventListener("pointerdown", outside, true); document.defaultView.addEventListener("resize", resized);
     } else {
       st.bar.remove(); st.bar = null;
       if (st.role === "img") el.setAttribute("role", "img");
-      document.removeEventListener("pointerdown", outside, true);
+      document.removeEventListener("pointerdown", outside, true); document.defaultView.removeEventListener("resize", resized);
     }
   }
   var api = {

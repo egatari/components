@@ -27,7 +27,8 @@ A library part (Egatari spec §6.1): it defines no element. 3D parts (today `m-m
   the model shows the player's toolbar, as a tap anywhere else does. After a tap or a
   drag, and while the element has focus, five buttons at its top right turn it without a drag (WCAG 2.5.7): left, right, up,
   down (the same 15° as one arrow key) and back to the author's view. A press elsewhere or a new step takes them away. A tap
-  does not move the focus, so the arrow keys stay the player's step keys. They are in the DOM only while shown, and
+  does not move the focus, so the arrow keys stay the player's step keys. They are in the DOM only while shown, are
+  at least 24 px on the screen however small the slide is (WCAG 2.5.8), and
   `o.buttons: false` leaves them out (the part must then offer another way without dragging). Off in video (`ctx.mode` "video"), in print and with `o.off`
 
 Rules for the parts that use it (handoff #117, standards 2026-11-30):
