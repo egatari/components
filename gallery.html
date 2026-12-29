@@ -61,10 +61,113 @@ document.addEventListener("DOMContentLoaded", function(){
 <div id="stage">
 
 <section class="slide">
-  <h2>パーツの一覧（65 個、281 枚）</h2>
+  <h2>パーツの一覧（67 個、287 枚）</h2>
   <div class="body">
     <p>パーツごとに、説明の 1 枚とサンプルのスライドが続く。→ でステップを進める。</p>
-    <p>m-model3d（新しい）　m-bars（変わった）　m-curves（変わった）　m-molecule（変わった）　m-order（変わった）　m-scatter（変わった）　m-balance　m-boxplot　m-callout　m-cards　m-checklist　m-ci　m-classify2d　m-code　m-codetree　m-collect　m-compare　m-construct　m-contour　m-contrast　m-ctable　m-cycle　m-diverge　m-fieldmap　m-fishbone　m-flow　m-focus　m-folds　m-gendai　m-heatmap　m-hissan　m-hist　m-kakijun　m-kanbun　m-keyboard　m-kobun　m-kpi　m-map-japan　m-map-world　m-mapping　m-market　m-matrix　m-menu　m-network　m-nnet　m-numberline　m-numeric　m-orbit　m-particles　m-pie　m-predict　m-quad　m-sampling　m-score　m-scroll　m-seq　m-sweep　m-syntax　m-tape　m-timeline　m-timer　m-trace　m-tree　m-vector　m-venn</p>
+    <p>m-chat（新しい）　m-chat-choice（新しい）　m-model3d（新しい）　m-bars（変わった）　m-curves（変わった）　m-molecule（変わった）　m-order（変わった）　m-scatter（変わった）　m-balance　m-boxplot　m-callout　m-cards　m-checklist　m-ci　m-classify2d　m-code　m-codetree　m-collect　m-compare　m-construct　m-contour　m-contrast　m-ctable　m-cycle　m-diverge　m-fieldmap　m-fishbone　m-flow　m-focus　m-folds　m-gendai　m-heatmap　m-hissan　m-hist　m-kakijun　m-kanbun　m-keyboard　m-kobun　m-kpi　m-map-japan　m-map-world　m-mapping　m-market　m-matrix　m-menu　m-network　m-nnet　m-numberline　m-numeric　m-orbit　m-particles　m-pie　m-predict　m-quad　m-sampling　m-score　m-scroll　m-seq　m-sweep　m-syntax　m-tape　m-timeline　m-timer　m-trace　m-tree　m-vector　m-venn</p>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>m-chat（新しい、v2.28.1）</h2>
+  <div class="body">
+    <p>会話を 1 行ずつ、吹き出しで見せる。話す人の名前と顔、左右の位置、場面の一言</p>
+    <ul>
+      <li>伝えたいこと：手順・工程</li>
+      <li>見せ方：1 種類</li>
+      <li>内容の分野：標準パーツ　サンプルのスライド：2 枚</li>
+    </ul>
+  </div>
+</section>
+
+<section id="g-chat-1" class="slide">
+  <h2>動かない品物を持ってきたお客さま（架空の店）</h2>
+  <div class="body">
+    <m-chat style="height:440px">
+      <script type="application/json">{
+        "people": {"guest": {"name": "お客さま", "side": "left", "look": "round"}, "staff": {"name": "店員", "side": "right", "look": "square"}},
+        "lines": [
+          {"who": "guest", "text": "昨日買ったイヤホンが、もう鳴りません。", "face": "sad"},
+          {"who": "staff", "text": "ご不便をおかけしました。拝見してもよろしいですか。", "face": "sad"},
+          {"note": "イヤホンとレシートを受け取る"},
+          {"who": "staff", "text": "右の音が出ませんね。新しい品物と交換いたします。"},
+          {"who": "guest", "text": "すぐ替えてもらえるんですね。助かります。", "face": "happy"}
+        ]
+      }</script>
+    </m-chat>
+  </div>
+  <div class="concl"><span>→ 先に気持ちを受け止め、それから品物を確かめる</span></div>
+</section>
+
+<section id="g-chat-2" class="slide noconcl">
+  <h2>3 人の打ち合わせ（顔なし、2 行ずつ。架空）</h2>
+  <div class="body">
+    <m-chat per-step="2" style="height:470px">
+      <script type="application/json">{
+        "people": {"a": {"name": "進行役"}, "b": {"name": "担当 A"}, "c": {"name": "担当 B", "tone": "muted"}},
+        "lines": [
+          {"who": "a", "text": "資料の締め切りを決めましょう。"},
+          {"who": "b", "text": "金曜の昼なら出せます。"},
+          {"who": "c", "text": "私は図がまだです。\n月曜にできませんか。"},
+          {"who": "a", "text": "では、文章は金曜、図は月曜にします。"}
+        ]
+      }</script>
+    </m-chat>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>m-chat-choice（新しい、v2.28.1）</h2>
+  <div class="body">
+    <p style="margin:0 0 10px;line-height:1.3"><span style="display:inline-block;font-size:27px;font-weight:700;color:var(--fg);border:2px dashed var(--accent2);border-radius:8px;padding:0 12px">操作できる / Interactive</span></p>
+    <p style="border:3px dashed var(--accent2);border-radius:10px;padding:10px 16px">会話の途中で、次に言うことを学習者が選ぶ。選ぶとその後の会話が出て、ほかの選択肢と見比べられる（学習者が押して操作できる）</p>
+    <ul>
+      <li>伝えたいこと：予想してから確かめる</li>
+      <li>見せ方：1 種類</li>
+      <li>内容の分野：標準パーツ　サンプルのスライド：2 枚</li>
+    </ul>
+  </div>
+</section>
+
+<section id="g-chat-choice-1" class="slide noconcl">
+  <h2>最初のひとことを選ぶ（架空の店）</h2>
+  <div class="body">
+    <p style="margin:0 0 10px"><span style="display:inline-block;font-size:27px;font-weight:700;border:2px dashed var(--accent2);border-radius:8px;padding:0 12px">操作できる</span></p>
+    <m-chat-choice style="height:470px">
+      <script type="application/json">{
+        "people": {"guest": {"name": "お客さま", "side": "left", "look": "round"}, "staff": {"name": "店員", "side": "right", "look": "square"}},
+        "lines": [{"who": "guest", "text": "昨日買ったイヤホンが、もう鳴りません。", "face": "sad"}],
+        "ask": "あなたが店員なら、最初に何と言う？",
+        "who": "staff",
+        "choices": [
+          {"text": "保証書はお持ちですか。", "then": [{"who": "guest", "text": "先に謝ってほしかったです。", "face": "angry"}],
+           "note": "手続きを先にすると、気持ちが置き去りになる"},
+          {"text": "ご不便をおかけしました。", "face": "sad", "then": [{"who": "guest", "text": "ありがとう。直りますか。", "face": "relaxed"}],
+           "note": "先に気持ちを受け止めると、次の話に進める"}
+        ],
+        "example": 1, "answer": 1
+      }</script>
+    </m-chat-choice>
+  </div>
+</section>
+
+<section id="g-chat-choice-2" class="slide noconcl">
+  <h2>正解のない問い（架空の相談）</h2>
+  <div class="body">
+    <m-chat-choice style="height:520px">
+      <script type="application/json">{
+        "people": {"a": {"name": "友だち"}, "b": {"name": "あなた"}},
+        "lines": [{"who": "a", "text": "部活をやめようか迷ってる。"}],
+        "ask": "何と返す？",
+        "who": "b",
+        "choices": [
+          {"text": "何かあった？", "then": [{"who": "a", "text": "練習についていけなくて。"}], "note": "理由が聞けた"},
+          {"text": "もったいないよ。", "then": [{"who": "a", "text": "……そうかな。"}], "note": "話が止まった"},
+          {"text": "私もやめたい。", "then": [{"who": "a", "text": "え、そうなの？"}], "note": "話の中心が自分に移った"}
+        ],
+        "example": 0
+      }</script>
+    </m-chat-choice>
   </div>
 </section>
 

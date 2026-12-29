@@ -1,0 +1,81 @@
+// chat-core: the speech balloons of m-chat and m-chat-choice (a library part; it defines no element).
+//   C.style()                      writes the shared CSS once
+//   C.people(people, ctx, name)    → who(id) → {name, side, colour, face(expr)}: the author's `people` first, then ctx.cast
+//                                    (Egatari extension cast §2.8), else the id as the name (reported once)
+//   C.row(line, who)               → {el, set(opacity, shift)}: one balloon, or a remark in the middle ({note})
+//   C.fit(host, box, report)       largest text size (30 → 27 px) with which box fits host; report(px) when it does not
+//   C.show(el, opacity)            opacity, hidden from everyone (and from screen readers) at 0
+// Balloons are HTML text: 27 px or more. Eyes open, mouth closed; blinking and speaking belong to the player's cast.
+egatariParts.define({name: "chat-core", version: "1.0.0", requires: {"cast-face": "1.0.1"}}, function(deps){
+"use strict";
+var F = deps["cast-face"], CSS_ID = "chat-core-1-0-0-css";
+var TONES = ["term", "accent2", "muted", "fg"];
+var CSS = [
+  ".ch-box{display:flex;flex-direction:column;gap:.34em;font-size:30px;line-height:1.35;color:var(--fg);writing-mode:horizontal-tb;text-align:start}",
+  ".ch-row{display:flex;align-items:center;gap:.4em;padding-inline-end:2.4em}",
+  ".ch-row.ch-r{flex-direction:row-reverse;padding-inline:2.4em 0}",
+  ".ch-face{flex:none;width:1.9em;height:1.9em;position:relative}",
+  ".ch-face>svg,.ch-face>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;margin:0}",
+  ".ch-name{flex:none;font-size:27px;color:var(--ch-colour);font-weight:700;max-width:7em;overflow-wrap:anywhere}",
+  ".ch-say{border:3px solid var(--ch-colour);background:color-mix(in srgb,var(--ch-colour) 7%,var(--bg));border-radius:.6em .6em .6em 0;padding:.16em .6em;white-space:pre-line;overflow-wrap:anywhere;min-width:0}",
+  ".ch-r>.ch-say{border-radius:.6em .6em 0 .6em}",
+  ".ch-note{align-self:center;color:var(--muted);font-size:27px;text-align:center;white-space:pre-line}",
+].join("\n");
+function make(tag, cls, text){ var e = document.createElement(tag); e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+function style(){
+  if (document.getElementById(CSS_ID)) return;
+  var s = document.createElement("style"); s.id = CSS_ID; s.textContent = CSS; document.head.appendChild(s);
+}
+function colour(t){ return /^(term|emph|muted|accent2|fg|series-[1-4])$/.test(t) ? "var(--" + t + ")" : null; }
+// 画像のキャラクター（cast §2.1 layers）：目は開き、口は閉じた絵。表情の絵（open@happy など）があればそれ、なければふつうの絵
+function layers(box, look, expr){
+  (look.layers || []).forEach(function(l){
+    var want = l.part === "eyes" ? "open" : l.part === "mouth" ? "closed" : "default", im = l.images || {};
+    var src = im[want + "@" + expr] || im[want] || im[Object.keys(im)[0]];
+    if (!src) return;
+    var i = make("img", ""); i.alt = ""; i.decoding = "sync"; i.src = src; box.appendChild(i);
+  });
+}
+function people(given, ctx, name){
+  var seen = {}, order = [], cast = ctx.cast || {}, all = given || {};
+  Object.keys(all).forEach(function(id){ order.push(id); });
+  return function(id){
+    if (seen[id]) return seen[id];
+    var own = all[id], c = Object.prototype.hasOwnProperty.call(cast, id) ? cast[id] : null, p = own || {};
+    if (order.indexOf(id) < 0) order.push(id);
+    if (!own && !c) ctx.report("data", "[" + name + "] nobody is called " + JSON.stringify(id) + " in people or in the document's characters; the id is shown as the name");
+    var n = order.indexOf(id), look = p.look ? {kind: "face", style: p.look} : c && c.look;
+    return (seen[id] = {
+      name: p.name || c && c.name || id, side: p.side || (n % 2 ? "right" : "left"),
+      colour: colour(p.tone) || colour(c && c.colour) || "var(--" + TONES[n % TONES.length] + ")",
+      face: !look ? null : function(expr){
+        var box = make("span", "ch-face"); box.setAttribute("aria-hidden", "true");
+        if (look.kind === "layers") layers(box, look, expr || "neutral");
+        else { var f = F.make(look.style, {colour: "var(--ch-colour)"}); f.set("open", false, expr || "neutral"); box.appendChild(f.el); }
+        return box;
+      }});
+  };
+}
+// いつも値を書く（空にすると、前に描いた跡の style="" が残って DOM が呼ぶ順で変わる）。inherit：隠れた枝の中では隠れたまま
+function show(el, o){ el.style.opacity = String(+Math.min(1, o).toFixed(3)); el.style.visibility = o > 0 ? "inherit" : "hidden"; }
+function row(line, who){
+  var el;
+  if (line.note !== undefined && line.who === undefined) el = make("div", "ch-note", line.note);
+  else {
+    var p = who(line.who);
+    el = make("div", "ch-row" + (p.side === "right" ? " ch-r" : "")); el.style.setProperty("--ch-colour", p.colour);
+    if (p.face) el.appendChild(p.face(line.face));
+    el.appendChild(make("span", "ch-name", p.name)); el.appendChild(make("span", "ch-say", line.text));
+  }
+  return {el: el, set: function(o, dy){ show(el, o); el.style.transform = dy ? "translateY(" + dy.toFixed(1) + "px)" : "none"; }};
+}
+function fit(host, box, report){
+  for (var s = 30; s >= 27; s--){ box.style.fontSize = s + "px"; if (box.offsetHeight <= host.clientHeight + 1) return true; }
+  report(box.offsetHeight - host.clientHeight);
+  return false;
+}
+// 話す人と台詞の形（2 つのパーツの static shape が使う）
+var LINE = {type: "object", additionalProperties: false, anyOf: [{required: ["who", "text"]}, {required: ["note"]}], properties: {
+  who: {type: "string"}, text: {type: "string"}, face: {type: "string", enum: ["neutral", "happy", "sad", "angry", "surprised", "fear", "relaxed"]}, note: {type: "string"}, step: {type: "integer"}, at: {type: "number"}}};
+return Object.freeze({style: style, make: make, people: people, row: row, show: show, fit: fit, LINE: LINE});
+});

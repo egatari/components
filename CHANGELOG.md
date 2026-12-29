@@ -9,6 +9,7 @@ Versions follow [README.md § Releases and versions](README.md#releases-and-vers
 - **`m-model3d` 2.0.0 (tier extra)**: 3D models from glTF (`.glb`) and STL files. Each step turns the model to the author's view, pulls its parts apart, cuts it with a plane or makes one part stand out; learners turn it by dragging, with buttons or with the arrow keys. WebGL on `view3d`, SVG for print, video and devices without a GPU (up to 4,000 triangles). Textures, animation and compressed files are not read.
 - **`equal` for `m-curves` 2.5.0 and `m-scatter` 2.2.0**: one unit is the same length on both axes, so a calibration or ROC curve, or predicted against actual values, is drawn as a square (as `m-contour` does). Off by default; without it the drawings do not change.
 
+- **`m-chat` 2.0.0 and `m-chat-choice` 2.0.0**: a conversation in speech balloons, and one in which the learner chooses what to say next, sees how the talk goes on and compares the other choices. Names, colours and faces come from the slide or from the document's characters (`cast`). Both use the new library part `chat-core` 1.0.0.
 - **Climate graphs and population pyramids in `m-bars` 2.2.0**: `line` draws a line in another unit over the bars, with its own axis on the left; `mirror="true"` draws two series back to back with the first group at the bottom. Charts that use neither do not change.
 
 ### Changed

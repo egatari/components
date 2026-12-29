@@ -197,6 +197,7 @@ const TESTS = [
   ['test-keys', ['tools/test-keys.mjs', path.join(tmp, 'keys')]],
   ['test-curves-range', ['tools/test-curves-range.mjs', path.join(tmp, 'curves-range')]],
   ['test-equal', ['tools/test-equal.mjs', path.join(tmp, 'equal')]],
+  ['test-chat', ['tools/test-chat.mjs', path.join(tmp, 'chat')]],
   ['test-bars-axes', ['tools/test-bars-axes.mjs', path.join(tmp, 'bars-axes')]],
   ['test-range-default', ['tools/test-range-default.mjs', path.join(tmp, 'range-default')]],
   ['test-geometry', ['tools/test-geometry.mjs', path.join(tmp, 'geometry')]],
