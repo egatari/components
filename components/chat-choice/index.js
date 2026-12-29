@@ -73,7 +73,7 @@ return class extends base.MotionElement {
     this.list = C.make("div", "cc-list"); this.list.setAttribute("role", "group"); this.list.setAttribute("aria-label", d.ask); box.appendChild(this.list);
     this.btns = d.choices.map(function(c, i){
       var b = C.make(self.video ? "div" : "button", "cc-btn"), key = C.make("span", "cc-key", "ABCD"[i]), mine = C.make("span", "cc-mine", T.mine);
-      b.appendChild(key); b.appendChild(C.make("span", "cc-text", c.text));
+      b.appendChild(key); b.appendChild(C.said("span", "cc-text", c.text));
       if (!self.video){ b.type = "button"; b.appendChild(mine); b.addEventListener("click", function(){ self.pick(i); }); }
       self.list.appendChild(b);
       return {el: b, key: key, mine: mine, i: i};
@@ -85,7 +85,7 @@ return class extends base.MotionElement {
       if (c.note){ note = C.make("div", "cc-note", c.note); el.appendChild(note); }
       return {el: el, rows: rows, note: note, say: c.then.map(function(l){ return l.note !== undefined && l.who === undefined ? l.note : who(l.who).name + "「" + l.text + "」"; }).concat(c.note ? [c.note] : []).join(" ")};
     });
-    this.live = C.make("div", "cc-live"); this.live.setAttribute("role", "status"); this.live.setAttribute("aria-live", "polite"); this.appendChild(this.live);
+    this.live = C.said("div", "cc-live"); this.live.setAttribute("role", "status"); this.live.setAttribute("aria-live", "polite"); this.appendChild(this.live);
     var view = this.ownerDocument.defaultView;
     if (!this.video && view){
       view.addEventListener("beforeprint", function(){ self._printing = true; self.paint(); });

@@ -17,6 +17,8 @@ A library part (Egatari spec §6.1): it defines no element. `m-chat` and `m-chat
 - `face()` draws a drawn look with `cast-face` and a layered look (`layers`) from its images: eyes `open`, mouth `closed`,
   other parts `default`, each in the line's expression when there is an image for it (`open@happy`), else the plain one.
   Blinking and speaking belong to the player's characters beside the slide.
+- `said(tag, class, text)` makes an element for what a person says, marked `data-speech` (docs/conventions §6.1); balloons
+  use it, notes do not.
 - `row(line, who)` returns `{el, set(opacity, shift)}`; `fit(host, box, report)` takes the largest text size from 30 to
   27 px that fits; `show(el, opacity)` also hides an element from screen readers at 0. `LINE` is the shape of a line.
 - Colours come from theme roles only: the person's `tone`, the character's `colour`, else `term`, `accent2`, `muted`, `fg`

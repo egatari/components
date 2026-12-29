@@ -125,6 +125,13 @@ try {
   });
   ok(reps[0].some((x) => /size .*choice 1\) is \d+ px too tall/.test(x)) && reps[0].some((x) => /data .*example 7 is not a choice/.test(x)) && reps[1] === 2, 'reports: which branch is too tall, an index that is not a choice; lines may be empty ' + reps[0].join(' | '));
   await p.close();
+  // what people say is marked data-speech (Studio's check leaves its です・ます alone); names, notes and the question are not
+  for (const [name, said, not] of [['chat', ['.ch-say'], ['.ch-name', '.ch-note']], ['chat-choice', ['.ch-say', '.cc-text', '.cc-live'], ['.ch-name', '.cc-ask', '.cc-note', '.cc-key', '.cc-mine']]]) {
+    p = await open(name);
+    const m = await p.evaluate(([y, n]) => { const all = (q) => [...document.querySelectorAll('m-chat ' + q + ',m-chat-choice ' + q)]; return [y.map((q) => all(q).length > 0 && all(q).every((e) => e.closest('[data-speech]') === e)), n.map((q) => all(q).length > 0 && all(q).every((e) => !e.closest('[data-speech]')))]; }, [said, not]);
+    ok(m.flat().every(Boolean), `${name}: data-speech on ${said.join(' ')}, not on ${not.join(' ')} ${JSON.stringify(m)}`);
+    await p.close();
+  }
   ok(errs.length === 0, 'no page errors ' + errs.join());
 } finally { await b.close(); }
 console.log(fails ? `\n${fails} failed` : `\nall passed (${work})`);

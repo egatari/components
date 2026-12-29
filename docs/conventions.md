@@ -325,6 +325,10 @@ Parts the viewer can press or type into are called "interactive parts" (操作�
 - **Declared questions** (spec §8.4 `questions`): a part that reports the viewer's answers through `ctx.answer(id, …)` declares the ids on the class, `static questions = ["q"];` (one line of JSON). Players count them when the file is opened, for `completion.checks` and the SCORM score (spec §9.2), and ignore answers to undeclared ids. `tools/lint.mjs` checks the shape (distinct id strings), that every id written as `answer("…"` is declared, and that the part has `viewerInput`; `tools/release.mjs` writes `components.<name>.questions` to manifest.json (only `m-predict` so far).
 - **Marking (never by colour alone)**: CATALOG.md puts 「操作できる」 next to the part's name. In the gallery the part's intro slide gets a 「操作できる / Interactive」 badge and a dashed `--accent2` frame around the intro text. Each part's demo.html shows the 「操作できる」 badge (27 px, dashed frame) as the first element of its first slide's body, never in the heading (Studio uses the h2 text as the slide's title and key).
 
+### 6.1 Marking what people say
+
+An element that draws words a person in the figure says, such as a line of a conversation, carries `data-speech`. Studio's quality check then does not report です・ます in that text (the exception to the rule that slide text is in plain style); punctuation, formulas, text size and the other checks still apply. Mark only what a person says, never notes, questions or headings, and never to avoid a check. It is not written in lessons or in the READMEs.
+
 ## 7. Tools (parts used only when asked)
 
 In a new lesson, standard parts are always in; subject part sets and "tools" are in only when the user chooses them (owner, 2026-10-25). A tool is a part used only when asked (such as `m-timer`), not a purpose.

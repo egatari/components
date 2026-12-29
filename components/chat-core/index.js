@@ -22,6 +22,8 @@ var CSS = [
   ".ch-note{align-self:center;color:var(--muted);font-size:27px;text-align:center;white-space:pre-line}",
 ].join("\n");
 function make(tag, cls, text){ var e = document.createElement(tag); e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+// 人が話した言葉：です・ます のままでよいことを、Studio の品質チェックに data-speech で伝える（docs/conventions）
+function said(tag, cls, text){ var e = make(tag, cls, text); e.setAttribute("data-speech", ""); return e; }
 function style(){
   if (document.getElementById(CSS_ID)) return;
   var s = document.createElement("style"); s.id = CSS_ID; s.textContent = CSS; document.head.appendChild(s);
@@ -79,7 +81,7 @@ function row(line, who){
     var p = who(line.who);
     el = make("div", "ch-row" + (p.side === "right" ? " ch-r" : "")); el.style.setProperty("--ch-colour", p.colour);
     if (p.face) el.appendChild(p.face(line.face));
-    el.appendChild(make("span", "ch-name", p.name)); el.appendChild(make("span", "ch-say", line.text));
+    el.appendChild(make("span", "ch-name", p.name)); el.appendChild(said("span", "ch-say", line.text));
   }
   return {el: el, set: function(o, dy){ show(el, o); el.style.transform = dy ? "translateY(" + dy.toFixed(1) + "px)" : "none"; }};
 }
@@ -91,5 +93,5 @@ function fit(host, box, report){
 // 話す人と台詞の形（2 つのパーツの static shape が使う）
 var LINE = {type: "object", additionalProperties: false, anyOf: [{required: ["who", "text"]}, {required: ["note"]}], properties: {
   who: {type: "string"}, text: {type: "string"}, face: {type: "string", enum: ["neutral", "happy", "sad", "angry", "surprised", "fear", "relaxed"]}, note: {type: "string"}, step: {type: "integer"}, at: {type: "number"}}};
-return Object.freeze({style: style, make: make, people: people, row: row, show: show, fit: fit, LINE: LINE});
+return Object.freeze({style: style, make: make, said: said, people: people, row: row, show: show, fit: fit, LINE: LINE});
 });
