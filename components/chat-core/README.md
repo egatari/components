@@ -12,6 +12,8 @@ A library part (Egatari spec §6.1): it defines no element. `m-chat` and `m-chat
 - `people(people, ctx, name)` returns `who(id)` → `{name, side, colour, face(expression)}`. The author's `people` entry
   comes first, then the document's character of that id (`ctx.cast`, Egatari extension `cast` §2.8). An id that is in
   neither is shown as the name and reported (`data`).
+- A field of `people` that does not exist, or a value it cannot take, is reported (`data`) and left out; `colour` is
+  answered with "did you mean tone?".
 - `face()` draws a drawn look with `cast-face` and a layered look (`layers`) from its images: eyes `open`, mouth `closed`,
   other parts `default`, each in the line's expression when there is an image for it (`open@happy`), else the plain one.
   Blinking and speaking belong to the player's characters beside the slide.

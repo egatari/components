@@ -62,6 +62,8 @@ try {
       cast: mount({ lines: [L('bob'), L('eve', 'happy'), L('eve', 'sad')] }, { cast }),
       over: mount({ people: { bob: { name: '店長', tone: 'term' } }, lines: [L('bob')] }, { cast }),
       none: mount({ people: { a: { name: '客', look: 'round' } }, lines: [L('a'), L('zoe')] }, {}),
+      typo: mount({ people: { a: { name: '客', colour: 'accent2' }, b: { tone: 'red' }, c: { side: 'Right' }, d: { look: 'circle' }, e: '店員', f: { name: 3, foo: 1 } }, lines: ['a', 'b', 'c', 'd', 'e', 'f'].map((x) => L(x)) }, {}),
+      fine: mount({ people: { a: { name: '客', side: 'right', tone: 'series-2', look: 'drop' } }, lines: [L('a')] }, {}),
       tall: mount({ people: { a: {} }, lines: Array.from({ length: 12 }, () => L('a')) }, {}),
     };
   }, PX);
@@ -69,6 +71,10 @@ try {
   same(lab.cast.img, ['base', 'openhappy', 'shut', 'base', 'open', 'shut'], 'cast: pictures with eyes open and mouth closed, the expression\'s own where there is one');
   same([lab.over.names, lab.over.colour], [['店長'], ['var(--term)']], 'people comes before cast');
   ok(lab.none.names[1] === 'zoe' && !lab.none.err && lab.none.reps.length === 1 && /data .*"zoe"/.test(lab.none.reps[0]) && lab.none.svg === 1, 'unknown id: shown as the name, reported once, no error box; people work without cast');
+  { const t = lab.typo.reps.join('\n'), want = [/people\.a\.colour is not a field; did you mean tone\?/, /people\.b\.tone "red" is not one of term/, /people\.c\.side "Right" is not one of left, right/, /people\.d\.look "circle" is not one of round/, /people\.e: write an object/, /people\.f\.name 3 is not text/, /people\.f\.foo is not a field; use name/];
+    ok(want.every((w) => w.test(t)) && lab.typo.reps.length === want.length && lab.typo.reps.every((x) => x.startsWith('data ')), 'people: each wrong field or value reported once\n     ' + lab.typo.reps.join('\n     '));
+    same([lab.typo.err, lab.typo.names, lab.typo.svg], [false, ['客', 'b', 'c', 'd', 'e', 'f'], 0], 'people: the conversation is still drawn, wrong values left out');
+    same(lab.fine.reps, [], 'people: right fields and values are not reported'); }
   ok(lab.tall.rows === 12 && lab.tall.reps.some((r) => /^size .*px too tall/.test(r)), 'too many lines: reported, all still there');
   await p.close();
 

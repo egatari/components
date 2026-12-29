@@ -20,7 +20,7 @@ Child JSON: `{"people": {id: {"name", "side"?, "tone"?, "look"?}}, "lines": [{"w
 <!-- llm: omit -->
 - Earlier lines never move or go away. Text is 30–27 px; if it still does not fit, `size` is reported
 - Faces: eyes open, mouth closed; layered characters are drawn from their images
-- An unknown id is shown as the name and reported (`data`)
+- An unknown id is shown as the name and reported (`data`); so are unknown fields and values in people, which are left out
 - Preview shows later lines faintly
 <!-- llm: end -->
 

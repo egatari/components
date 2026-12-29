@@ -36,9 +36,23 @@ function layers(box, look, expr){
     var i = make("img", ""); i.alt = ""; i.decoding = "sync"; i.src = src; box.appendChild(i);
   });
 }
+// people の 1 人に書ける欄と値。people はキーが自由な並びなので、データの形の検査（shape）でなくここで見る
+var PERSON = {name: null, side: ["left", "right"], tone: ["term", "emph", "muted", "accent2", "fg", "series-1", "series-2", "series-3", "series-4"], look: ["round", "square", "drop"]};
+var MEANT = {colour: "tone", color: "tone", face: "look", style: "look", label: "name", position: "side"};
+// 書き間違いを知らせて、使える欄だけを返す（使えない値は書かなかったものとして扱う）
+function person(id, p, bad){
+  if (p === null || typeof p !== "object" || Array.isArray(p)){ bad(id + ": write an object such as {\"name\": \"…\"}, not " + JSON.stringify(p)); return {}; }
+  var out = {};
+  Object.keys(p).forEach(function(k){
+    if (!Object.prototype.hasOwnProperty.call(PERSON, k)) return bad(id + "." + k + " is not a field" + (MEANT[k] ? "; did you mean " + MEANT[k] + "?" : "; use name, side, tone, look"));
+    if (PERSON[k] ? PERSON[k].indexOf(p[k]) < 0 : typeof p[k] !== "string") return bad(id + "." + k + " " + JSON.stringify(p[k]) + (PERSON[k] ? " is not one of " + PERSON[k].join(", ") : " is not text"));
+    out[k] = p[k];
+  });
+  return out;
+}
 function people(given, ctx, name){
-  var seen = {}, order = [], cast = ctx.cast || {}, all = given || {};
-  Object.keys(all).forEach(function(id){ order.push(id); });
+  var seen = {}, order = [], cast = ctx.cast || {}, all = {};
+  Object.keys(given || {}).forEach(function(id){ order.push(id); all[id] = person(id, given[id], function(m){ ctx.report("data", "[" + name + "] people." + m); }); });
   return function(id){
     if (seen[id]) return seen[id];
     var own = all[id], c = Object.prototype.hasOwnProperty.call(cast, id) ? cast[id] : null, p = own || {};
