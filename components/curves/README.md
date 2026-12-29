@@ -1,6 +1,6 @@
 ---
 name: m-curves
-version: 2.4.1
+version: 2.5.0
 series: common
 tier: standard
 summary: 同じ座標軸に線を 1 本ずつ引く（線の名前は凡例でなく線の端に直接書く）
@@ -9,7 +9,7 @@ purposes: change
 origin:
   kind: colleague
   from: research
-props: xr, yr, xt, yt, xf, yf, xl, yl, n, dur, lw, size
+props: xr, yr, xt, yt, xf, yf, xl, yl, equal, n, dur, lw, size
 ---
 
 同じ予測分布に平均・中央値・分位点を順に引く、損失関数を 1 つずつ重ねる、など
@@ -27,6 +27,8 @@ props: xr, yr, xt, yt, xf, yf, xl, yl, n, dur, lw, size
 | `dash` | 破線 |
 | `area` / `areaLabel` | 塗る区間 `[a, b]`（複数可、null は端）とラベル |
 | `labelAt` / `anchor` / `dx` / `dy` / `ly` | 名前の位置：横軸の値 `labelAt` の点に置く（既定は線の端）。`anchor` は向き（`right` `left` `above` `below`）。`ly` は縦軸の値で高さを決める |
+
+`equal`：横と縦の 1 の長さをそろえる（0〜1 どうしなら正方形。図は左に寄り、右の空きに線の名前が出る）。キャリブレーションカーブ、ROC 曲線など、縦横が同じ量の図に書き、横に説明を並べる。
 
 `size="40"`：字の大きさ（24 以上）。`xt` に字の目盛り：`xt='["4月","5月","6月"]'`（x = 1, 2, 3）か `[[0, "2023年度"], …]`。
 

@@ -10,9 +10,22 @@
 // 2.0（Egatari spec §6.1 の部品）：base の MotionElement・el・mtext・prog・lerp・variant・previewOpacity と plot の Plot を使い、
 // プレイヤーのグローバルは使わない。名前の置き場がない・傾向の線が軸の外・上の名前が図より広い、は ctx.report で知らせる
 // （1.x は console.warn）
-egatariParts.define({name: "scatter", version: "2.1.1", requires: {base: "1.3.1", plot: "1.1.4"}, element: "m-scatter"}, function(deps){
+egatariParts.define({name: "scatter", version: "2.2.0", requires: {base: "1.3.1", plot: "1.1.4"}, element: "m-scatter"}, function(deps){
 "use strict";
 var base = deps.base, plot = deps.plot;
+// equal：横と縦の 1 の長さをそろえた軸（m-contour の equal と同じ意味）。余った幅は右の余白にして図を左に寄せ、余った高さは下に空ける
+// （軸を小さい箱に描く。横軸の名前が軸から離れないように）。plot が縦軸の名前のために広げた左の余白は、1 度描いて測る
+function equalAxes(el, o, ctx){
+  var p = plot.Plot(el, o), m = p.m, dx = Math.abs(o.xr[1] - o.xr[0]), dy = Math.abs(o.yr[1] - o.yr[0]);
+  var s = Math.min((p.W - m.l - m.r) / dx, (p.H - m.t - m.b) / dy), w = s * dx, h = s * dy, box = el;
+  if (!(s > 0 && isFinite(s))) return p;
+  if (Math.min(w, h) < 120) ctx.report("size", "[scatter] with equal, the axes are only " + Math.round(w) + " × " + Math.round(h) + " px; make the element larger, or leave equal out when xr and yr differ much");
+  p.svg.remove();
+  var H = Math.min(p.H, Math.ceil(m.t + h + m.b));
+  if (H < p.H){ box = document.createElement("div"); box.style.height = H + "px"; el.appendChild(box); }
+  o.m = {l: m.l, r: p.W - m.l - w, t: H - m.b - h, b: m.b};
+  return plot.Plot(box, o);
+}
 return class extends base.MotionElement {
   static partName = "scatter";   // the registry name (define meta name), for report prefixes
   static variants = ["fade", "sweep", "grow"];
@@ -40,6 +53,7 @@ return class extends base.MotionElement {
     xt: {type: "json", default: null, doc: "横軸の目盛り（書かなければ自動）"}, yt: {type: "json", default: null, doc: "縦軸の目盛り（書かなければ自動）"},
     xf: {type: "number", default: undefined, doc: "横軸の目盛りの小数桁"}, yf: {type: "number", default: undefined, doc: "縦軸の目盛りの小数桁"},
     xl: {type: "string", default: ""}, yl: {type: "string", default: ""},
+    equal: {type: "bool", default: false, doc: "横と縦の 1 の長さをそろえる（同じ範囲どうしなら正方形）"},
     r:   {type: "number", default: 9, doc: "点の半径（px）"},
     dur: {type: "number", default: 1.0, doc: "1 ステップの動きの秒数"},
   };
@@ -112,7 +126,8 @@ return class extends base.MotionElement {
     var named = pl.series.some(function(o){ return o.s.label; }) || pl.trends.some(function(o){ return o.t.label; });
     var yw = Math.max.apply(null, yt.map(function(v){ return est(fmt(v, P.yf), 24); }).concat([0]));
     var m = {l: Math.max(64, yw + 22 + (P.yl ? 40 : 0)), r: 24, t: named ? 72 : 20, b: P.xl ? 66 : 42};
-    var p = this.p = plot.Plot(this, {xr: xr, yr: yr, xt: xt, yt: yt, xf: P.xf, yf: P.yf, xl: P.xl, yl: P.yl, m: m});
+    var axes = {xr: xr, yr: yr, xt: xt, yt: yt, xf: P.xf, yf: P.yf, xl: P.xl, yl: P.yl, m: m}, p = this.p = P.equal ? equalAxes(this, axes, ctx) : plot.Plot(this, axes);
+    if (P.equal) m = p.m;
     p.svg.setAttribute("aria-hidden", "true");
     // 軸の線（横軸と縦軸。目盛りの短い線は除く）に印を付ける（tools/test-components.mjs が字との交差を見る）
     var axl = p.svg.querySelectorAll("g.axes > line");
@@ -217,6 +232,8 @@ return class extends base.MotionElement {
     var lx = x1, entries = this.series.filter(function(se){ return se.o.s.label; }).map(function(se){ return {it: se, text: se.o.s.label, col: se.col, path: se.path}; })
       .concat(this.trends.filter(function(tr){ return tr.text; }).map(function(tr){ return {it: tr, text: tr.text, col: tr.col, line: true, dash: tr.dash}; }));
     // 印を左、字をその右に置く（字の幅は見積もりなので、ずれは右端に出る）
+    // equal で図が名前の並びより狭ければ、図の左の端から右の空きへ伸ばす
+    if (P.equal) lx = Math.max(x1, Math.min(W, x0 - 32 + entries.reduce(function(a, en){ return a + est(en.text, 24) + 42 + (en.line ? 40 : 2 * R); }, 0)));
     entries.reverse().forEach(function(en){
       var w = est(en.text, 24), sw = en.line ? 40 : 2 * R, sx = lx - w - 10 - sw;
       var g = D.el("g", {opacity: 0}, gL);

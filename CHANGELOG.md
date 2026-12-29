@@ -7,6 +7,7 @@ Versions follow [README.md § Releases and versions](README.md#releases-and-vers
 ### Added
 
 - **`m-model3d` 2.0.0 (tier extra)**: 3D models from glTF (`.glb`) and STL files. Each step turns the model to the author's view, pulls its parts apart, cuts it with a plane or makes one part stand out; learners turn it by dragging, with buttons or with the arrow keys. WebGL on `view3d`, SVG for print, video and devices without a GPU (up to 4,000 triangles). Textures, animation and compressed files are not read.
+- **`equal` for `m-curves` 2.5.0 and `m-scatter` 2.2.0**: one unit is the same length on both axes, so a calibration or ROC curve, or predicted against actual values, is drawn as a square (as `m-contour` does). Off by default; without it the drawings do not change.
 
 ### Changed
 

@@ -10,6 +10,7 @@ props:
   yf: y tick decimals
   xl: x title
   yl: y title
+  equal: equal units
   r: point radius px
   dur: step seconds
 example: {"series": [{"label": "Sunny", "points": [[24, 210], [28, 380], [31, 560], {"x": 34, "y": 690, "label": "Heatwave"}]}], "trend": "linear"}
@@ -28,6 +29,7 @@ Child JSON: `{"series": [...], "trend": ...}`.
   - `step`: default after the last series
   - Clipped to the plot; lines outside reported. Vertical `pts`: `{a}` `{b}` empty; `{r}` only for fits
 - Axes: `xr` `yr` range, `xt` `yt` ticks, `xf` `yf` decimals, `xl` `yl` titles; range/ticks auto if omitted
+- `equal`: x and y units equally long. Predicted vs actual: same `xr`, `yr` (square), diagonal = `trend` `pts`, text beside
 - `variant`: `fade`, `sweep`, `grow`
 - Show later steps faintly (`ctx.preview`): later points and lines faint
 

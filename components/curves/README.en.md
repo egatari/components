@@ -10,6 +10,7 @@ props:
   yf: y tick decimals
   xl: x title
   yl: y title
+  equal: equal units
   n: samples
   dur: draw seconds
   lw: line width
@@ -30,6 +31,8 @@ Series: a JSON array in a child script. One series = one step; same `step` = tog
 | `dash` | dashed |
 | `area` / `areaLabel` | shaded span `[a, b]` (several; null = edge), labels |
 | `labelAt` / `anchor` / `dx` / `dy` / `ly` | name at x = `labelAt` (default: end); `anchor` `right` `left` `above` `below`; `ly` = y |
+
+`equal`: x and y units equally long (a square for 0–1). For calibration, ROC; text beside.
 
 Text ticks: `xt='["Apr","May"]'` (x = 1, 2) or `[[0, "FY2023"], …]`.
 

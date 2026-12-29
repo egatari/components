@@ -2,6 +2,10 @@
 
 The part's own versions (Egatari spec §6.1). Releases of the whole library are in the repository's CHANGELOG.md.
 
+## 2.2.0 (unreleased)
+
+- `equal`: one unit is the same length on the x and y axes, as in `m-contour` (0–1 by 0–1 is a square). The axes stay at the left; spare height is left below. The names above the figure may run past the axes to the right. Without `equal` the drawing does not change.
+
 ## 2.1.1 (components 2.27.0)
 
 - Requires base 1.3.1, plot 1.1.4 (shape 1.0.1: data problems describe each field's type, as Egatari Studio v0.6.26 does). The drawing does not change.

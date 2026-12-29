@@ -61,6 +61,25 @@
   <div class="concl"><span>→ 書かなければ最初の見せ方（fade）になる。数字は架空</span></div>
 </section>
 
+<section class="slide">
+  <h2>予測と実測（架空）</h2>
+  <div class="body">
+    <div style="display:grid;grid-template-columns:1.1fr 1fr;gap:0 36px;align-items:center">
+      <m-scatter equal xr="[0,600]" yr="[0,600]" xt="[0,200,400,600]" yt="[0,200,400,600]" xl="予測した売上（個）" yl="実際の売上（個）" style="height:430px">
+        <script type="application/json">{
+          "series": [{"label": "1 日", "step": 2, "points": [[62, 85], [105, 90], [148, 171], [190, 176], [232, 260], [270, 251], [305, 322], [338, 318], [372, 401], [410, 382], [455, 402], [490, 431], [528, 446], [560, 468]]}],
+          "trend": {"pts": [[0, 0], [600, 600]], "label": "予測＝実際", "tone": "muted", "dash": true, "step": 1}
+        }</script>
+      </m-scatter>
+      <ul>
+        <li>線に重なる点は、予測が当たった日</li>
+        <li>400 個を超えると、点が線の下に並ぶ</li>
+      </ul>
+    </div>
+  </div>
+  <div class="concl"><span>→ よく売れる日ほど、予測が多すぎる</span></div>
+</section>
+
 </div>
 </body>
 </html>
